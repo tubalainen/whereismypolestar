@@ -1,0 +1,4 @@
+# Gitignored files copied into every new worktree (.gitignore syntax).
+# Only files that are BOTH listed here AND gitignored are copied.
+.env
+.env.local

@@ -1,0 +1,18 @@
+from fastapi.testclient import TestClient
+
+from app.main import app
+
+client = TestClient(app)
+
+
+def test_healthz_returns_ok():
+    response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.json() == {"status": "ok"}
+
+
+def test_index_shows_name_and_disclaimer():
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Where is My Polestar" in response.text
+    assert "Not affiliated" in response.text
