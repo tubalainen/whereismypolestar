@@ -46,7 +46,8 @@ class CarrierRules:
         """
         if not name:
             return False
-        upper = " ".join(name.upper().split())
+        # Some ships use underscores for spaces in AIS (e.g. "NEPTUNE_AEGLI").
+        upper = " ".join(name.upper().replace("_", " ").split())
         return (
             upper in self.known_names
             or upper.startswith(self.name_prefixes)
