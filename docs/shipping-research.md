@@ -98,8 +98,12 @@ Hope. When a live AIS position exists, it replaces the default sea time.
 
 **Assumed:**
 
-- Sweden: ro-ro Zeebrugge → Gothenburg (about 2 days at sea), then truck to the handover point.
-- Norway: short-sea Zeebrugge → Drammen, or ro-ro to Gothenburg and truck to Norway.
+- Sweden: ro-ro Zeebrugge → Gothenburg (about 2 days at sea), or a short-sea car carrier to
+  Wallhamn on Tjörn (a car-import port north of Gothenburg), then truck to the handover point.
+  Gothenburg is treated as the more likely port.
+- Norway: short-sea Zeebrugge → Drammen (more likely), or ro-ro to Gothenburg and truck to Norway.
+- The app takes the typical days from the most likely port and widens the earliest and
+  latest dates to cover the other port.
 
 ## 4. Leg durations (defaults for the estimate config)
 
@@ -112,9 +116,16 @@ facts above; tune them as real deliveries are reported.
 | Sea, Korea → Zeebrugge, via Cape of Good Hope (default) | 45 | 52 | 62 | 40 days Suez + 10–14 days Cape detour |
 | Sea, Korea → Zeebrugge, via Suez (if car carriers return) | 34 | 40 | 46 | 2020 figure, 2024 user reports |
 | Zeebrugge VPC processing | 3 | 7 | 14 | Assumed; fits the 3–8 week user reports |
-| Zeebrugge → handover point, Sweden | 3 | 5 | 10 | Ro-ro to Gothenburg + truck |
-| Zeebrugge → handover point, Norway | 4 | 7 | 14 | Short-sea to Drammen or via Gothenburg + truck |
+| Zeebrugge → Gothenburg: waiting for a sailing + crossing | 2 | 3 | 5 | 4 ro-ro sailings a week, about 1.5 days at sea |
+| Zeebrugge → Wallhamn: waiting for a sailing + crossing | 2 | 4 | 8 | Assumed; fewer sailings than Gothenburg |
+| Zeebrugge → Drammen: waiting for a sailing + crossing | 2 | 4 | 8 | Assumed; short-sea car carrier |
+| In port: Gothenburg / Wallhamn / Drammen | 0 / 1 / 1 | 1 / 2 / 2 | 3 / 4 / 5 | Assumed; unloading, storage, waiting for a truck (pre-delivery work in Drammen) |
+| Truck to the handover point, Sweden (from Gothenburg / Wallhamn) | 1 | 1 | 3 | Assumed |
+| Truck to the handover point, Norway (from Drammen / Gothenburg) | 1 / 1 | 1 / 2 | 4 / 4 | Assumed |
 | At dealer: detailing and pickup scheduling | 5 work days | 5 work days | 5 work days | Product decision |
+
+After Zeebrugge, the typical total is 3 + 1 + 1 = 5 days for Sweden (via Gothenburg) and
+4 + 2 + 1 = 7 days for Norway (via Drammen), the same as the earlier single leg.
 
 Check: Zeebrugge → pickup, typical, Sweden = 7 + 5 + about 7 calendar days ≈ 3 weeks, which
 matches the user reports. Order to loading (production queue, production, awaiting

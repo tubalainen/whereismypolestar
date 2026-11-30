@@ -31,7 +31,10 @@ class Leg(StrEnum):
     LOADING = "loading"
     SEA = "sea"
     ZEEBRUGGE = "zeebrugge"
-    INLAND = "inland"
+    SHORT_SEA = "short_sea"  # Zeebrugge -> Nordic port: waiting for a sailing + crossing
+    NORDIC_PORT = "nordic_port"  # unloading and storage in the Nordic port
+    TRUCK = "truck"  # Nordic port -> handover point
+    INLAND = "inland"  # registration -> handover point (when the registration date is known)
     DEALER = "dealer"
 
 
@@ -99,27 +102,80 @@ class Estimate:
     notes: list[str] = field(default_factory=list)
 
 
+Days = tuple[int, int, int]
+
+
+@dataclass(frozen=True)
+class Port:
+    key: str
+    name: str
+    short_sea: Days
+    port: Days
+    truck: dict[str, Days]  # per country
+
+
 @dataclass(frozen=True)
 class Config:
     sea_route: str
     dealer_work_days: int
-    legs: dict[str, tuple[int, int, int]]
-    inland: dict[str, tuple[int, int, int]]
+    legs: dict[str, Days]
+    ports: dict[str, Port]
+    countries: dict[str, list[str]]  # country -> port keys, most likely first
     models: dict[str, dict]
 
+    def ports_for(self, country: str) -> list[Port]:
+        return [self.ports[key] for key in self.countries[country]]
 
-def _days(value: list[int], name: str) -> tuple[int, int, int]:
+    def after_zeebrugge(self, country: str) -> dict[Leg, Days]:
+        """[min, typical, max] per leg after Zeebrugge, over the country's ports.
+
+        Typical comes from the first (most likely) port; min and max cover every port.
+        """
+        ports = self.ports_for(country)
+        per_leg = {
+            Leg.SHORT_SEA: [p.short_sea for p in ports],
+            Leg.NORDIC_PORT: [p.port for p in ports],
+            Leg.TRUCK: [p.truck[country] for p in ports],
+        }
+        return {
+            leg: (min(d[0] for d in days), days[0][1], max(d[2] for d in days))
+            for leg, days in per_leg.items()
+        }
+
+
+def _days(value: list[int], name: str) -> Days:
     if len(value) != 3 or not value[0] <= value[1] <= value[2] or value[0] < 0:
         raise ValueError(f"{name} must be [min, typical, max] days, got {value}")
     return (value[0], value[1], value[2])
 
 
+def _port(key: str, raw: dict) -> Port:
+    return Port(
+        key,
+        raw["name"],
+        _days(raw["short_sea"], f"ports.{key}.short_sea"),
+        _days(raw["port"], f"ports.{key}.port"),
+        {c: _days(v, f"ports.{key}.truck.{c}") for c, v in raw["truck"].items()},
+    )
+
+
 def parse_config(raw: dict) -> Config:
-    legs = {k: _days(v, k) for k, v in raw["legs"].items() if k != "inland"}
-    inland = {k: _days(v, f"inland.{k}") for k, v in raw["legs"]["inland"].items()}
+    legs = {k: _days(v, k) for k, v in raw["legs"].items()}
+    ports = {k: _port(k, v) for k, v in raw["ports"].items()}
+    countries = {c: list(keys) for c, keys in raw["countries"].items()}
+    for country, keys in countries.items():
+        if not keys:
+            raise ValueError(f"countries.{country} needs at least one port")
+        for key in keys:
+            if key not in ports:
+                raise ValueError(f"countries.{country}: unknown port {key!r}")
+            if country not in ports[key].truck:
+                raise ValueError(f"ports.{key}.truck has no time for {country}")
     if raw["sea_route"] not in ("cape", "suez"):
         raise ValueError("sea_route must be 'cape' or 'suez'")
-    return Config(raw["sea_route"], int(raw["dealer_work_days"]), legs, inland, raw["models"])
+    return Config(
+        raw["sea_route"], int(raw["dealer_work_days"]), legs, ports, countries, raw["models"]
+    )
 
 
 @cache
@@ -131,7 +187,7 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
 def _validate(data: EstimateInput, config: Config) -> None:
     if data.model not in config.models:
         raise EstimateError(f"Unknown model: {data.model}")
-    if data.country not in SUPPORTED_COUNTRIES or data.country not in config.inland:
+    if data.country not in SUPPORTED_COUNTRIES or data.country not in config.countries:
         raise EstimateError(f"Unsupported country: {data.country}")
     known = data.milestones.known()
     if not known:
@@ -192,8 +248,10 @@ def estimate(
             notes.append("sea_arrival_from_live_ship")
         else:
             in_zeebrugge = add(Leg.SEA, departed, config.legs[f"sea_{config.sea_route}"])
-        processed = add(Leg.ZEEBRUGGE, in_zeebrugge, config.legs["zeebrugge_processing"])
-        at_handover_point = add(Leg.INLAND, processed, config.inland[data.country])
+        at = add(Leg.ZEEBRUGGE, in_zeebrugge, config.legs["zeebrugge_processing"])
+        for leg, days in config.after_zeebrugge(data.country).items():
+            at = add(leg, at, days)
+        at_handover_point = at
 
     pickup = at_handover_point.plus_work_days(config.dealer_work_days, data.country)
     legs.append(LegEstimate(Leg.DEALER, at_handover_point, pickup))

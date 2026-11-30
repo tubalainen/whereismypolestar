@@ -26,10 +26,36 @@ zeebrugge_processing = [3, 7, 14]
 # Registration number assigned -> car at the handover point in the country.
 registration_to_handover_point = [0, 4, 10]
 
-[legs.inland]
-# Zeebrugge -> handover point in the country.
-SE = [3, 5, 10]
-NO = [4, 7, 14]
+# After Zeebrugge: short-sea ship to a Nordic port, handling there, then truck to the
+# handover point. Each country lists the ports its cars may arrive in; the first one gives
+# the likely date, and the earliest/latest dates cover all of them.
+# Which port Polestar actually uses is not known (docs/shipping-research.md, section 3).
+[countries]
+SE = ["gothenburg", "wallhamn"]
+NO = ["drammen", "gothenburg"]
+
+[ports.gothenburg]
+name = "Gothenburg"
+# Waiting for a sailing + crossing. DFDS/CLdN ro-ro, 4 sailings a week, about 1.5 days.
+short_sea = [2, 3, 5]
+# Unloading, port storage and waiting for a truck.
+port = [0, 1, 3]
+# Truck from the port to the handover point, per country.
+truck = { SE = [1, 1, 3], NO = [1, 2, 4] }
+
+[ports.wallhamn]
+name = "Wallhamn (Tjörn)"
+# Car-carrier short-sea calls, less frequent than the Gothenburg ro-ro.
+short_sea = [2, 4, 8]
+port = [1, 2, 4]
+truck = { SE = [1, 1, 3] }
+
+[ports.drammen]
+name = "Drammen"
+# Short-sea car carrier (e.g. UECC); pre-delivery work is done at the port.
+short_sea = [2, 4, 8]
+port = [1, 2, 5]
+truck = { NO = [1, 1, 4] }
 
 [models.polestar-4-suv]
 name = "Polestar 4 SUV"

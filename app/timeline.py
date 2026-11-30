@@ -88,8 +88,14 @@ def build_progress(steps: list[Step], pickup: date, today: date) -> Progress | N
     return Progress(round(100 * elapsed / total), elapsed, total, start, segments)
 
 
-def _texts(leg: Leg, country: str, based_on: str, work_days: int) -> tuple[str, str]:
+def _port_names(config: Config, country: str) -> str:
+    return " or ".join(port.name for port in config.ports_for(country))
+
+
+def _texts(leg: Leg, country: str, config: Config) -> tuple[str, str]:
     country_name = COUNTRY_NAMES[country]
+    ports = _port_names(config, country)
+    work_days = config.dealer_work_days
     if leg is Leg.BEFORE_SHIP:
         return (
             "Production and waiting for a ship",
@@ -104,15 +110,25 @@ def _texts(leg: Leg, country: str, based_on: str, work_days: int) -> tuple[str, 
             "Preparation in Zeebrugge",
             "Unloaded and prepared at Polestar's processing centre in Belgium.",
         )
-    if leg is Leg.INLAND:
-        if based_on == "registration":
-            return (
-                f"On the way to the handover point in {country_name}",
-                "Registered, and on the last stretch to the handover point.",
-            )
+    if leg is Leg.SHORT_SEA:
         return (
-            f"Transport to {country_name}",
-            f"By ship and truck from Belgium to the handover point in {country_name}.",
+            f"By ship to {country_name}",
+            f"Waits for a sailing in Zeebrugge, then a smaller ship to {ports}.",
+        )
+    if leg is Leg.NORDIC_PORT:
+        return (
+            f"In port in {country_name}",
+            f"Unloaded in {ports} and waiting for a truck.",
+        )
+    if leg is Leg.TRUCK:
+        return (
+            "By truck to the handover point",
+            f"Driven by truck from the port to the handover point in {country_name}.",
+        )
+    if leg is Leg.INLAND:
+        return (
+            f"On the way to the handover point in {country_name}",
+            "Registered, and on the last stretch to the handover point.",
         )
     return (
         f"Detailing and pickup scheduling ({work_days} work days)",
@@ -127,13 +143,23 @@ def _assumptions(config: Config, country: str) -> list[str]:
 
     route = "around the Cape of Good Hope" if config.sea_route == "cape" else "through Suez"
     sea_min, sea_typ, sea_max = config.legs[f"sea_{config.sea_route}"]
-    inland_min, inland_typ, inland_max = config.inland[country]
+    after = config.after_zeebrugge(country)
+
+    def span(leg: Leg) -> str:
+        low, typ, high = after[leg]
+        return f"typically {typ} {'day' if typ == 1 else 'days'} ({low} to {high})"
+
+    country_name = COUNTRY_NAMES[country]
+    first, *others = config.ports_for(country)
+    port_line = f"Cars for {country_name} are assumed to arrive in {first.name}"
+    if others:
+        port_line += f", or in {' or '.join(p.name for p in others)}"
     return [
         f"Cars are loaded in South Korea and sail {route} to Zeebrugge, Belgium: "
         f"typically {sea_typ} days ({sea_min} to {sea_max}).",
         f"Preparation in Zeebrugge takes typically {typical('zeebrugge_processing')} days.",
-        f"Transport to {COUNTRY_NAMES[country]} takes typically {inland_typ} days "
-        f"({inland_min} to {inland_max}).",
+        f"{port_line}. Waiting for a sailing and the crossing: {span(Leg.SHORT_SEA)}. "
+        f"In port: {span(Leg.NORDIC_PORT)}. Truck to the handover point: {span(Leg.TRUCK)}.",
         f"At the dealer, {config.dealer_work_days} work days for detailing and pickup "
         "scheduling, skipping weekends and public holidays.",
         "The earliest and latest dates add up the shortest and longest time for every step.",
@@ -146,7 +172,7 @@ def build_timeline(
     config = config or load_config()
     steps: list[Step] = []
     for leg in estimate.legs:
-        title, description = _texts(leg.leg, country, estimate.based_on, config.dealer_work_days)
+        title, description = _texts(leg.leg, country, config)
         if today >= leg.end.likely:
             state = StepState.DONE
         elif today >= leg.start.likely:
