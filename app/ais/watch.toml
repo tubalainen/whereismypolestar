@@ -1,0 +1,65 @@
+# Port areas watched for car carriers, and how car carriers are recognised.
+# See docs/shipping-research.md (sections 2 and 6) and issue #17.
+
+[follow]
+# Car carriers found in a port are followed worldwide until not heard from for this long.
+forget_after_days = 120
+
+# Boxes around the ports: half_lat/half_lon in degrees (0.14 x 0.17 is about 15 km).
+[[areas]]
+name = "Masan"
+lat = 35.17
+lon = 128.57
+
+[[areas]]
+name = "Busan"
+lat = 35.08
+lon = 128.85
+
+[[areas]]
+name = "Pyeongtaek"
+lat = 36.97
+lon = 126.83
+
+[[areas]]
+name = "Ulsan"
+lat = 35.50
+lon = 129.38
+
+[[areas]]
+name = "Zeebrugge"
+lat = 51.33
+lon = 3.20
+
+# AIS reports car carriers as plain "cargo", like container and bulk ships of the same
+# size, so they are recognised by the naming patterns of car-carrier operators. A live
+# 10-minute probe in Zeebrugge (2026-11-30) found 10 cargo ships over 150 m: 4 car
+# carriers (CELESTE ACE, GLOVIS LIGHTHOUSE, ORCHID LEADER, NEPTUNE_AEGLI) and 6 container
+# or ro-ro freight ships, so a size rule would follow the wrong ships.
+[car_carrier_names]
+prefixes = [
+  "HOEGH ",        # Höegh Autoliners
+  "MORNING ",      # EUKOR
+  "GLOVIS ",       # Hyundai Glovis
+  "GRANDE ",       # Grimaldi
+  "AUTO ",         # UECC
+  "SIEM ",         # Siem Car Carriers
+  "NEPTUNE ",      # Neptune Lines
+  "BYD ",          # BYD
+  "SAIC ANJI ",    # SAIC Anji
+  "ANJI ",
+]
+suffixes = [
+  " HIGHWAY",      # K Line
+  " ACE",          # MOL
+  " LEADER",       # NYK
+]
+contains = []
+# Exact names (Wallenius Wilhelmsen uses opera and classical names). The candidate
+# ships in ships.toml are always included.
+known = [
+  "TITUS", "TRAVIATA", "TANNHAUSER", "THERMOPYLAE", "THALATTA", "TORRENS", "TONSBERG",
+  "TIRRANNA", "TAIPAN", "TAMERLANE", "TARAGO", "TOLEDO", "TOREADOR", "TALIA", "FIDELIO",
+  "FAUST", "MANON", "MIGNON", "TURANDOT", "OTELLO", "PARSIFAL", "SALOME", "ELEKTRA",
+  "TOSCA", "OBERON", "ORFEO", "CARMEN", "RIGOLETTO", "NABUCCO",
+]

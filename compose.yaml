@@ -6,6 +6,9 @@ services:
     env_file:
       - path: ${ENV_FILE:-.env}
         required: false
+    environment:
+      # "off" for test copies: aisstream.io allows 3 connections per account, the app uses 2.
+      AIS_COLLECTOR: ${AIS_COLLECTOR:-on}
     volumes:
       - data:/app/data
     healthcheck:

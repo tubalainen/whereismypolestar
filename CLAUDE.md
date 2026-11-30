@@ -31,6 +31,11 @@ carrier's live AIS position, plus 5 work days for detailing and pickup schedulin
 
 Run lint and tests before every push.
 
+Live ship data: the app holds 2 aisstream.io connections and the account allows 3. The
+`main` copy on the lab server collects data; start branch test copies with
+`AIS_COLLECTOR=off` in front of `docker compose ... up` unless the branch needs live data
+(then stop the `main` copy's collector first).
+
 ## How we work
 
 - GitHub issues are the backlog. Every change goes through a PR to `main`.

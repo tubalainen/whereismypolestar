@@ -184,7 +184,23 @@ vehicle carrier (AIS ship type 70–79 with a car-carrier name, or a ship whose 
 destination is Zeebrugge, Gothenburg or Bremerhaven), and use the list above only as a seed.
 Check that aisstream.io's free tier supports this many bounding boxes.
 
-## 7. Open questions
+## 7. Live AIS coverage (measured)
+
+A 10-minute live probe through aisstream.io on 2026-11-30 (issue #17), with boxes of about
+15 km around Masan, Busan, Pyeongtaek, Ulsan and Zeebrugge:
+
+- **Korean ports: no messages at all.** aisstream.io has no receivers there, so departures
+  from Korea cannot be seen with this source. Ship matching (#6) can only work from ships
+  that are later seen elsewhere (for example arriving in Zeebrugge) or from their reported
+  destination and ETA.
+- **Zeebrugge: 82 position reports and static data for 33 ships.** Of the 10 cargo ships
+  over 150 m, 4 were car carriers (CELESTE ACE, GLOVIS LIGHTHOUSE, ORCHID LEADER,
+  NEPTUNE_AEGLI) and 6 were container or ro-ro freight ships. AIS ship type and size
+  cannot tell car carriers apart, so the app recognises them by operator naming patterns
+  (`app/ais/watch.toml`).
+- aisstream.io allows 3 connections per account and 200 MMSIs per subscription.
+
+## 8. Open questions
 
 1. Which carrier and ships actually carry Busan-built Polestar 4s to Europe. Owners discuss
    this on the [Polestar Forum](https://www.polestar-forum.com/threads/next-european-shipment-details.7783/),
