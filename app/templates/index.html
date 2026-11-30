@@ -81,6 +81,7 @@
               {% elif v.stage == "at_sea" %}Estimated position at sea, from the dates
               {% else %}Past Zeebrugge, on the way to you{% endif %}</li>
             {% if map_data.ship %}<li><span class="dot ship"></span>Last known position of the likely ship</li>{% endif %}
+            {% if map_data.others %}<li><span class="dot other"></span>Other possible ships</li>{% endif %}
             <li><span class="line done"></span>Sailed <span class="line todo"></span>Still ahead</li>
           </ul>
         </div>
@@ -98,10 +99,21 @@
             {% if v.sea_arrival %}<div><dt>Arrives in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">(from its live position)</small></dd></div>{% endif %}
           </dl>
           <p><a class="ext" href="{{ s.vesselfinder_url }}" target="_blank" rel="noopener">Follow {{ s.name }} on VesselFinder ↗</a></p>
-          {% if s.others %}<p class="muted small">{{ s.others }} other possible {{ 'ship' if s.others == 1 else 'ships' }} sailed at about the same time.</p>{% endif %}
+          {% if v.alternatives %}
+          <div class="alternatives">
+            <p class="muted small">Other ships that left Korea at about the same time:</p>
+            <ul>
+              {% for o in v.alternatives %}
+              <li><a class="ext" href="{{ o.vesselfinder_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="badge confidence-{{ o.confidence }}">{{ o.confidence }}</span><br><small class="muted">{{ o.reason }}.</small></li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
           {% else %}
           <p class="ship-name">Not found yet</p>
-          <p class="muted">No car carrier in our data fits your dates yet. Ships near South Korea are not visible in the free AIS data we use, so a ship is usually found when it reports Zeebrugge as its destination or arrives there.</p>
+          <p class="muted">No car carrier in our data left Korea around your loading date yet. The free AIS data we use has no coverage in Korea, so we find the ship when it passes a point we can see on the way: the Singapore Strait, Cape Town or Gibraltar.</p>
+          {% if v.next_checkpoint %}<p class="next-check">We'll look for it when it passes <strong>{{ v.next_checkpoint[0] }}</strong>, around <strong>{{ v.next_checkpoint[1] | nice_date }}</strong>.</p>
+          {% else %}<p class="next-check">Its ship should already have passed the points we can see. If that was before we were watching, we may not find it.</p>{% endif %}
           <p class="muted">The map shows where your car should be, based on the typical sailing time.</p>
           {% endif %}
         </div>

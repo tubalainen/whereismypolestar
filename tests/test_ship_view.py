@@ -7,13 +7,19 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main as main_module
-from app.ais.matching import Confidence, match_ships
+from app.ais.matching import CHECKPOINTS, Confidence, match_ships
 from app.ais.messages import PositionUpdate, VoyageUpdate
 from app.ais.store import AisStore
 from app.estimate.engine import EstimateInput, Leg, Milestones, estimate
 from app.estimate.route import distance_nm, load_route
 from app.main import app, today
-from app.ship_view import LiveShip, build_ship_view, live_sea_arrival, vesselfinder_url
+from app.ship_view import (
+    LiveShip,
+    build_ship_view,
+    live_sea_arrival,
+    next_checkpoint,
+    vesselfinder_url,
+)
 from app.timeline import build_timeline
 
 SUV = "polestar-4-suv"
@@ -94,29 +100,92 @@ def at(month: int, day: int) -> datetime:
     return datetime(2026, month, day, 12, tzinfo=UTC)
 
 
-def test_ship_reporting_zeebrugge_with_a_fitting_eta_is_matched(store):
+def test_car_carrier_seen_only_in_zeebrugge_is_not_matched(store):
+    # Regression for #27: NEPTUNE_AEGLI, a short-sea car carrier that only sails within
+    # Europe, was picked for a car loaded on 16 Oct because it was in Zeebrugge when that
+    # car could arrive. Nothing showed it had come from Korea.
+    store.add(VoyageUpdate(215170000, at(11, 29), "NEPTUNE_AEGLI", 9240964, "FRLEH", at(11, 1)))
+    store.add(PositionUpdate(215170000, at(11, 30), 51.33, 3.21, 0.1, 45, None, 5))
+    assert match_ships(store, date(2026, 10, 16)) == []
+
+
+def test_destination_and_eta_alone_are_not_enough(store):
+    # Regression for #27: a Zeebrugge destination with a fitting ETA does not show that
+    # the ship left Korea around the loading date.
     store.add(VoyageUpdate(259038250, at(11, 25), "HOEGH BOREALIS", 9962689, "BEZEE", at(12, 26)))
-    store.add(VoyageUpdate(111, at(11, 25), "MORNING LATE", None, "BEZEE", at(3, 1)))  # too late
-    store.add(VoyageUpdate(222, at(11, 25), "GLOVIS US", None, "US BAL", at(12, 26)))  # not Europe
-    est = make(loaded_on_ship=date(2026, 11, 2))
-    sea = next(leg for leg in est.legs if leg.leg is Leg.SEA)
-    arrival = (sea.end.earliest, sea.end.likely, sea.end.latest)
-    [match] = match_ships(store, date(2026, 11, 2), expected_arrival=arrival)
-    assert match.name == "HOEGH BOREALIS"
-    assert match.port_call is None
-    assert match.confidence is Confidence.MEDIUM  # ETA within 4 days of the likely arrival
-    assert match.reason.startswith("HOEGH BOREALIS reports destination Zeebrugge, arriving about")
-    assert "fits a car loaded on 2 Nov" in match.reason
+    assert match_ships(store, date(2026, 11, 2)) == []
 
 
-def test_ship_seen_arriving_in_zeebrugge_is_matched(store):
-    store.add(PositionUpdate(370567000, at(12, 18), 51.33, 3.21, 0.2, 0, None, 5))
-    est = make(loaded_on_ship=date(2026, 11, 2))
-    sea = next(leg for leg in est.legs if leg.leg is Leg.SEA)
-    arrival = (sea.end.earliest, sea.end.likely, sea.end.latest)
-    [match] = match_ships(store, date(2026, 11, 2), expected_arrival=arrival)
-    assert match.name == "MORNING LINDA"  # from ships.toml
-    assert match.reason.startswith("MORNING LINDA arrived in Zeebrugge 18 Dec")
+SINGAPORE = (1.20, 103.90)
+CAPE_TOWN = (-34.20, 18.20)
+
+
+def sighting(store, mmsi, when, where, cog):
+    store.add(PositionUpdate(mmsi, when, where[0], where[1], 17.0, cog, None, 0))
+
+
+def test_ship_seen_westbound_at_singapore_left_korea_around_the_loading_date(store):
+    singapore = CHECKPOINTS[0]
+    # A ship that left Korea on 2 Nov passes Singapore after the typical sailing time.
+    passed = datetime(2026, 11, 2, 12, tzinfo=UTC) + singapore.sailing_time("cape")
+    sighting(store, 257916000, passed, SINGAPORE, 250)
+    store.add(VoyageUpdate(257916000, passed, "HOEGH AUSTRALIS", 9962691, "BEZEE", at(12, 26)))
+    [match] = match_ships(store, date(2026, 11, 2))
+    assert match.confidence is Confidence.MEDIUM
+    assert match.destination == "Zeebrugge"
+    assert match.reason.startswith("HOEGH AUSTRALIS passed Singapore Strait")
+    assert "so it left Korea about 2 Nov (± 1 day), destination Zeebrugge" in match.reason
+
+
+def test_ship_seen_at_cape_town_with_wider_uncertainty(store):
+    cape = CHECKPOINTS[1]
+    passed = datetime(2026, 10, 16, 12, tzinfo=UTC) + cape.sailing_time("cape")
+    sighting(store, 370567000, passed, CAPE_TOWN, 300)
+    [match] = match_ships(store, date(2026, 10, 16))
+    assert match.name == "MORNING LINDA"
+    assert match.confidence is Confidence.LOW  # no destination reported
+    assert "passed Cape Town" in match.reason and "(± 3 days)" in match.reason
+    assert match.reason.endswith("destination not reported")
+
+
+def test_eastbound_ship_and_wrong_dates_are_not_matched(store):
+    singapore = CHECKPOINTS[0]
+    passed = datetime(2026, 11, 2, 12, tzinfo=UTC) + singapore.sailing_time("cape")
+    sighting(store, 111111111, passed, SINGAPORE, 60)  # sailing east, towards Asia
+    sighting(store, 222222222, passed + timedelta(days=25), SINGAPORE, 250)  # left much later
+    assert match_ships(store, date(2026, 11, 2)) == []
+
+
+def test_several_ships_that_left_at_about_the_same_time_are_all_listed(store):
+    singapore = CHECKPOINTS[0]
+    left = datetime(2026, 11, 2, 12, tzinfo=UTC)
+    for i, (days, dest) in enumerate([(0, "BEZEE"), (2, "BEZEE"), (-3, None)]):
+        mmsi = 300000000 + i
+        passed = left + timedelta(days=days) + singapore.sailing_time("cape")
+        sighting(store, mmsi, passed, SINGAPORE, 250)
+        store.add(VoyageUpdate(mmsi, passed, f"MORNING {i}", None, dest, None))
+    matches = match_ships(store, date(2026, 11, 2))
+    assert [m.name for m in matches] == ["MORNING 0", "MORNING 1", "MORNING 2"]
+    assert [m.confidence for m in matches] == [Confidence.MEDIUM, Confidence.MEDIUM, Confidence.LOW]
+
+
+def test_estimated_loading_date_gives_low_confidence(store):
+    singapore = CHECKPOINTS[0]
+    passed = datetime(2026, 11, 2, 12, tzinfo=UTC) + singapore.sailing_time("cape")
+    sighting(store, 257916000, passed, SINGAPORE, 250)
+    store.add(VoyageUpdate(257916000, passed, "HOEGH AUSTRALIS", None, "BEZEE", None))
+    [match] = match_ships(store, date(2026, 11, 2), estimated=True)
+    assert match.confidence is Confidence.LOW
+
+
+def test_next_checkpoint_when_no_ship_is_found_yet():
+    singapore = CHECKPOINTS[0]
+    expected = date(2026, 11, 28) + singapore.sailing_time("cape")
+    assert next_checkpoint(date(2026, 11, 28), TODAY, "cape") == ("Singapore Strait", expected)
+    # Past Singapore already: the next point on the Cape route is Cape Town.
+    assert next_checkpoint(date(2026, 11, 10), TODAY, "cape")[0] == "Cape Town"
+    assert next_checkpoint(date(2026, 11, 10), TODAY, "suez")[0] == "Gibraltar"
+    assert next_checkpoint(date(2026, 6, 1), TODAY, "cape") is None
 
 
 # --- live sea arrival --------------------------------------------------------------------
@@ -204,6 +273,10 @@ def test_result_page_has_progress_map_and_no_ship_yet(client):
     assert 'id="route-map"' in html and 'id="map-data"' in html
     assert "leaflet@1.9.4" in html and "/static/map.js" in html
     assert "Not found yet" in html
+    # Loaded 2 Nov: the ship has passed Singapore and Cape Town already.
+    assert "should already have passed the points we can see" in html
+    recent = post(client, loaded_on_ship="2026-11-28").text
+    assert "We'll look for it when it passes <strong>Singapore Strait</strong>" in recent
     assert "Change your car or dates" in html  # the form folds away under the result
 
 
@@ -221,3 +294,17 @@ def test_start_page_has_no_map(client):
     html = client.get("/").text
     assert "route-map" not in html and "leaflet" not in html
     assert "Your car and dates" in html
+
+
+def test_result_page_lists_every_possible_ship(client, store):
+    singapore = CHECKPOINTS[0]
+    left = datetime(2026, 11, 2, 12, tzinfo=UTC)
+    for i, name in enumerate(["HOEGH AUSTRALIS", "MORNING LINDA"]):
+        mmsi = [257916000, 370567000][i]
+        passed = left + timedelta(days=i) + singapore.sailing_time("cape")
+        sighting(store, mmsi, passed, SINGAPORE, 250)
+        store.add(VoyageUpdate(mmsi, passed, name, None, "BEZEE", None))
+    html = post(client, loaded_on_ship="2026-11-02").text
+    assert "Other ships that left Korea at about the same time" in html
+    assert "https://www.vesselfinder.com/?mmsi=370567000" in html
+    assert '"others": [{' in html  # plotted on the map too

@@ -50,6 +50,17 @@
     }).bindPopup(box).addTo(map);
     bounds.extend([data.ship.lat, data.ship.lon]);
   }
+  (data.others || []).forEach(function (o) {
+    var a = document.createElement("a");
+    a.href = o.url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = o.name + " on VesselFinder";
+    L.circleMarker([o.lat, o.lon], {
+      radius: 5, color: fg, weight: 1, fillColor: fg, fillOpacity: 0.35,
+    }).bindPopup(a).addTo(map);
+    bounds.extend([o.lat, o.lon]);
+  });
   map.fitBounds(bounds, { padding: [16, 16] });
   todo.bringToBack();
 })();

@@ -181,3 +181,8 @@ main.intro .form-card summary { display: none; }
 .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
 .date-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; }
 footer a { color: inherit; }
+
+/* Other possible ships and the next watched point (#27) */
+.legend .dot.other { background: color-mix(in srgb, var(--fg) 35%, transparent); border: 1px solid var(--fg); }
+.alternatives ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
+.next-check { border-left: 2px solid var(--accent); padding-left: 12px; }

@@ -8,7 +8,7 @@ from functools import cache
 from pathlib import Path
 
 from app.ais.collector import data_dir
-from app.ais.matching import Confidence, ShipMatch, match_ships
+from app.ais.matching import CHECKPOINTS, Confidence, ShipMatch, match_ships
 from app.ais.store import AisStore
 from app.estimate.engine import Config, Estimate, Leg, load_config
 from app.estimate.route import Route, load_route
@@ -42,6 +42,9 @@ class ShipView:
     stage: str  # "before", "at_sea" or "after"
     ship: LiveShip | None
     sea_arrival: date | None  # from the ship's live position, when usable
+    alternatives: tuple[LiveShip, ...] = ()  # other ships that left Korea at about that time
+    # When no ship is found yet: the next watched point the car's ship should pass, and when.
+    next_checkpoint: tuple[str, date] | None = None
 
     def map_data(self) -> dict:
         done, todo = self.route.split_at(self.fraction)
@@ -55,13 +58,13 @@ class ShipView:
             "ship": None,
         }
         if self.ship and self.ship.lat is not None:
-            data["ship"] = {
-                "name": self.ship.name,
-                "lat": self.ship.lat,
-                "lon": self.ship.lon,
-                "url": self.ship.vesselfinder_url,
-            }
+            data["ship"] = _marker(self.ship)
+        data["others"] = [_marker(s) for s in self.alternatives if s.lat is not None]
         return data
+
+
+def _marker(ship: LiveShip) -> dict:
+    return {"name": ship.name, "lat": ship.lat, "lon": ship.lon, "url": ship.vesselfinder_url}
 
 
 def vesselfinder_url(mmsi: int, imo: int | None) -> str:
@@ -123,17 +126,27 @@ def live_sea_arrival(ship: LiveShip, route: Route, now: datetime) -> date | None
     return (ship.seen + timedelta(hours=hours)).date()
 
 
+def next_checkpoint(loaded_on: date, today: date, route_name: str) -> tuple[str, date] | None:
+    """The next watched route point a ship that left Korea on `loaded_on` should pass."""
+    for cp in CHECKPOINTS:
+        if route_name in cp.routes:
+            when = loaded_on + cp.sailing_time(route_name)
+            if when >= today:
+                return cp.name, when
+    return None
+
+
 def build_ship_view(
     estimate: Estimate,
     today: date,
     store: AisStore | None,
     config: Config | None = None,
-    ship: LiveShip | None = None,
+    keep: ShipView | None = None,
 ) -> ShipView | None:
     """None when the estimate has no sea leg (the car is already past it).
 
-    Pass `ship` to keep a ship found earlier: after its live position has narrowed the
-    sea leg, matching again with the narrower window could drop the very same ship.
+    Pass `keep` to keep the ships found earlier: after the likely ship's live position has
+    narrowed the sea leg, the view is rebuilt without matching again.
     """
     config = config or load_config()
     sea = _sea_leg(estimate)
@@ -149,16 +162,17 @@ def build_ship_view(
         fraction, stage = (today - start).days / max((end - start).days, 1), "at_sea"
 
     loading = _loading(estimate)
-    if ship is None and store and loading:
+    ship = keep.ship if keep else None
+    alternatives = keep.alternatives if keep else ()
+    if keep is None and store and loading:
         loaded_on, estimated = loading
-        matches = match_ships(
-            store,
-            loaded_on,
-            estimated=estimated,
-            expected_arrival=(sea.end.earliest, sea.end.likely, sea.end.latest),
-        )
+        matches = match_ships(store, loaded_on, estimated=estimated)
         if matches:
             ship = _live_ship(matches[0], store, len(matches) - 1)
+            alternatives = tuple(_live_ship(m, store, 0) for m in matches[1:])
+    upcoming = None
+    if ship is None and loading:
+        upcoming = next_checkpoint(loading[0], today, config.sea_route)
 
     now = datetime.combine(today, datetime.now(UTC).time(), tzinfo=UTC)
     return ShipView(
@@ -168,4 +182,6 @@ def build_ship_view(
         stage=stage,
         ship=ship,
         sea_arrival=live_sea_arrival(ship, route, now) if ship else None,
+        alternatives=alternatives,
+        next_checkpoint=upcoming,
     )
