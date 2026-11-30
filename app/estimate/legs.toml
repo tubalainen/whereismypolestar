@@ -1,0 +1,41 @@
+# Leg durations for the arrival estimate, in calendar days: [min, typical, max].
+# Source and reasoning: docs/shipping-research.md, section 4. All values are assumed defaults;
+# tune them when real delivery dates are reported.
+
+# Which sea route car carriers take now: "cape" (Cape of Good Hope) or "suez".
+sea_route = "cape"
+
+# Work days at the dealer for detailing and pickup scheduling (product decision).
+dealer_work_days = 5
+
+[legs]
+# Before the ship: only used when the loading date is unknown (low confidence).
+order_to_loaded = [45, 75, 150]
+production_to_loaded = [10, 21, 45]
+
+# Loaded on ship -> departure from the Korean port.
+loaded_to_departure = [0, 2, 5]
+
+# Korea -> Zeebrugge.
+sea_cape = [45, 52, 62]
+sea_suez = [34, 40, 46]
+
+# Zeebrugge vehicle processing centre.
+zeebrugge_processing = [3, 7, 14]
+
+# Registration number assigned -> car at the handover point in the country.
+registration_to_handover_point = [0, 4, 10]
+
+[legs.inland]
+# Zeebrugge -> handover point in the country.
+SE = [3, 5, 10]
+NO = [4, 7, 14]
+
+[models.polestar-4-suv]
+name = "Polestar 4 SUV"
+korea_only = true
+
+[models.polestar-4]
+name = "Polestar 4"
+# Also built in Hangzhou Bay, China: the estimate assumes Korea and says so.
+korea_only = false
