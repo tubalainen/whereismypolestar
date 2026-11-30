@@ -1,0 +1,14 @@
+{
+  "name": "Where is My Polestar",
+  "short_name": "My Polestar",
+  "description": "Unofficial: estimate when your Polestar from South Korea reaches the dealer in Sweden or Norway.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#0d0d0d",
+  "icons": [
+    { "src": "/static/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/static/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/static/icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}
