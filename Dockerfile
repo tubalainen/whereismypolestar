@@ -11,7 +11,7 @@ COPY tests ./tests
 RUN mkdir data
 
 FROM python:3.14-slim
-RUN useradd --create-home --uid 10001 appuser
+RUN useradd --create-home --uid 10001 appuser && mkdir /app && chown appuser /app
 WORKDIR /app
 COPY --from=build --chown=appuser /app /app
 ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
