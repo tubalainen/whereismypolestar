@@ -50,6 +50,42 @@ class Timeline:
     dealer_work_days: int
     assumptions: list[str]
     notes: list[str]
+    progress: Progress | None = None
+
+
+@dataclass(frozen=True)
+class Segment:
+    key: str
+    title: str
+    width: float  # percent of the whole bar
+    state: StepState
+
+
+@dataclass(frozen=True)
+class Progress:
+    percent: int  # 0..100, how far from the journey start to the likely pickup
+    day: int  # day number since the journey start
+    total_days: int
+    start: date
+    segments: list[Segment]
+
+
+def build_progress(steps: list[Step], pickup: date, today: date) -> Progress | None:
+    if not steps:
+        return None
+    start = steps[0].start
+    total = max((pickup - start).days, 1)
+    elapsed = min(max((today - start).days, 0), total)
+    segments = [
+        Segment(
+            s.key,
+            s.title,
+            round(100 * max((s.end - s.start).days, 0) / total, 2),
+            s.state,
+        )
+        for s in steps
+    ]
+    return Progress(round(100 * elapsed / total), elapsed, total, start, segments)
 
 
 def _texts(leg: Leg, country: str, based_on: str, work_days: int) -> tuple[str, str]:
@@ -152,4 +188,5 @@ def build_timeline(
         dealer_work_days=config.dealer_work_days,
         assumptions=_assumptions(config, country),
         notes=estimate.notes,
+        progress=build_progress(steps, estimate.pickup.likely, today),
     )

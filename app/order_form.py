@@ -59,6 +59,7 @@ class FormResult:
     errors: list[str] = field(default_factory=list)
     estimate: Estimate | None = None
     country: str | None = None
+    input: EstimateInput | None = None
 
 
 def _parse_date(name: str, label: str, raw: str, today: date, errors: list[str]) -> date | None:
@@ -105,7 +106,8 @@ def handle_form(form: dict[str, str], today: date) -> FormResult:
         return result
 
     try:
-        result.estimate = estimate(EstimateInput(values["model"], country, Milestones(**dates)))
+        result.input = EstimateInput(values["model"], country, Milestones(**dates))
+        result.estimate = estimate(result.input)
     except EstimateError as exc:
         errors.append(str(exc))
     result.country = country

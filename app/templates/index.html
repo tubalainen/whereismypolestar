@@ -11,67 +11,146 @@
   <link rel="icon" href="/static/icons/favicon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
   <link rel="manifest" href="/static/manifest.webmanifest">
+  {% if map_data %}
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin="" defer></script>
+  <script src="/static/map.js" defer></script>
+  {% endif %}
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/form.js" defer></script>
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div>
-  <main>
+  <header class="site-header">
+    <a class="brand" href="/"><img src="/static/icons/icon.svg" alt="" width="28" height="28"><span>Where is My Polestar</span></a>
+  </header>
+
+  <main class="{{ 'has-result' if timeline else 'intro' }}">
+    {% if not timeline %}
     <h1>Where is My Polestar</h1>
     <p class="lead">Follow your car from the ship in South Korea to the dealer in Sweden or Norway.</p>
+    {% endif %}
 
     {% if timeline %}
     {% set t = timeline %}
     <section class="result" id="result" aria-live="polite">
-      <p class="eyebrow">Estimated pickup</p>
-      <p class="pickup">{{ t.pickup_likely | nice_date }}</p>
-      <p class="range">
-        Most likely between <strong>{{ t.pickup_earliest | nice_date }}</strong>
-        and <strong>{{ t.pickup_latest | nice_date }}</strong>
-      </p>
-      <dl class="facts">
-        <div><dt>Right now</dt><dd class="now">{{ t.current_title }}</dd></div>
-        <div><dt>Days to pickup</dt><dd>{{ t.days_to_pickup }}</dd></div>
-        <div><dt>Confidence</dt><dd class="confidence-{{ t.confidence }}">{{ t.confidence | capitalize }}</dd></div>
-      </dl>
-      {% if "model_may_be_built_in_china" in t.notes %}
-      <p class="note">Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea.</p>
-      {% endif %}
+      <div class="hero card">
+        <p class="eyebrow">Estimated pickup</p>
+        <p class="pickup">{{ t.pickup_likely | nice_date }}</p>
+        <p class="range">
+          Most likely between <strong>{{ t.pickup_earliest | nice_date }}</strong>
+          and <strong>{{ t.pickup_latest | nice_date }}</strong>
+        </p>
 
-      {% if t.steps %}
-      <ol class="timeline">
-        {% for step in t.steps %}
-        <li class="step {{ step.state.value }}" data-leg="{{ step.key }}"{% if step.state.value == "current" %} aria-current="step"{% endif %}>
-          <div class="step-head">
-            <span class="step-title">{{ step.title }}</span>
-            {% if step.state.value == "current" %}<span class="badge">Now</span>{% endif %}
+        {% if t.progress %}
+        {% set p = t.progress %}
+        <div class="progress" role="progressbar" aria-label="Journey to pickup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.percent }}">
+          <div class="progress-track">
+            {% for seg in p.segments %}<span class="seg {{ seg.state.value }}" style="width: {{ seg.width }}%" title="{{ seg.title }}"></span>{% endfor %}
+            <span class="progress-fill" style="width: {{ p.percent }}%"></span>
+            <span class="progress-marker" style="left: {{ p.percent }}%"></span>
           </div>
-          <p class="step-dates">{{ step.start | nice_date }} → {{ step.end | nice_date }}</p>
-          {% if step.end_earliest != step.end_latest %}
-          <p class="step-range">Ends between {{ step.end_earliest | nice_date }} and {{ step.end_latest | nice_date }}</p>
-          {% endif %}
-          <p class="step-text">{{ step.description }}</p>
-        </li>
-        {% endfor %}
-        <li class="step pickup-step{% if t.days_to_pickup == 0 %} current{% else %} upcoming{% endif %}" data-leg="pickup">
-          <div class="step-head"><span class="step-title">Pickup</span></div>
-          <p class="step-dates">{{ t.pickup_likely | nice_date }}</p>
-        </li>
-      </ol>
-      {% else %}
-      <p class="note">This is the date of your pickup appointment.</p>
-      {% endif %}
+          <div class="progress-labels">
+            <span>{{ p.start | nice_date }}</span>
+            <span class="progress-now"><strong>{{ p.percent }}%</strong> · day {{ p.day }} of {{ p.total_days }}</span>
+            <span>Pickup</span>
+          </div>
+        </div>
+        {% endif %}
 
-      <details class="how">
-        <summary>How is this calculated?</summary>
-        <p>The estimate starts from {{ t.based_on }}, the latest date you entered, and adds a typical time for each step:</p>
-        <ul>
-          {% for line in t.assumptions %}<li>{{ line }}</li>{% endfor %}
-        </ul>
-        <p>These times come from public sources about how Polestars are shipped, and some are our own assumptions.
-          Read the <a href="{{ research_url }}" rel="noopener">shipping research and sources</a>.
-          Your real delivery may differ: Polestar's own dates always win.</p>
-      </details>
+        <dl class="facts">
+          <div><dt>Right now</dt><dd class="now">{{ t.current_title }}</dd></div>
+          <div><dt>Days to pickup</dt><dd>{{ t.days_to_pickup }}</dd></div>
+          <div><dt>Confidence</dt><dd class="confidence-{{ t.confidence }}">{{ t.confidence | capitalize }}</dd></div>
+        </dl>
+        {% if "model_may_be_built_in_china" in t.notes %}
+        <p class="note">Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea.</p>
+        {% endif %}
+      </div>
+
+      <div class="where">
+        {% if ship_view %}
+        {% set v = ship_view %}
+        <div class="card map-card">
+          <h2>Where is it now?</h2>
+          <div id="route-map" class="route-map" role="img" aria-label="Map of the sea route from South Korea to Zeebrugge with the estimated position of the car"></div>
+          <script type="application/json" id="map-data">{{ map_data | tojson }}</script>
+          <ul class="legend">
+            <li><span class="dot est"></span>
+              {% if v.stage == "before" %}Waiting to sail from South Korea
+              {% elif v.stage == "at_sea" %}Estimated position at sea, from the dates
+              {% else %}Past Zeebrugge, on the way to you{% endif %}</li>
+            {% if map_data.ship %}<li><span class="dot ship"></span>Last known position of the likely ship</li>{% endif %}
+            <li><span class="line done"></span>Sailed <span class="line todo"></span>Still ahead</li>
+          </ul>
+        </div>
+
+        <div class="card ship-card">
+          <h2>Likely ship</h2>
+          {% if v.ship %}
+          {% set s = v.ship %}
+          <p class="ship-name">{{ s.name }} <span class="badge confidence-{{ s.confidence }}">{{ s.confidence }} confidence</span></p>
+          <p class="ship-reason">{{ s.reason }}.</p>
+          <dl class="ship-facts">
+            {% if s.seen %}<div><dt>Last seen</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} · {{ '%.1f' | format(s.lat) }}, {{ '%.1f' | format(s.lon) }}{% endif %}</dd></div>{% endif %}
+            {% if s.speed_kn %}<div><dt>Speed</dt><dd>{{ '%.1f' | format(s.speed_kn) }} knots</dd></div>{% endif %}
+            {% if s.destination %}<div><dt>Destination</dt><dd>{{ s.destination }}</dd></div>{% endif %}
+            {% if v.sea_arrival %}<div><dt>Arrives in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">(from its live position)</small></dd></div>{% endif %}
+          </dl>
+          <p><a class="ext" href="{{ s.vesselfinder_url }}" target="_blank" rel="noopener">Follow {{ s.name }} on VesselFinder ↗</a></p>
+          {% if s.others %}<p class="muted small">{{ s.others }} other possible {{ 'ship' if s.others == 1 else 'ships' }} sailed at about the same time.</p>{% endif %}
+          {% else %}
+          <p class="ship-name">Not found yet</p>
+          <p class="muted">No car carrier in our data fits your dates yet. Ships near South Korea are not visible in the free AIS data we use, so a ship is usually found when it reports Zeebrugge as its destination or arrives there.</p>
+          <p class="muted">The map shows where your car should be, based on the typical sailing time.</p>
+          {% endif %}
+        </div>
+        {% else %}
+        <div class="card ship-card">
+          <h2>Where is it now?</h2>
+          <p class="muted">Your car has left the ship and is on the last stretch to the handover point.</p>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="card timeline-card">
+        <h2>Timeline</h2>
+        {% if t.steps %}
+        <ol class="timeline">
+          {% for step in t.steps %}
+          <li class="step {{ step.state.value }}" data-leg="{{ step.key }}"{% if step.state.value == "current" %} aria-current="step"{% endif %}>
+            <div class="step-head">
+              <span class="step-title">{{ step.title }}</span>
+              {% if step.state.value == "current" %}<span class="badge">Now</span>{% endif %}
+            </div>
+            <p class="step-dates">{{ step.start | nice_date }} → {{ step.end | nice_date }}</p>
+            {% if step.end_earliest != step.end_latest %}
+            <p class="step-range">Ends between {{ step.end_earliest | nice_date }} and {{ step.end_latest | nice_date }}</p>
+            {% endif %}
+            <p class="step-text">{{ step.description }}</p>
+          </li>
+          {% endfor %}
+          <li class="step pickup-step{% if t.days_to_pickup == 0 %} current{% else %} upcoming{% endif %}" data-leg="pickup">
+            <div class="step-head"><span class="step-title">Pickup</span></div>
+            <p class="step-dates">{{ t.pickup_likely | nice_date }}</p>
+          </li>
+        </ol>
+        {% else %}
+        <p class="note">This is the date of your pickup appointment.</p>
+        {% endif %}
+
+        <details class="how">
+          <summary>How is this calculated?</summary>
+          <p>The estimate starts from {{ t.based_on }}, the latest date you entered, and adds a typical time for each step:</p>
+          <ul>
+            {% for line in t.assumptions %}<li>{{ line }}</li>{% endfor %}
+            {% if "sea_arrival_from_live_ship" in t.notes %}<li>The sea leg uses the likely ship's live position and speed instead of the typical sailing time.</li>{% endif %}
+          </ul>
+          <p>These times come from public sources about how Polestars are shipped, and some are our own assumptions.
+            Read the <a href="{{ research_url }}" rel="noopener">shipping research and sources</a>.
+            Your real delivery may differ: Polestar's own dates always win.</p>
+        </details>
+      </div>
     </section>
     {% endif %}
 
@@ -84,46 +163,53 @@
     </div>
     {% endif %}
 
-    <form id="order-form" method="post" action="/estimate">
-      <label>Car model
-        <select name="model" required>
-          <option value="">Choose…</option>
-          {% for key, name in models.items() %}
-          <option value="{{ key }}" {% if form.values.get("model") == key %}selected{% endif %}>{{ name }}</option>
-          {% endfor %}
-        </select>
-      </label>
+    <details class="card form-card"{% if not timeline %} open{% endif %}>
+      <summary>{% if timeline %}Change your car or dates{% else %}Your car and dates{% endif %}</summary>
+      <form id="order-form" method="post" action="/estimate">
+        <div class="form-row">
+          <label>Car model
+            <select name="model" required>
+              <option value="">Choose…</option>
+              {% for key, name in models.items() %}
+              <option value="{{ key }}" {% if form.values.get("model") == key %}selected{% endif %}>{{ name }}</option>
+              {% endfor %}
+            </select>
+          </label>
 
-      <label>Delivery city
-        <select name="city" required>
-          <option value="">Choose…</option>
-          {% for country, names in cities.items() %}
-          <optgroup label="{{ 'Sweden' if country == 'SE' else 'Norway' }}">
-            {% for name in names %}
-            <option value="{{ name }}" {% if form.values.get("city") == name %}selected{% endif %}>{{ name }}</option>
+          <label>Delivery city
+            <select name="city" required>
+              <option value="">Choose…</option>
+              {% for country, names in cities.items() %}
+              <optgroup label="{{ 'Sweden' if country == 'SE' else 'Norway' }}">
+                {% for name in names %}
+                <option value="{{ name }}" {% if form.values.get("city") == name %}selected{% endif %}>{{ name }}</option>
+                {% endfor %}
+              </optgroup>
+              {% endfor %}
+            </select>
+          </label>
+        </div>
+
+        <fieldset>
+          <legend>Dates from the Polestar app (fill in the ones you know)</legend>
+          <div class="date-grid">
+            {% for name, label, hint in milestones %}
+            <label>{{ label }}
+              <input type="date" name="{{ name }}" value="{{ form.values.get(name, '') }}">
+              <small class="muted">{{ hint }}</small>
+            </label>
             {% endfor %}
-          </optgroup>
-          {% endfor %}
-        </select>
-      </label>
+          </div>
+        </fieldset>
 
-      <fieldset>
-        <legend>Dates from the Polestar app (fill in the ones you know)</legend>
-        {% for name, label, hint in milestones %}
-        <label>{{ label }}
-          <input type="date" name="{{ name }}" value="{{ form.values.get(name, '') }}">
-          <small class="muted">{{ hint }}</small>
-        </label>
-        {% endfor %}
-      </fieldset>
-
-      <div class="actions">
-        <button type="submit">Estimate</button>
-        <button type="button" id="clear-data" class="secondary">Clear my data</button>
-      </div>
-      <p class="muted small">Your answers are saved only in this browser. Nothing is stored on our server.</p>
-    </form>
+        <div class="actions">
+          <button type="submit">Estimate</button>
+          <button type="button" id="clear-data" class="secondary">Clear my data</button>
+        </div>
+        <p class="muted small">Your answers are saved only in this browser. Nothing is stored on our server.</p>
+      </form>
+    </details>
   </main>
-  <footer>Unofficial fan project. Not affiliated with or endorsed by Polestar.</footer>
+  <footer>Unofficial fan project. Not affiliated with or endorsed by Polestar. Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</footer>
 </body>
 </html>

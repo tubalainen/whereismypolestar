@@ -14,7 +14,9 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.ais.collector import start_collector
+from app.estimate.engine import estimate as run_estimate
 from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, models
+from app.ship_view import ShipView, build_ship_view, open_store
 from app.timeline import RESEARCH_URL, Timeline, build_timeline
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -56,6 +58,7 @@ def _render(
     result: FormResult,
     timeline: Timeline | None = None,
     status_code: int = 200,
+    ship_view: ShipView | None = None,
 ) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
@@ -66,6 +69,8 @@ def _render(
             "cities": cities(),
             "milestones": MILESTONE_FIELDS,
             "timeline": timeline,
+            "ship_view": ship_view,
+            "map_data": ship_view.map_data() if ship_view else None,
             "research_url": RESEARCH_URL,
         },
         status_code=status_code,
@@ -96,5 +101,11 @@ async def post_estimate(
     result = handle_form({key: str(value) for key, value in form.items()}, current_date)
     if result.errors:
         return _render(request, result, status_code=422)
+    store = open_store()
+    view = build_ship_view(result.estimate, current_date, store)
+    if view and view.sea_arrival:
+        # A likely ship with a recent position: its own arrival replaces the typical sea time.
+        result.estimate = run_estimate(result.input, sea_arrival=view.sea_arrival)
+        view = build_ship_view(result.estimate, current_date, store, ship=view.ship)
     timeline = build_timeline(result.estimate, result.country, current_date)
-    return _render(request, result, timeline)
+    return _render(request, result, timeline, ship_view=view)
