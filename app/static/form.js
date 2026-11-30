@@ -38,6 +38,12 @@
     });
   }
 
+  // After a successful estimate, show "/" in the address bar so a reload does not ask to resend
+  // the form; the values come back from localStorage.
+  if (document.getElementById("result") && window.history.replaceState) {
+    window.history.replaceState(null, "", "/");
+  }
+
   form.addEventListener("submit", save);
   form.addEventListener("change", save);
 

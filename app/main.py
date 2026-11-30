@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, models
+from app.timeline import RESEARCH_URL, Timeline, build_timeline
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -18,12 +19,25 @@ app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
 
+def nice_date(day: date) -> str:
+    """For example "Fri 15 Jan 2027"."""
+    return day.strftime("%a ") + str(day.day) + day.strftime(" %b %Y")
+
+
+templates.env.filters["nice_date"] = nice_date
+
+
 def today() -> date:
     """Today's date; a dependency so tests can fix it."""
     return date.today()
 
 
-def _render(request: Request, result: FormResult, status_code: int = 200) -> HTMLResponse:
+def _render(
+    request: Request,
+    result: FormResult,
+    timeline: Timeline | None = None,
+    status_code: int = 200,
+) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
         "index.html",
@@ -32,6 +46,8 @@ def _render(request: Request, result: FormResult, status_code: int = 200) -> HTM
             "models": models(),
             "cities": cities(),
             "milestones": MILESTONE_FIELDS,
+            "timeline": timeline,
+            "research_url": RESEARCH_URL,
         },
         status_code=status_code,
     )
@@ -53,4 +69,7 @@ async def post_estimate(
 ) -> HTMLResponse:
     form = await request.form()
     result = handle_form({key: str(value) for key, value in form.items()}, current_date)
-    return _render(request, result, status_code=422 if result.errors else 200)
+    if result.errors:
+        return _render(request, result, status_code=422)
+    timeline = build_timeline(result.estimate, result.country, current_date)
+    return _render(request, result, timeline)

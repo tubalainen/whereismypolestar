@@ -12,25 +12,58 @@
     <h1>Where is My Polestar</h1>
     <p class="lead">Follow your car from the ship in South Korea to the dealer in Sweden or Norway.</p>
 
-    {% if form.estimate %}
-    {% set e = form.estimate %}
-    <section class="result" aria-live="polite">
-      <h2>Estimated pickup</h2>
-      <p class="pickup">{{ e.pickup.likely.isoformat() }}</p>
-      <p class="muted">
-        Between {{ e.pickup.earliest.isoformat() }} and {{ e.pickup.latest.isoformat() }}
-        · confidence: {{ e.confidence.value }}
+    {% if timeline %}
+    {% set t = timeline %}
+    <section class="result" id="result" aria-live="polite">
+      <p class="eyebrow">Estimated pickup</p>
+      <p class="pickup">{{ t.pickup_likely | nice_date }}</p>
+      <p class="range">
+        Most likely between <strong>{{ t.pickup_earliest | nice_date }}</strong>
+        and <strong>{{ t.pickup_latest | nice_date }}</strong>
       </p>
-      {% if "model_may_be_built_in_china" in e.notes %}
-      <p class="muted">Some Polestar 4 cars are built in China; this estimate assumes Korea.</p>
+      <dl class="facts">
+        <div><dt>Right now</dt><dd class="now">{{ t.current_title }}</dd></div>
+        <div><dt>Days to pickup</dt><dd>{{ t.days_to_pickup }}</dd></div>
+        <div><dt>Confidence</dt><dd class="confidence-{{ t.confidence }}">{{ t.confidence | capitalize }}</dd></div>
+      </dl>
+      {% if "model_may_be_built_in_china" in t.notes %}
+      <p class="note">Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea.</p>
       {% endif %}
-      {% if e.legs %}
-      <ol class="legs">
-        {% for leg in e.legs %}
-        <li data-leg="{{ leg.leg.value }}">{{ leg.leg.value.replace("_", " ") }}: {{ leg.start.likely.isoformat() }} → {{ leg.end.likely.isoformat() }}</li>
+
+      {% if t.steps %}
+      <ol class="timeline">
+        {% for step in t.steps %}
+        <li class="step {{ step.state.value }}" data-leg="{{ step.key }}"{% if step.state.value == "current" %} aria-current="step"{% endif %}>
+          <div class="step-head">
+            <span class="step-title">{{ step.title }}</span>
+            {% if step.state.value == "current" %}<span class="badge">Now</span>{% endif %}
+          </div>
+          <p class="step-dates">{{ step.start | nice_date }} → {{ step.end | nice_date }}</p>
+          {% if step.end_earliest != step.end_latest %}
+          <p class="step-range">Ends between {{ step.end_earliest | nice_date }} and {{ step.end_latest | nice_date }}</p>
+          {% endif %}
+          <p class="step-text">{{ step.description }}</p>
+        </li>
         {% endfor %}
+        <li class="step pickup-step{% if t.days_to_pickup == 0 %} current{% else %} upcoming{% endif %}" data-leg="pickup">
+          <div class="step-head"><span class="step-title">Pickup</span></div>
+          <p class="step-dates">{{ t.pickup_likely | nice_date }}</p>
+        </li>
       </ol>
+      {% else %}
+      <p class="note">This is the date of your pickup appointment.</p>
       {% endif %}
+
+      <details class="how">
+        <summary>How is this calculated?</summary>
+        <p>The estimate starts from {{ t.based_on }}, the latest date you entered, and adds a typical time for each step:</p>
+        <ul>
+          {% for line in t.assumptions %}<li>{{ line }}</li>{% endfor %}
+        </ul>
+        <p>These times come from public sources about how Polestars are shipped, and some are our own assumptions.
+          Read the <a href="{{ research_url }}" rel="noopener">shipping research and sources</a>.
+          Your real delivery may differ: Polestar's own dates always win.</p>
+      </details>
     </section>
     {% endif %}
 

@@ -40,6 +40,34 @@ button.secondary { background: transparent; color: var(--fg); }
 .small { font-size: 0.8rem; }
 .errors { border-left: 2px solid #c0392b; padding: 8px 16px; margin-top: 24px; }
 .result { margin-top: 32px; padding: 24px 0; border-top: 1px solid var(--accent); }
-.result h2 { font-weight: 300; margin: 0; }
+
 .pickup { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 8px 0; }
-.legs { color: var(--muted); padding-left: 20px; }
+
+
+/* Result timeline (#4) */
+.eyebrow { text-transform: uppercase; letter-spacing: 0.12em; font-size: 0.75rem; color: var(--muted); margin: 0; }
+.range { margin: 0 0 24px; }
+.range strong { font-weight: 400; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 16px; margin: 0 0 24px; }
+.facts div { border-top: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); padding-top: 8px; }
+.facts dt { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.facts dd { margin: 4px 0 0; font-size: 1.05rem; }
+.note { color: var(--muted); border-left: 2px solid var(--accent); padding-left: 12px; }
+.timeline { list-style: none; margin: 32px 0; padding: 0; }
+.step { position: relative; padding: 0 0 24px 28px; border-left: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); margin-left: 6px; }
+.step:last-child { border-left-color: transparent; padding-bottom: 0; }
+.step::before { content: ""; position: absolute; left: -7px; top: 3px; width: 13px; height: 13px; border-radius: 50%; background: var(--bg); border: 1px solid color-mix(in srgb, var(--fg) 40%, transparent); }
+.step.done::before { background: var(--muted); border-color: var(--muted); }
+.step.current::before { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.step.done .step-title, .step.done .step-text { color: var(--muted); }
+.step-head { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.step-title { font-size: 1.05rem; }
+.step.current .step-title { font-weight: 400; }
+.badge { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); border: 1px solid var(--accent); padding: 1px 6px; }
+.step-dates { margin: 4px 0 0; }
+.step-range, .step-text { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+.how { margin-top: 16px; border-top: 1px solid color-mix(in srgb, var(--fg) 15%, transparent); padding-top: 12px; }
+.how summary { cursor: pointer; }
+.how li, .how p { font-size: 0.9rem; }
+.how a { color: inherit; text-decoration-color: var(--accent); }
+@media (max-width: 480px) { main { padding-top: 8vh; } .pickup { font-size: 1.8rem; } }
