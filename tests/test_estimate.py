@@ -17,26 +17,54 @@ from app.estimate.engine import (
 SUV = "polestar-4-suv"
 
 # A small fixed config so the expected dates below do not change when legs.toml is tuned.
-TEST_CONFIG = parse_config(
-    {
-        "sea_route": "cape",
-        "dealer_work_days": 5,
-        "legs": {
-            "order_to_loaded": [30, 60, 90],
-            "production_to_loaded": [10, 20, 30],
-            "loaded_to_departure": [0, 2, 4],
-            "sea_cape": [45, 50, 60],
-            "sea_suez": [35, 40, 45],
-            "zeebrugge_processing": [3, 7, 14],
-            "registration_to_handover_point": [0, 4, 10],
-            "inland": {"SE": [3, 5, 10], "NO": [4, 7, 14]},
-        },
-        "models": {
-            SUV: {"name": "Polestar 4 SUV", "korea_only": True},
-            "polestar-4": {"name": "Polestar 4", "korea_only": False},
-        },
-    }
-)
+# After Zeebrugge, the first port adds up to typically 5 days for SE and 7 days for NO.
+PORTS = {
+    "gothenburg": {
+        "name": "Gothenburg",
+        "short_sea": [2, 3, 5],
+        "port": [0, 1, 3],
+        "truck": {"SE": [1, 1, 2], "NO": [1, 2, 4]},
+    },
+    "wallhamn": {
+        "name": "Wallhamn (Tjörn)",
+        "short_sea": [2, 4, 8],
+        "port": [1, 2, 4],
+        "truck": {"SE": [1, 1, 3]},
+    },
+    "drammen": {
+        "name": "Drammen",
+        "short_sea": [2, 4, 8],
+        "port": [1, 2, 5],
+        "truck": {"NO": [1, 1, 4]},
+    },
+}
+
+
+def make_config(countries=None, ports=None):
+    return parse_config(
+        {
+            "sea_route": "cape",
+            "dealer_work_days": 5,
+            "legs": {
+                "order_to_loaded": [30, 60, 90],
+                "production_to_loaded": [10, 20, 30],
+                "loaded_to_departure": [0, 2, 4],
+                "sea_cape": [45, 50, 60],
+                "sea_suez": [35, 40, 45],
+                "zeebrugge_processing": [3, 7, 14],
+                "registration_to_handover_point": [0, 4, 10],
+            },
+            "ports": ports or PORTS,
+            "countries": countries or {"SE": ["gothenburg", "wallhamn"], "NO": ["drammen"]},
+            "models": {
+                SUV: {"name": "Polestar 4 SUV", "korea_only": True},
+                "polestar-4": {"name": "Polestar 4", "korea_only": False},
+            },
+        }
+    )
+
+
+TEST_CONFIG = make_config()
 
 
 def run(country="SE", model=SUV, **milestones):
@@ -52,10 +80,12 @@ def test_only_order_date_known_gives_full_chain_with_low_confidence():
         Leg.LOADING,
         Leg.SEA,
         Leg.ZEEBRUGGE,
-        Leg.INLAND,
+        Leg.SHORT_SEA,
+        Leg.NORDIC_PORT,
+        Leg.TRUCK,
         Leg.DEALER,
     ]
-    # Likely: 1 Sep + 60 + 2 + 50 + 7 + 5 = Sun 3 Jan 2027 at the handover point, then 5
+    # Likely: 1 Sep + 60 + 2 + 50 + 7 + (3 + 1 + 1) = Sun 3 Jan 2027 at the handover point, then 5
     # Swedish work days (6 Jan is a holiday) -> Mon 11 Jan 2027.
     assert result.legs[-1].start.likely == date(2027, 1, 3)
     assert result.pickup.likely == date(2027, 1, 11)
@@ -73,11 +103,37 @@ def test_loaded_on_ship_known_starts_at_the_ship():
     assert result.pickup.likely == date(2027, 1, 13)
 
 
-def test_norway_uses_its_own_inland_leg_and_holidays():
+def test_norway_uses_its_own_ports_and_holidays():
     result = run(country="NO", loaded_on_ship=date(2026, 11, 2))
     # 2 Nov + 2 + 50 + 7 + 7 = 7 Jan 2027 (Thu) -> 5 Norwegian work days -> Thu 14 Jan.
     assert result.legs[-1].start.likely == date(2027, 1, 7)
     assert result.pickup.likely == date(2027, 1, 14)
+
+
+def test_legs_after_zeebrugge_follow_each_other():
+    result = run(loaded_on_ship=date(2026, 11, 2))
+    legs = {leg.leg: leg for leg in result.legs}
+    assert legs[Leg.SHORT_SEA].start == legs[Leg.ZEEBRUGGE].end
+    assert legs[Leg.NORDIC_PORT].start == legs[Leg.SHORT_SEA].end
+    assert legs[Leg.TRUCK].start == legs[Leg.NORDIC_PORT].end
+    assert legs[Leg.DEALER].start == legs[Leg.TRUCK].end
+
+
+def test_typical_comes_from_the_first_port_and_the_range_covers_all_ports():
+    after = TEST_CONFIG.after_zeebrugge("SE")
+    # Gothenburg is first: its typical values; min/max over Gothenburg and Wallhamn.
+    assert after[Leg.SHORT_SEA] == (2, 3, 8)
+    assert after[Leg.NORDIC_PORT] == (0, 1, 4)
+    assert after[Leg.TRUCK] == (1, 1, 3)
+
+
+def test_wallhamn_widens_the_range_but_keeps_the_likely_date():
+    only_gothenburg = make_config(countries={"SE": ["gothenburg"], "NO": ["drammen"]})
+    milestones = Milestones(loaded_on_ship=date(2026, 11, 2))
+    narrow = estimate(EstimateInput(SUV, "SE", milestones), only_gothenburg)
+    wide = estimate(EstimateInput(SUV, "SE", milestones), TEST_CONFIG)
+    assert wide.pickup.likely == narrow.pickup.likely
+    assert wide.pickup.latest > narrow.pickup.latest
 
 
 def test_registration_known_tightens_the_estimate():
@@ -133,10 +189,22 @@ def test_invalid_leg_config_is_rejected():
             {
                 "sea_route": "cape",
                 "dealer_work_days": 5,
-                "legs": {"sea_cape": [60, 50, 40], "inland": {}},
+                "legs": {"sea_cape": [60, 50, 40]},
+                "ports": {},
+                "countries": {},
                 "models": {},
             }
         )
+
+
+def test_country_with_unknown_port_is_rejected():
+    with pytest.raises(ValueError, match="unknown port"):
+        make_config(countries={"SE": ["malmo"], "NO": ["drammen"]})
+
+
+def test_port_without_truck_time_for_the_country_is_rejected():
+    with pytest.raises(ValueError, match="no time for NO"):
+        make_config(countries={"SE": ["gothenburg"], "NO": ["wallhamn"]})
 
 
 def test_shipped_config_file_loads_and_estimates():
@@ -144,4 +212,6 @@ def test_shipped_config_file_loads_and_estimates():
     assert config.dealer_work_days == 5
     result = estimate(EstimateInput(SUV, "SE", Milestones(loaded_on_ship=date(2026, 11, 2))))
     assert result.pickup.earliest <= result.pickup.likely <= result.pickup.latest
-    assert set(config.inland) == {"SE", "NO"}
+    assert set(config.countries) == {"SE", "NO"}
+    assert config.countries["SE"] == ["gothenburg", "wallhamn"]
+    assert config.ports["wallhamn"].name == "Wallhamn (Tjörn)"
