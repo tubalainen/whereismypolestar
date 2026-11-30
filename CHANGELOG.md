@@ -8,6 +8,11 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-11-30
+
+### Fixed
+- The likely ship is now one that left Korea around the "loaded on ship" date and is bound for Europe. Its departure is worked back from where it was seen on the route (Singapore Strait, Cape Town, Gibraltar), which are now watched. Before, any car carrier seen in Zeebrugge could be picked, such as a short-sea ship that never left Europe. Every possible ship is listed with a VesselFinder link, and without one the page says when the ship should pass the next watched point (#28)
+
 ## [0.1.0] - 2026-11-30
 
 First release of Where is My Polestar: an unofficial web app that estimates when a Polestar 4 built in South Korea reaches the dealer in Sweden or Norway.
