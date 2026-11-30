@@ -71,3 +71,49 @@ button.secondary { background: transparent; color: var(--fg); }
 .how li, .how p { font-size: 0.9rem; }
 .how a { color: inherit; text-decoration-color: var(--accent); }
 @media (max-width: 480px) { main { padding-top: 8vh; } .pickup { font-size: 1.8rem; } }
+
+/* Photo background with a shimmer along the car's lit edges (#22). Dark mode only: the
+   photo is a dark studio shot and would sit as a heavy black shape on the light theme. */
+.backdrop { display: none; }
+@media (prefers-color-scheme: dark) {
+  .backdrop {
+    --car-bg: url("/static/img/car-bg-2400.webp");
+    --car-pos: 62% 70%;
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: var(--car-bg) var(--car-pos) / cover no-repeat;
+    opacity: 0.6;
+  }
+  /* Keeps the text column readable: fades the photo out towards the left. */
+  .backdrop::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, var(--bg) 0%, color-mix(in srgb, var(--bg) 85%, transparent) 38%, transparent 72%),
+      linear-gradient(0deg, var(--bg) 0%, transparent 25%);
+  }
+  /* A soft band of warm light that sweeps across, visible only on the lit edges. */
+  .backdrop::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 42%, rgba(255, 236, 200, 0.9) 50%, transparent 58%) 0 0 / 300% 100% no-repeat;
+    -webkit-mask: url("/static/img/car-edges-mask.webp") var(--car-pos) / cover no-repeat;
+    mask: url("/static/img/car-edges-mask.webp") var(--car-pos) / cover no-repeat;
+    mix-blend-mode: screen;
+    animation: shimmer 9s ease-in-out infinite;
+  }
+  @media (max-width: 720px) {
+    .backdrop { --car-bg: url("/static/img/car-bg-1280.webp"); --car-pos: 68% 88%; opacity: 0.4; }
+  }
+}
+@keyframes shimmer {
+  0% { background-position: 100% 0; }
+  60%, 100% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .backdrop::after { animation: none; display: none; }
+}
