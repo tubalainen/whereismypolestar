@@ -48,6 +48,9 @@ def test_manifest_icons_exist():
         assert (ROOT / "app" / icon["src"].lstrip("/")).exists(), icon["src"]
 
 
+@pytest.mark.skipif(
+    not (ROOT / "README.md").exists(), reason="repository files are not in the Docker image"
+)
 def test_readme_and_social_preview():
     assert "app/static/icons/icon.svg" in (ROOT / "README.md").read_text(encoding="utf-8")
     assert (ROOT / "docs/social-preview.png").exists()
