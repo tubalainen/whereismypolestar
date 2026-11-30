@@ -24,6 +24,10 @@ def test_submit_order_form_and_get_estimate():
         # The result page shows the timeline with the car at sea right now.
         assert 'data-leg="sea" aria-current="step"' in result.text
         assert "How is this calculated?" in result.text
+        # Progress bar to pickup and the map with the estimated position at sea.
+        assert 'role="progressbar"' in result.text
+        assert 'id="route-map"' in result.text
+        assert client.get("/static/map.js").status_code == 200
 
 
 def test_invalid_form_is_rejected_with_a_message():

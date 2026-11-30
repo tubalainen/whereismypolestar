@@ -141,8 +141,16 @@ def _validate(data: EstimateInput, config: Config) -> None:
             raise EstimateError(f"{later_name} ({later}) is before {earlier_name} ({earlier})")
 
 
-def estimate(data: EstimateInput, config: Config | None = None) -> Estimate:
-    """Estimate the journey from the latest known milestone to pickup at the dealer."""
+def estimate(
+    data: EstimateInput,
+    config: Config | None = None,
+    sea_arrival: date | None = None,
+) -> Estimate:
+    """Estimate the journey from the latest known milestone to pickup at the dealer.
+
+    `sea_arrival` is the arrival in Zeebrugge worked out from a likely ship's live position.
+    When given, it replaces the typical sea time (only while the car is not past the sea leg).
+    """
     config = config or load_config()
     _validate(data, config)
     m = data.milestones
@@ -178,7 +186,12 @@ def estimate(data: EstimateInput, config: Config | None = None) -> Estimate:
             loaded = add(Leg.BEFORE_SHIP, DateRange.exact(m.order), config.legs["order_to_loaded"])
             confidence, based_on = Confidence.LOW, "order"
         departed = add(Leg.LOADING, loaded, config.legs["loaded_to_departure"])
-        in_zeebrugge = add(Leg.SEA, departed, config.legs[f"sea_{config.sea_route}"])
+        if sea_arrival and sea_arrival >= departed.earliest:
+            in_zeebrugge = DateRange.exact(sea_arrival)
+            legs.append(LegEstimate(Leg.SEA, departed, in_zeebrugge))
+            notes.append("sea_arrival_from_live_ship")
+        else:
+            in_zeebrugge = add(Leg.SEA, departed, config.legs[f"sea_{config.sea_route}"])
         processed = add(Leg.ZEEBRUGGE, in_zeebrugge, config.legs["zeebrugge_processing"])
         at_handover_point = add(Leg.INLAND, processed, config.inland[data.country])
 
