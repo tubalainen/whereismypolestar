@@ -348,7 +348,7 @@ def test_port_watcher_subscribes_to_the_port_areas(store):
     asyncio.run(PortWatcher(KEY, store, load_rules(), connect=connect).run_once())
     sub = ws.sent[0]
     assert "FiltersShipMMSI" not in sub
-    assert len(sub["BoundingBoxes"]) == 5
+    assert len(sub["BoundingBoxes"]) == 9
     masan = [[round(v, 2) for v in corner] for corner in sub["BoundingBoxes"][0]]
     assert masan == [[35.03, 128.4], [35.31, 128.74]]
 

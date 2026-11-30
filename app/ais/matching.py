@@ -13,6 +13,7 @@ from enum import StrEnum
 from app.ais.collector import candidates
 from app.ais.messages import PositionUpdate
 from app.ais.store import AisStore, ShipState
+from app.estimate.route import load_route
 
 
 @dataclass(frozen=True)
@@ -170,50 +171,116 @@ def _reason(name: str, call: PortCall, destination: str | None, heading: bool | 
     return ", ".join(parts)
 
 
-ZEEBRUGGE = Port("Zeebrugge", 51.33, 3.20)
-ARRIVAL_SLACK = timedelta(days=5)  # around the earliest/latest expected arrival
-ARRIVAL_CLOSE = timedelta(days=4)  # this close to the likely arrival counts as medium
+@dataclass(frozen=True)
+class Checkpoint:
+    """A watched point on the Korea -> Europe route with AIS coverage (#27)."""
+
+    name: str
+    lat: float
+    lon: float
+    half_lat: float
+    half_lon: float
+    routes: tuple[str, ...]  # sea routes (routes.toml) that pass here
+    courses: tuple[tuple[float, float], ...]  # course ranges of a ship heading for Europe
+
+    def contains(self, lat: float, lon: float) -> bool:
+        return abs(lat - self.lat) <= self.half_lat and abs(lon - self.lon) <= self.half_lon
+
+    def heading_for_europe(self, cog: float | None) -> bool:
+        return cog is None or any(lo <= cog <= hi for lo, hi in self.courses)
+
+    def sailing_time(self, route_name: str) -> timedelta:
+        """Typical time from the Korean loading port to this point along the route."""
+        route = load_route(route_name)
+        nm = route.length_nm - route.remaining_nm((self.lat, self.lon))
+        return timedelta(hours=nm / TYPICAL_SPEED_KN)
 
 
-def _arrived_in_zeebrugge(history: list[PositionUpdate]) -> datetime | None:
-    inside = [
-        p.time
-        for p in history
-        if distance_km(p.lat, p.lon, ZEEBRUGGE.lat, ZEEBRUGGE.lon) <= ZEEBRUGGE.radius_km
-    ]
-    return min(inside) if inside else None
+# Same boxes as in watch.toml. Courses: westbound through the Singapore Strait, northbound
+# or westbound round the Cape, westbound through Gibraltar.
+CHECKPOINTS = (
+    Checkpoint("Singapore Strait", 1.20, 103.90, 0.35, 0.60, ("cape", "suez"), ((180, 330),)),
+    Checkpoint("Cape Town", -34.20, 18.20, 1.00, 1.20, ("cape",), ((250, 360), (0, 40))),
+    Checkpoint("Gibraltar", 36.00, -5.60, 0.30, 0.60, ("suez",), ((240, 300),)),
+)
+TYPICAL_SPEED_KN = 16.0  # car carriers' service speed
+SPEED_SPREAD = 0.15  # 14-18.5 kn: the worked-back departure is this uncertain (share of time)
+DEPARTURE_CLOSE = timedelta(days=3)  # this close to the loading date (plus uncertainty): medium
+PASSAGE_GAP = timedelta(days=3)  # sightings further apart are separate passages
 
 
-def match_by_arrival(
+@dataclass(frozen=True)
+class Departure:
+    checkpoint: str
+    seen: datetime
+    departed: datetime  # when the ship left Korea, worked back from `seen`
+    uncertainty: timedelta
+
+
+def departures(history: list[PositionUpdate]) -> list[Departure]:
+    """When the ship left Korea, worked back from each passage of a watched route point
+    while heading for Europe. `history` is sorted by time."""
+    found: list[Departure] = []
+    for cp in CHECKPOINTS:
+        last: datetime | None = None
+        for p in history:
+            if not cp.contains(p.lat, p.lon) or not cp.heading_for_europe(p.cog):
+                continue
+            if last is None or p.time - last > PASSAGE_GAP:  # first sighting of a passage
+                sailing = cp.sailing_time(cp.routes[0])
+                found.append(Departure(cp.name, p.time, p.time - sailing, sailing * SPEED_SPREAD))
+            last = p.time
+    return found
+
+
+def _departure_reason(name: str, dep: Departure, destination: str | None, raw: str | None) -> str:
+    days = max(1, round(dep.uncertainty.total_seconds() / 86400))
+    text = (
+        f"{name} passed {dep.checkpoint} {_fmt_day(dep.seen)}, so it left Korea about "
+        f"{_fmt_day(dep.departed)} (± {days} {'day' if days == 1 else 'days'})"
+    )
+    if destination:
+        return f"{text}, destination {destination}"
+    return f"{text}, destination {raw}" if raw else f"{text}, destination not reported"
+
+
+def match_by_departure(
     store: AisStore,
     loaded_on: date,
-    expected_arrival: tuple[date, date, date],
+    estimated: bool = False,
     skip: set[int] = frozenset(),
 ) -> list[ShipMatch]:
-    """Ships whose arrival in Europe fits the dates: they report a European destination
-    with an ETA in the expected window, or were seen arriving in Zeebrugge in it.
+    """Car carriers that left Korea around `loaded_on`, worked back from where they were
+    later seen on the route (#27). Needed because there is no AIS coverage in Korea.
 
-    Needed because there is no AIS coverage in the Korean ports (#17). Confidence is at
-    most medium: many car carriers sail this way.
+    Medium confidence needs a European destination and a departure close to the loading
+    date; anything else is low.
     """
-    earliest, likely, latest = (datetime.combine(d, time(12), tzinfo=UTC) for d in expected_arrival)
-    start, end = earliest - ARRIVAL_SLACK, latest + ARRIVAL_SLACK
+    loaded = datetime.combine(loaded_on, time(12), tzinfo=UTC)
+    slack = ESTIMATED_SLACK if estimated else timedelta(0)
     names = {c.mmsi: c.name for c in candidates()}
     matches: list[ShipMatch] = []
     for ship in store.ships():
         if ship.mmsi in skip:
             continue
+        history = store.history(ship.mmsi, since=loaded - WINDOW_BEFORE - slack)
+        fitting = [
+            d
+            for d in departures(history)
+            if loaded - WINDOW_BEFORE - slack - d.uncertainty
+            <= d.departed
+            <= loaded + WINDOW_AFTER + slack + d.uncertainty
+        ]
+        if not fitting:
+            continue
+        dep = min(fitting, key=lambda d: abs(d.departed - loaded))
         name = ship.name or names.get(ship.mmsi) or str(ship.mmsi)
         destination = europe_destination(ship.destination)
-        arrived = _arrived_in_zeebrugge(store.history(ship.mmsi, since=start))
-        if arrived and arrived <= end:
-            when, what = arrived, f"{name} arrived in Zeebrugge {_fmt_day(arrived)}"
-        elif destination and ship.eta and start <= ship.eta <= end:
-            when = ship.eta
-            what = f"{name} reports destination {destination}, arriving about {_fmt_day(ship.eta)}"
-        else:
-            continue
-        gap = abs(when - likely)
+        gap = abs(dep.departed - loaded)
+        close = gap <= DEPARTURE_CLOSE + dep.uncertainty
+        confidence = (
+            Confidence.MEDIUM if destination and close and not estimated else Confidence.LOW
+        )
         matches.append(
             ShipMatch(
                 mmsi=ship.mmsi,
@@ -221,10 +288,9 @@ def match_by_arrival(
                 port_call=None,
                 destination=destination or ship.destination,
                 eta=ship.eta if destination else None,
-                heading_to_europe=True,
-                confidence=Confidence.MEDIUM if gap <= ARRIVAL_CLOSE else Confidence.LOW,
-                reason=f"{what}, which fits a car loaded on {loaded_on.day} "
-                f"{loaded_on.strftime('%b')}",
+                heading_to_europe=True if destination else None,
+                confidence=confidence,
+                reason=_departure_reason(name, dep, destination, ship.destination),
                 gap=gap,
             )
         )
@@ -235,14 +301,13 @@ def match_ships(
     store: AisStore,
     loaded_on: date | None,
     estimated: bool = False,
-    expected_arrival: tuple[date, date, date] | None = None,
 ) -> list[ShipMatch]:
-    """Ships most likely carrying a car loaded on `loaded_on`, best first.
+    """Ships that left Korea around `loaded_on`, best first.
 
-    First ships seen calling at a Korean loading port around that date; then, when
-    `expected_arrival` (earliest, likely, latest arrival in Zeebrugge) is given, ships whose
-    arrival in Europe fits. `estimated` means the loading date was not entered but
-    estimated from an earlier milestone: the window is wider and confidence is at most low.
+    Ships seen calling at a Korean loading port around that date, and ships whose
+    departure from Korea is worked back from where they were later seen on the route.
+    `estimated` means the loading date was not entered but estimated from an earlier
+    milestone: the window is wider and confidence is at most low.
     """
     if loaded_on is None:
         return []
@@ -296,13 +361,7 @@ def match_ships(
             )
         )
 
-    if expected_arrival:
-        by_arrival = match_by_arrival(
-            store, loaded_on, expected_arrival, skip={m.mmsi for m in matches}
-        )
-        if estimated:
-            by_arrival = [replace(m, confidence=Confidence.LOW) for m in by_arrival]
-        matches += by_arrival
+    matches += match_by_departure(store, loaded_on, estimated, skip={m.mmsi for m in matches})
 
     # Several equally good ships: none of them is certain.
     if sum(m.confidence is Confidence.HIGH for m in matches) > 1:

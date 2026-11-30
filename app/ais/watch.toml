@@ -31,6 +31,38 @@ name = "Zeebrugge"
 lat = 51.33
 lon = 3.20
 
+# Points on the Korea -> Europe route where aisstream.io has coverage (probe 2026-11-30:
+# Singapore Strait 525, Gibraltar 276, Cape Town 103, Dover 88 position reports in 10 min;
+# none at Busan, Malacca, Sri Lanka or Suez). Car carriers seen here are followed, and
+# ship matching works out from them when a ship left Korea (#27).
+[[areas]]
+name = "Singapore Strait"
+lat = 1.20
+lon = 103.90
+half_lat = 0.35
+half_lon = 0.60
+
+[[areas]]
+name = "Cape Town"
+lat = -34.20
+lon = 18.20
+half_lat = 1.00
+half_lon = 1.20
+
+[[areas]]
+name = "Gibraltar"
+lat = 36.00
+lon = -5.60
+half_lat = 0.30
+half_lon = 0.60
+
+[[areas]]
+name = "English Channel"
+lat = 51.00
+lon = 1.50
+half_lat = 0.40
+half_lon = 0.80
+
 # AIS reports car carriers as plain "cargo", like container and bulk ships of the same
 # size, so they are recognised by the naming patterns of car-carrier operators. A live
 # 10-minute probe in Zeebrugge (2026-11-30) found 10 cargo ships over 150 m: 4 car
