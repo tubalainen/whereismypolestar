@@ -427,6 +427,7 @@ def test_stale_followed_ships_are_forgotten_with_their_data(store):
 
 def test_missing_key_warns_once_and_starts_nothing(monkeypatch, caplog):
     monkeypatch.delenv("AISSTREAM_API_KEY", raising=False)
+    monkeypatch.delenv("AIS_COLLECTOR", raising=False)
     with caplog.at_level(logging.WARNING):
         assert start_collector() is None
     assert caplog.text.count("AISSTREAM_API_KEY is not set") == 1
