@@ -28,7 +28,23 @@ CREATE TABLE IF NOT EXISTS positions (
     PRIMARY KEY (mmsi, time)
 );
 CREATE INDEX IF NOT EXISTS positions_time ON positions (time);
+CREATE TABLE IF NOT EXISTS followed (
+    mmsi INTEGER PRIMARY KEY,
+    name TEXT,
+    area TEXT NOT NULL,
+    first_seen TEXT NOT NULL,
+    last_seen TEXT NOT NULL
+);
 """
+
+
+@dataclass(frozen=True)
+class FollowedShip:
+    mmsi: int
+    name: str | None
+    area: str
+    first_seen: datetime
+    last_seen: datetime
 
 
 @dataclass(frozen=True)
@@ -104,6 +120,67 @@ class AisStore:
                 (p.mmsi, _iso(p.time), p.lat, p.lon, p.sog, p.cog, p.heading, p.nav_status),
             )
         return True
+
+    def follow(self, mmsi: int, name: str | None, area: str, seen: datetime) -> bool:
+        """Remember a car carrier seen in a watched area; returns True if it is new."""
+        with self.db:
+            new = (
+                self.db.execute("SELECT 1 FROM followed WHERE mmsi = ?", (mmsi,)).fetchone() is None
+            )
+            self.db.execute(
+                """
+                INSERT INTO followed (mmsi, name, area, first_seen, last_seen)
+                VALUES (?, ?, ?, ?, ?)
+                ON CONFLICT (mmsi) DO UPDATE SET
+                    name = COALESCE(excluded.name, name),
+                    area = excluded.area,
+                    last_seen = MAX(last_seen, excluded.last_seen)
+                """,
+                (mmsi, name, area, _iso(seen), _iso(seen)),
+            )
+        return new
+
+    def seen(self, mmsi: int, when: datetime) -> None:
+        """Update when a followed ship was last heard from (any message)."""
+        with self.db:
+            self.db.execute(
+                "UPDATE followed SET last_seen = MAX(last_seen, ?) WHERE mmsi = ?",
+                (_iso(when), mmsi),
+            )
+
+    def followed(self, limit: int | None = None) -> list[FollowedShip]:
+        """Followed ships, most recently seen first."""
+        rows = self.db.execute(
+            "SELECT * FROM followed ORDER BY last_seen DESC LIMIT ?", (limit or -1,)
+        ).fetchall()
+        return [
+            FollowedShip(
+                r["mmsi"],
+                r["name"],
+                r["area"],
+                datetime.fromisoformat(r["first_seen"]),
+                datetime.fromisoformat(r["last_seen"]),
+            )
+            for r in rows
+        ]
+
+    def forget_stale(
+        self, older_than: timedelta, keep: set[int], now: datetime | None = None
+    ) -> int:
+        """Drop followed ships not seen for `older_than`, with all their data (not `keep`)."""
+        cutoff = _iso((now or datetime.now(UTC)) - older_than)
+        stale = [
+            mmsi
+            for (mmsi,) in self.db.execute(
+                "SELECT mmsi FROM followed WHERE last_seen < ?", (cutoff,)
+            ).fetchall()
+            if mmsi not in keep
+        ]
+        with self.db:
+            for mmsi in stale:
+                for table in ("followed", "voyages", "positions"):
+                    self.db.execute(f"DELETE FROM {table} WHERE mmsi = ?", (mmsi,))
+        return len(stale)
 
     def prune(self, now: datetime | None = None) -> int:
         """Delete positions older than the retention period; returns how many."""
