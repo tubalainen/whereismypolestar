@@ -5,12 +5,83 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Where is My Polestar</title>
   <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/form.js" defer></script>
 </head>
 <body>
   <main>
     <h1>Where is My Polestar</h1>
     <p class="lead">Follow your car from the ship in South Korea to the dealer in Sweden or Norway.</p>
-    <p class="muted">Coming soon.</p>
+
+    {% if form.estimate %}
+    {% set e = form.estimate %}
+    <section class="result" aria-live="polite">
+      <h2>Estimated pickup</h2>
+      <p class="pickup">{{ e.pickup.likely.isoformat() }}</p>
+      <p class="muted">
+        Between {{ e.pickup.earliest.isoformat() }} and {{ e.pickup.latest.isoformat() }}
+        · confidence: {{ e.confidence.value }}
+      </p>
+      {% if "model_may_be_built_in_china" in e.notes %}
+      <p class="muted">Some Polestar 4 cars are built in China; this estimate assumes Korea.</p>
+      {% endif %}
+      {% if e.legs %}
+      <ol class="legs">
+        {% for leg in e.legs %}
+        <li data-leg="{{ leg.leg.value }}">{{ leg.leg.value.replace("_", " ") }}: {{ leg.start.likely.isoformat() }} → {{ leg.end.likely.isoformat() }}</li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+    </section>
+    {% endif %}
+
+    {% if form.errors %}
+    <div class="errors" role="alert">
+      <p>Please check the form:</p>
+      <ul>
+        {% for error in form.errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <form id="order-form" method="post" action="/estimate">
+      <label>Car model
+        <select name="model" required>
+          <option value="">Choose…</option>
+          {% for key, name in models.items() %}
+          <option value="{{ key }}" {% if form.values.get("model") == key %}selected{% endif %}>{{ name }}</option>
+          {% endfor %}
+        </select>
+      </label>
+
+      <label>Delivery city
+        <select name="city" required>
+          <option value="">Choose…</option>
+          {% for country, names in cities.items() %}
+          <optgroup label="{{ 'Sweden' if country == 'SE' else 'Norway' }}">
+            {% for name in names %}
+            <option value="{{ name }}" {% if form.values.get("city") == name %}selected{% endif %}>{{ name }}</option>
+            {% endfor %}
+          </optgroup>
+          {% endfor %}
+        </select>
+      </label>
+
+      <fieldset>
+        <legend>Dates from the Polestar app (fill in the ones you know)</legend>
+        {% for name, label, hint in milestones %}
+        <label>{{ label }}
+          <input type="date" name="{{ name }}" value="{{ form.values.get(name, '') }}">
+          <small class="muted">{{ hint }}</small>
+        </label>
+        {% endfor %}
+      </fieldset>
+
+      <div class="actions">
+        <button type="submit">Estimate</button>
+        <button type="button" id="clear-data" class="secondary">Clear my data</button>
+      </div>
+      <p class="muted small">Your answers are saved only in this browser. Nothing is stored on our server.</p>
+    </form>
   </main>
   <footer>Unofficial fan project. Not affiliated with or endorsed by Polestar.</footer>
 </body>

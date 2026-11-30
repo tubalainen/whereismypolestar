@@ -24,5 +24,22 @@ main { flex: 1; max-width: 960px; margin: 0 auto; padding: 15vh 16px 48px; width
 h1 { font-weight: 300; font-size: clamp(2rem, 6vw, 3.5rem); letter-spacing: -0.02em; margin: 0 0 16px; }
 .lead { font-size: 1.15rem; max-width: 40ch; }
 .muted { color: var(--muted); }
-.muted::before { content: ""; display: inline-block; width: 24px; height: 1px; background: var(--accent); vertical-align: middle; margin-right: 12px; }
+.lead + .muted::before { content: ""; display: inline-block; width: 24px; height: 1px; background: var(--accent); vertical-align: middle; margin-right: 12px; }
 footer { padding: 24px 16px; text-align: center; font-size: 0.8rem; color: var(--muted); }
+
+/* Order form and result (basic; final polish in #9) */
+form { display: grid; gap: 16px; max-width: 520px; margin-top: 32px; }
+label { display: grid; gap: 6px; font-size: 0.95rem; }
+fieldset { border: 1px solid color-mix(in srgb, var(--fg) 20%, transparent); padding: 16px; display: grid; gap: 14px; }
+legend { padding: 0 6px; color: var(--muted); }
+input, select, button { font: inherit; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--fg) 30%, transparent); background: transparent; color: var(--fg); border-radius: 0; }
+select option { color: #101010; }
+button { cursor: pointer; background: var(--fg); color: var(--bg); border-color: var(--fg); }
+button.secondary { background: transparent; color: var(--fg); }
+.actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.small { font-size: 0.8rem; }
+.errors { border-left: 2px solid #c0392b; padding: 8px 16px; margin-top: 24px; }
+.result { margin-top: 32px; padding: 24px 0; border-top: 1px solid var(--accent); }
+.result h2 { font-weight: 300; margin: 0; }
+.pickup { font-size: clamp(1.8rem, 5vw, 2.6rem); margin: 8px 0; }
+.legs { color: var(--muted); padding-left: 20px; }
