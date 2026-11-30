@@ -1,0 +1,105 @@
+# Candidate car carriers for the Korea -> Europe route, from docs/shipping-research.md
+# section 6. IMO/MMSI numbers come from public ship databases and are checked against live
+# AIS data (the name AIS reports is stored next to ours). aisstream.io accepts at most 50
+# MMSIs per subscription.
+#
+# tier: A = has carried Polestars to Zeebrugge, B = seen bound for Gothenburg/Zeebrugge,
+#       C = in a likely carrier's fleet.
+
+[[ships]]
+name = "TORRENS"
+operator = "Wallenius Wilhelmsen"
+imo = 9293612
+mmsi = 248923000
+tier = "A"
+
+[[ships]]
+name = "TRAVIATA"
+operator = "Wallenius Wilhelmsen"
+imo = 9700524
+mmsi = 265012000
+tier = "A"
+
+[[ships]]
+name = "MORNING LINDA"
+operator = "EUKOR"
+imo = 9383106
+mmsi = 370567000
+tier = "A"
+
+[[ships]]
+name = "HOEGH AUSTRALIS"
+operator = "Höegh Autoliners"
+imo = 9962691
+mmsi = 257916000
+tier = "B"
+
+[[ships]]
+name = "TITUS"
+operator = "Wallenius Wilhelmsen"
+imo = 9700512
+mmsi = 249011000
+tier = "C"
+
+[[ships]]
+name = "TANNHAUSER"
+operator = "Wallenius Wilhelmsen"
+imo = 9731640
+mmsi = 265827240
+tier = "C"
+
+[[ships]]
+name = "THERMOPYLAE"
+operator = "Wallenius Wilhelmsen"
+imo = 9702443
+mmsi = 229711000
+tier = "C"
+
+[[ships]]
+name = "THALATTA"
+operator = "Wallenius Wilhelmsen"
+imo = 9702455
+mmsi = 229710000
+tier = "C"
+
+[[ships]]
+name = "HOEGH AURORA"
+operator = "Höegh Autoliners"
+imo = 9962677
+mmsi = 257763000
+tier = "C"
+
+[[ships]]
+name = "HOEGH BOREALIS"
+operator = "Höegh Autoliners"
+imo = 9962689
+mmsi = 259038250
+tier = "C"
+
+[[ships]]
+name = "HOEGH SUNLIGHT"
+operator = "Höegh Autoliners"
+imo = 9962706
+mmsi = 257965000
+tier = "C"
+
+[[ships]]
+name = "HOEGH SUNRISE"
+operator = "Höegh Autoliners"
+imo = 9971264
+mmsi = 258192000
+tier = "C"
+
+[[ships]]
+name = "HOEGH MOONLIGHT"
+operator = "Höegh Autoliners"
+imo = 9971252
+mmsi = 259194000
+tier = "C"
+
+[[ships]]
+name = "MORNING LYNN"
+operator = "EUKOR"
+imo = 9383429
+mmsi = 370808000
+tier = "C"

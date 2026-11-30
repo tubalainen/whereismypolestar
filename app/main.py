@@ -1,5 +1,8 @@
 """Where is My Polestar: web entry point."""
 
+import contextlib
+import logging
+from collections.abc import AsyncIterator
 from datetime import date
 from pathlib import Path
 from typing import Annotated
@@ -9,12 +12,26 @@ from fastapi.responses import HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
+from app.ais.collector import start_collector
 from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, models
 from app.timeline import RESEARCH_URL, Timeline, build_timeline
 
 BASE_DIR = Path(__file__).resolve().parent
 
-app = FastAPI(title="Where is My Polestar")
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
+
+
+@contextlib.asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    collector = start_collector()
+    yield
+    if collector:
+        collector.cancel()
+        with contextlib.suppress(BaseException):
+            await collector
+
+
+app = FastAPI(title="Where is My Polestar", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
