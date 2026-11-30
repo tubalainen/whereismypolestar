@@ -1,0 +1,155 @@
+"""Turn an Estimate into what the result page shows: steps, the current stage and the pickup."""
+
+from dataclasses import dataclass
+from datetime import date
+from enum import StrEnum
+
+from app.estimate.engine import Config, Estimate, Leg, load_config
+
+COUNTRY_NAMES = {"SE": "Sweden", "NO": "Norway"}
+
+RESEARCH_URL = "https://github.com/tubalainen/whereismypolestar/blob/main/docs/shipping-research.md"
+
+BASED_ON_LABELS = {
+    "order": "your order date",
+    "production": "the date your car went into production",
+    "loaded_on_ship": "the date your car was loaded on the ship",
+    "registration": "the date your car got its registration number",
+    "handover_appointment": "your pickup appointment",
+}
+
+
+class StepState(StrEnum):
+    DONE = "done"
+    CURRENT = "current"
+    UPCOMING = "upcoming"
+
+
+@dataclass(frozen=True)
+class Step:
+    key: str
+    title: str
+    description: str
+    start: date
+    end: date
+    end_earliest: date
+    end_latest: date
+    state: StepState
+
+
+@dataclass(frozen=True)
+class Timeline:
+    steps: list[Step]
+    pickup_earliest: date
+    pickup_likely: date
+    pickup_latest: date
+    days_to_pickup: int
+    current_title: str
+    confidence: str
+    based_on: str
+    dealer_work_days: int
+    assumptions: list[str]
+    notes: list[str]
+
+
+def _texts(leg: Leg, country: str, based_on: str, work_days: int) -> tuple[str, str]:
+    country_name = COUNTRY_NAMES[country]
+    if leg is Leg.BEFORE_SHIP:
+        return (
+            "Production and waiting for a ship",
+            "Built at the Busan plant in South Korea, then waiting at the port.",
+        )
+    if leg is Leg.LOADING:
+        return "Loading in South Korea", "Loaded onto a car carrier, which then sets sail."
+    if leg is Leg.SEA:
+        return "At sea to Zeebrugge", "The car carrier sails from South Korea to Belgium."
+    if leg is Leg.ZEEBRUGGE:
+        return (
+            "Preparation in Zeebrugge",
+            "Unloaded and prepared at Polestar's processing centre in Belgium.",
+        )
+    if leg is Leg.INLAND:
+        if based_on == "registration":
+            return (
+                f"On the way to the handover point in {country_name}",
+                "Registered, and on the last stretch to the handover point.",
+            )
+        return (
+            f"Transport to {country_name}",
+            f"By ship and truck from Belgium to the handover point in {country_name}.",
+        )
+    return (
+        f"Detailing and pickup scheduling ({work_days} work days)",
+        "The car is cleaned and checked, and your pickup is booked. "
+        "Weekends and public holidays are not counted.",
+    )
+
+
+def _assumptions(config: Config, country: str) -> list[str]:
+    def typical(name: str) -> int:
+        return config.legs[name][1]
+
+    route = "around the Cape of Good Hope" if config.sea_route == "cape" else "through Suez"
+    sea_min, sea_typ, sea_max = config.legs[f"sea_{config.sea_route}"]
+    inland_min, inland_typ, inland_max = config.inland[country]
+    return [
+        f"Cars are loaded in South Korea and sail {route} to Zeebrugge, Belgium: "
+        f"typically {sea_typ} days ({sea_min} to {sea_max}).",
+        f"Preparation in Zeebrugge takes typically {typical('zeebrugge_processing')} days.",
+        f"Transport to {COUNTRY_NAMES[country]} takes typically {inland_typ} days "
+        f"({inland_min} to {inland_max}).",
+        f"At the dealer, {config.dealer_work_days} work days for detailing and pickup "
+        "scheduling, skipping weekends and public holidays.",
+        "The earliest and latest dates add up the shortest and longest time for every step.",
+    ]
+
+
+def build_timeline(
+    estimate: Estimate, country: str, today: date, config: Config | None = None
+) -> Timeline:
+    config = config or load_config()
+    steps: list[Step] = []
+    for leg in estimate.legs:
+        title, description = _texts(leg.leg, country, estimate.based_on, config.dealer_work_days)
+        if today >= leg.end.likely:
+            state = StepState.DONE
+        elif today >= leg.start.likely:
+            state = StepState.CURRENT
+        else:
+            state = StepState.UPCOMING
+        steps.append(
+            Step(
+                leg.leg.value,
+                title,
+                description,
+                leg.start.likely,
+                leg.end.likely,
+                leg.end.earliest,
+                leg.end.latest,
+                state,
+            )
+        )
+
+    current = next((s for s in steps if s.state is StepState.CURRENT), None)
+    if current:
+        current_title = current.title
+    elif estimate.pickup.likely <= today:
+        current_title = "Ready for pickup, or very close"
+    elif steps and today < steps[0].start:
+        current_title = "Not shipped yet"
+    else:
+        current_title = "Pickup booked"
+
+    return Timeline(
+        steps=steps,
+        pickup_earliest=estimate.pickup.earliest,
+        pickup_likely=estimate.pickup.likely,
+        pickup_latest=estimate.pickup.latest,
+        days_to_pickup=max((estimate.pickup.likely - today).days, 0),
+        current_title=current_title,
+        confidence=estimate.confidence.value,
+        based_on=BASED_ON_LABELS[estimate.based_on],
+        dealer_work_days=config.dealer_work_days,
+        assumptions=_assumptions(config, country),
+        notes=estimate.notes,
+    )
