@@ -67,7 +67,8 @@ Sleep = Callable[[float], Awaitable[None]]
 
 
 def _default_connect(url: str) -> AbstractAsyncContextManager[Connection]:
-    return websockets.connect(url, open_timeout=30, ping_interval=30, max_size=2**20)
+    # aisstream.io often takes 20-60 s to accept a connection, so the open timeout is generous.
+    return websockets.connect(url, open_timeout=180, ping_interval=30, max_size=2**20)
 
 
 class Collector:
