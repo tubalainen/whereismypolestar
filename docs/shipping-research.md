@@ -1,0 +1,197 @@
+# Shipping research: Busan-built Polestars to Sweden and Norway
+
+Researched 2026-11-30 for issue #1. This is the factual basis for the estimate model (#2),
+AIS collection (#5) and ship matching (#6).
+
+**Labels used below**
+
+- **Confirmed**: stated on a page that was read.
+- **Snippet**: seen only in a search result summary; the page itself could not be opened.
+- **Assumed**: our own inference. Every assumed number is a default to tune with real data.
+- **Weak**: user forum or commercial blog.
+
+**Bottom line.** No public source names the carrier, the loading port or the ships for
+Busan-built Polestar 4s going to Europe. What is well supported: Polestar's Asian output to
+Europe is carried by Wallenius Wilhelmsen and Höegh Autoliners, and every Polestar for Europe
+is landed and processed in Zeebrugge. Everything Korea-specific about the sea leg is
+inferred, so the app must identify ships dynamically from AIS data, not from a fixed list.
+
+## 1. Which models come from Korea
+
+| Fact | Status | Source |
+|---|---|---|
+| Polestar 4 SUV is built only in Busan (Renault Korea plant); production started Q2 2026, first customer deliveries planned for Q4 2026 | Confirmed | [just-auto, 2 Sep 2026](https://www.just-auto.com/news/polestar-adds-polestar-4-suv-to-line-up/) |
+| Polestar 4 (coupé) is built in Busan since H2 2025 and also in Hangzhou Bay, China | Snippet | [just-auto](https://www.just-auto.com/?p=197334) |
+| Busan output went to North America first (exports from Dec 2025, about 3,300 cars by Jun 2026) | Confirmed | [news-wa](https://www.news-wa.com/amp/automobiles/new-car/2026/04/23/20260423500005), [KNN](https://news.knn.co.kr/news/article/188448) |
+| Busan recast as an export hub for Europe and Latin America; the North America plan was dropped | Confirmed | [Korea JoongAng Daily, 12 Oct 2026](https://www.koreajoongangdaily.com/business/renault-recasts-busan-plant-as-export-hub-for-europe-latin-america-as-us-route-closes/12914324) |
+| First 5,000 Polestar 4 SUVs built in Korea for Europe | Confirmed | [ev.com, 21 Oct 2026](https://ev.com/news/polestar-builds-first-5000-polestar-4-suvs-in-south-korea-for-europe) |
+
+**For the app:** model list = Polestar 4 SUV (always Korea) and Polestar 4 coupé (Korea or
+China; the user may not know which, so mark the estimate as less certain). Other models
+(Polestar 2, 3, 5) are out of scope.
+
+## 2. Sea leg: Korea to Europe
+
+### Carrier
+
+| Fact | Status | Source |
+|---|---|---|
+| Wallenius Wilhelmsen and Höegh Autoliners carry finished Polestars from China to the Zeebrugge processing centre (2024) | Confirmed | [Automotive Logistics](https://www.automotivelogistics.media/sustainability/polestar-adopts-biofuels-to-cut-emissions-from-ocean-shipments/210526) |
+| First Polestar 2s reached Zeebrugge on the Wallenius Wilhelmsen ship TORRENS (Jun 2020) | Confirmed | [Automotive Logistics](https://www.automotivelogistics.media/ev-and-battery/first-polestar-2-vehicles-delivered-through-zeebrugge/204581) |
+| EUKOR is 80% owned by Wallenius Wilhelmsen, 20% by Hyundai/Kia | Snippet | [EUKOR](https://www.eukor.com/who-we-are) |
+| Renault Korea has no in-house carrier; Hyundai Glovis serves Hyundai/Kia | Snippet | [NewDaily](https://biz.newdaily.co.kr/site/data/html/2026/08/03/2026080300149.html) |
+| Carrier for Busan-built Polestar 4 to Europe | **Not found** | |
+
+**Assumed:** Wallenius Wilhelmsen (or its EUKOR arm) or Höegh, given Polestar's existing
+contracts. Hyundai Glovis is possible but less likely.
+
+### Loading port
+
+| Fact | Status | Source |
+|---|---|---|
+| Renault Korea loads its ro-ro car exports at Masan port (Gapo / Pier 4), e.g. 847 cars on 31 Jul 2026 | Snippet (two outlets agree) | [CEO Score Daily](https://ceoscoredaily.com/page/view/2026080314324614659), [NewDaily](https://biz.newdaily.co.kr/site/data/html/2026/08/03/2026080300149.html) |
+| First QM6s for Europe were loaded at Masan Gapo New Port (2017) | Confirmed | [Newspim](https://newspim.com/news/view/20170327000243) |
+| Carriers on Korea–Europe also load at Pyeongtaek and Ulsan; Busan calls occasional | Weak | [shglobalauto blog](https://shglobalauto.com/blog/korean-used-car-vessel-schedule) |
+
+**Assumed:** Masan is the most likely loading port. Ship matching (#6) should watch port calls
+at Masan, Busan, Pyeongtaek and Ulsan.
+
+AIS port areas for matching (approximate centres; a radius of about 10 km is enough):
+
+| Port | Lat | Lon |
+|---|---|---|
+| Masan (Gapo) | 35.17 | 128.57 |
+| Busan (North + New Port) | 35.08 | 128.85 |
+| Pyeongtaek-Dangjin | 36.97 | 126.83 |
+| Ulsan | 35.50 | 129.38 |
+| Zeebrugge | 51.33 | 3.20 |
+| Gothenburg (Arendal / Älvsborg) | 57.69 | 11.84 |
+| Drammen | 59.74 | 10.22 |
+
+### Discharge port and routing
+
+| Fact | Status | Source |
+|---|---|---|
+| All Polestar imports to Europe go through Zeebrugge (Port of Antwerp-Bruges) | Confirmed (2024) | [Automotive Logistics](https://www.automotivelogistics.media/sustainability/polestar-adopts-biofuels-to-cut-emissions-from-ocean-shipments/210526) |
+| Wallenius Wilhelmsen's Asia–Europe ro-ro service calls Pyeongtaek and discharges at Gothenburg, Bremerhaven, Zeebrugge, Southampton | Snippet, undated | [globy](https://globy.com/shipping-schedules/wallenius-wilhelmsen) |
+| Höegh's East Asia–Europe service calls Gothenburg directly every other week (from 2021) | Confirmed | [Höegh](https://www.hoeghautoliners.com/news/hoegh-autoliners-returns-to-gothenburg) |
+| Wallenius Wilhelmsen routes via the Cape of Good Hope instead of the Red Sea since Dec 2023, adding 1–2 weeks | Confirmed | [Inderes](https://www.inderes.dk/releases/wallenius-wilhelmsen-wallenius-wilhelmsen-suspends-all-red-sea-transits-until-further-notice) |
+| Still rerouting as of Dec 2025 / Mar 2026 | Snippet | [WW service updates](https://www.walleniuswilhelmsen.com/news-and-insights/service-updates/emea) |
+| Container lines returning to Suez in late 2026; car carriers not reported | Snippet | [Seatrade Maritime](https://www.seatrade-maritime.com/containers/full-suez-return-for-container-carriers-expected-by-q1-2027) |
+| Busan to Europe about 40 days by sea (Suez era, 2020) | Confirmed | [Asia Economy](https://view.asiae.co.kr/en/article/2020122809165255146) |
+| Shanghai to Zeebrugge 36–44 days (Cape era, 2024) | Weak | [polestar.fans](https://polestar.fans/t/transport-verschiffung-tracking-lieferung/19047) |
+
+**Assumed:** cars land in Zeebrugge, even if the ship calls Gothenburg on the same voyage
+(Polestar processes all European cars in Zeebrugge). Default routing is the Cape of Good
+Hope. When a live AIS position exists, it replaces the default sea time.
+
+## 3. Europe: Zeebrugge to Sweden and Norway
+
+| Fact | Status | Source |
+|---|---|---|
+| Polestar runs its own Vehicle Processing Centre (VPC) in Zeebrugge; Wallenius Wilhelmsen is the main processor, ICO the terminal operator | Confirmed | [Automotive Logistics](https://www.automotivelogistics.media/sustainability/polestar-adopts-biofuels-to-cut-emissions-from-ocean-shipments/210526) |
+| Wallenius Wilhelmsen's Zeebrugge terminal ships onward by short-sea and inland links | Confirmed | [Wallenius Wilhelmsen](https://walleniuswilhelmsen.com/news/wallenius-wilhelmsen-receives-first-delivery-at-new-marine-terminal) |
+| DFDS and CLdN run freight ro-ro between Zeebrugge and Gothenburg, 4 sailings a week each way | Snippet | [DFDS](https://www.dfds.com/en/freight-ferries-and-logistics/blog/dfds-and-cldn-extend-zeebrugge-gothenburg-deal) |
+| Drammen is Norway's main car-import port (about 7 in 10 imported cars); UECC is a partner; pre-delivery work at the port | Confirmed | [Drammen Havn](https://drammenhavn.no/en/services/car-logistics/) |
+| Zeebrugge to customer delivery about 3 weeks, sometimes up to 8 (Germany, 2024) | Weak | [polestar.fans](https://polestar.fans/t/transport-verschiffung-tracking-lieferung/19047) |
+| How Polestars actually travel from Zeebrugge to Sweden and Norway | **Not found** | |
+
+**Assumed:**
+
+- Sweden: ro-ro Zeebrugge → Gothenburg (about 2 days at sea), then truck to the handover point.
+- Norway: short-sea Zeebrugge → Drammen, or ro-ro to Gothenburg and truck to Norway.
+
+## 4. Leg durations (defaults for the estimate config)
+
+Calendar days unless marked as work days. All values are **assumed** defaults built from the
+facts above; tune them as real deliveries are reported.
+
+| Leg | Min | Typical | Max | Basis |
+|---|---|---|---|---|
+| Loaded on ship → departure from Korea | 0 | 2 | 5 | Assumed (loading, port calls) |
+| Sea, Korea → Zeebrugge, via Cape of Good Hope (default) | 45 | 52 | 62 | 40 days Suez + 10–14 days Cape detour |
+| Sea, Korea → Zeebrugge, via Suez (if car carriers return) | 34 | 40 | 46 | 2020 figure, 2024 user reports |
+| Zeebrugge VPC processing | 3 | 7 | 14 | Assumed; fits the 3–8 week user reports |
+| Zeebrugge → handover point, Sweden | 3 | 5 | 10 | Ro-ro to Gothenburg + truck |
+| Zeebrugge → handover point, Norway | 4 | 7 | 14 | Short-sea to Drammen or via Gothenburg + truck |
+| At dealer: detailing and pickup scheduling | 5 work days | 5 work days | 5 work days | Product decision |
+
+Check: Zeebrugge → pickup, typical, Sweden = 7 + 5 + about 7 calendar days ≈ 3 weeks, which
+matches the user reports. Order to loading (production queue, production, awaiting
+transport) is outside the app's main scope; the user enters the loading date if they know it.
+
+Work days skip weekends and public holidays:
+
+- Sweden: [Lag (1989:253) om allmänna helgdagar](https://lagen.nu/1989:253). Midsommarafton,
+  julafton and nyårsafton are not legal holidays but are treated as non-work days (assumed).
+- Norway: [Lov om helligdager og helligdagsfred](https://lovdata.no/lov/1995-02-24-12) and
+  [Lov om 1. og 17. mai](https://arbeidstilsynet.no/globalassets/regelverkspdfer/lov-om-1-og-17-mai).
+- Implementation: the Python [`holidays`](https://pypi.org/project/holidays/) package
+  covers SE and NO (for SE pass `include_sundays=False`); add the Swedish eves by hand.
+
+## 5. Customer milestones mapped to logistics
+
+Polestar shows an estimated delivery that updates on the order page and in the app, and a
+suggested handover slot appears a few weeks before delivery
+([Polestar UK FAQ](https://www.polestar.com/uk/support/faq/delivery/), confirmed). The
+Swedish site confirms order tracking in the app and handover details by email
+([Polestar SE](https://www.polestar.com/se/how-to-buy-a-polestar/ordering-and-delivery),
+confirmed). Exact Swedish/Norwegian status labels were **not found**; German users report
+"Produktion", "Verschiffung" and "Transport" (weak).
+
+| Milestone the user can enter | Means (assumed) | Used for |
+|---|---|---|
+| Order date | Order placed | Context only |
+| In production queue / in production | Being built in Busan | Context only |
+| Awaiting transport | Built, waiting at the port | Earliest possible loading |
+| Loaded on ship / shipped | Departure from Korea, ± a few days | Start of the sea leg; ship matching (#6) |
+| Registration number assigned | Car is in or near the country (registered for the Nordic market) | Tightens the estimate: in the handover-point leg |
+| Handover appointment offered | Car at or near the handover point | Pickup ≈ appointment; 5 work days rule applies |
+
+Forum users report that Polestar blocked VIN-based tracking, so owners infer their ship from
+the date the status changes to "shipped" (weak). That is the approach this app automates.
+
+## 6. Candidate ships (for AIS collection, #5)
+
+IMO and MMSI numbers come from search summaries of public ship databases and **must be checked
+against live AIS data before use**. No ship is confirmed on Korea–Europe carrying Busan-built
+Polestars. Tier A: has carried Polestars to Zeebrugge (from China). Tier B: seen bound for
+Gothenburg/Zeebrugge. Tier C: in a likely carrier's fleet.
+
+| Ship | Operator | IMO | MMSI | Tier |
+|---|---|---|---|---|
+| TORRENS | Wallenius Wilhelmsen | 9293612 | 248923000 (conflicting value 232248000 seen) | A |
+| TRAVIATA | Wallenius Wilhelmsen | 9700524 | 265012000 | A (weak) |
+| MORNING LINDA | EUKOR | 9383106 | 370567000 | A (weak) |
+| HOEGH AUSTRALIS | Höegh Autoliners | 9962691 | 257916000 | B |
+| TITUS | Wallenius Wilhelmsen | 9700512 | 249011000 | C |
+| TANNHAUSER | Wallenius Wilhelmsen | 9731640 | 265827240 | C |
+| THERMOPYLAE | Wallenius Wilhelmsen | 9702443 | 229711000 | C |
+| THALATTA | Wallenius Wilhelmsen | 9702455 | 229710000 | C |
+| HOEGH AURORA | Höegh Autoliners | 9962677 | 257763000 | C |
+| HOEGH BOREALIS | Höegh Autoliners | 9962689 | 259038250 | C |
+| HOEGH SUNLIGHT | Höegh Autoliners | 9962706 | 257965000 | C |
+| HOEGH SUNRISE | Höegh Autoliners | 9971264 | 258192000 | C |
+| HOEGH MOONLIGHT | Höegh Autoliners | 9971252 | 259194000 | C |
+| MORNING LYNN | EUKOR | 9383429 | 370808000 | C |
+
+Sources: [MaritimeOptima](https://maritimeoptima.com/), [VesselFinder](https://www.vesselfinder.com/)
+(per-ship pages), [Deltamarin](https://deltamarin.com/app/uploads/pregenerate_pdf/titus.pdf).
+
+**Recommendation for #5 and #6:** a fixed list will miss ships. Better: subscribe to AIS
+position reports in bounding boxes around the Korean loading ports and Zeebrugge, record any
+vehicle carrier (AIS ship type 70–79 with a car-carrier name, or a ship whose reported
+destination is Zeebrugge, Gothenburg or Bremerhaven), and use the list above only as a seed.
+Check that aisstream.io's free tier supports this many bounding boxes.
+
+## 7. Open questions
+
+1. Which carrier and ships actually carry Busan-built Polestar 4s to Europe. Owners discuss
+   this on the [Polestar Forum](https://www.polestar-forum.com/threads/next-european-shipment-details.7783/),
+   but the forum blocks automated reading; the user could check it by hand.
+2. Whether car carriers still route via the Cape of Good Hope in late 2026.
+3. How cars travel from Zeebrugge to Sweden and Norway, and where the Nordic handover points are.
+4. The exact status labels in the Polestar app in Swedish and Norwegian.
+5. Whether the Polestar 4 coupé for Europe comes from Busan or Hangzhou Bay.
+6. Real-world durations: every assumed number in section 4 should be tuned when users report
+   actual dates.
