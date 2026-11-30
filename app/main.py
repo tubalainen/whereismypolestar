@@ -2,13 +2,14 @@
 
 import contextlib
 import logging
+import mimetypes
 from collections.abc import AsyncIterator
 from datetime import date
 from pathlib import Path
 from typing import Annotated
 
 from fastapi import Depends, FastAPI, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
@@ -17,6 +18,7 @@ from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, mo
 from app.timeline import RESEARCH_URL, Timeline, build_timeline
 
 BASE_DIR = Path(__file__).resolve().parent
+mimetypes.add_type("application/manifest+json", ".webmanifest")
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
 
@@ -68,6 +70,12 @@ def _render(
         },
         status_code=status_code,
     )
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon() -> FileResponse:
+    """Browsers and bots ask for /favicon.ico directly."""
+    return FileResponse(BASE_DIR / "static" / "icons" / "favicon.ico", media_type="image/x-icon")
 
 
 @app.get("/healthz")

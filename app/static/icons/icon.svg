@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <title>Where is My Polestar</title>
+  <rect width="512" height="512" rx="112" fill="#0d0d0d"/>
+  <path d="M128 384 C 128 236, 236 150, 384 150" fill="none" stroke="#ededeb" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="128" cy="384" r="28" fill="#0d0d0d" stroke="#ededeb" stroke-width="18"/>
+  <circle cx="384" cy="150" r="46" fill="#c8a45a"/>
+</svg>

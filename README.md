@@ -1,3 +1,5 @@
+<img src="app/static/icons/icon.svg" alt="" width="96" height="96">
+
 # Where is My Polestar
 
 An unofficial web app that estimates when your Polestar, shipped from South Korea, arrives at
