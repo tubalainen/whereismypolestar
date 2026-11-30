@@ -1,0 +1,98 @@
+"""Integration tests: the order form posted through the app, with the real estimate config."""
+
+import logging
+from datetime import date
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import app, today
+from app.order_form import cities, country_of, handle_form
+
+TODAY = date(2026, 11, 30)
+
+
+@pytest.fixture
+def client():
+    app.dependency_overrides[today] = lambda: TODAY
+    yield TestClient(app)
+    app.dependency_overrides.clear()
+
+
+def post(client, **fields):
+    data = {"model": "polestar-4-suv", "city": "Göteborg"} | fields
+    return client.post("/estimate", data=data)
+
+
+def test_start_page_shows_the_form(client):
+    page = client.get("/")
+    assert page.status_code == 200
+    for text in ('name="model"', 'name="city"', 'name="loaded_on_ship"', "Clear my data"):
+        assert text in page.text
+    assert "Polestar 4 SUV" in page.text
+    assert "Oslo" in page.text and "Stockholm" in page.text
+
+
+def test_valid_post_shows_the_estimate(client):
+    page = post(client, order="2026-09-01", loaded_on_ship="2026-11-02")
+    assert page.status_code == 200
+    assert "Estimated pickup" in page.text
+    assert 'data-leg="sea"' in page.text
+    # The submitted values are rendered back into the form.
+    assert 'value="2026-11-02"' in page.text
+
+
+def test_norwegian_city_uses_norway(client):
+    result = handle_form(
+        {"model": "polestar-4-suv", "city": "Bergen", "loaded_on_ship": "2026-11-02"}, TODAY
+    )
+    assert result.country == "NO"
+    assert result.estimate is not None
+
+
+@pytest.mark.parametrize(
+    ("fields", "message"),
+    [
+        ({}, "Enter at least one date."),
+        ({"model": ""}, "Choose your car model."),
+        ({"city": "Copenhagen"}, "Choose your delivery city."),
+        ({"order": "not-a-date"}, "Order date: not a valid date."),
+        ({"loaded_on_ship": "2026-12-15"}, "Loaded on ship: cannot be in the future."),
+        ({"order": "2020-05-01"}, "Order date: must be in 2023 or later."),
+        ({"handover_appointment": "2028-01-10"}, "Pickup appointment: is more than a year ahead."),
+        (
+            {"order": "2026-10-01", "loaded_on_ship": "2026-09-01"},
+            "Loaded on ship cannot be before order date.",
+        ),
+    ],
+)
+def test_invalid_input_shows_a_clear_message(client, fields, message):
+    page = post(client, **fields)
+    assert page.status_code == 422
+    assert message in page.text
+    assert "Estimated pickup" not in page.text
+
+
+def test_future_pickup_appointment_is_allowed(client):
+    page = post(client, registration="2026-11-20", handover_appointment="2026-12-10")
+    assert page.status_code == 200
+    assert "2026-12-10" in page.text
+
+
+def test_form_data_is_not_logged(client, caplog):
+    with caplog.at_level(logging.DEBUG):
+        post(client, order="2026-09-01", loaded_on_ship="2026-11-02")
+    assert "2026-11-02" not in caplog.text
+    assert "Göteborg" not in caplog.text
+
+
+def test_dates_are_not_put_in_the_url(client):
+    page = client.get("/")
+    assert 'method="post"' in page.text
+
+
+def test_city_list_covers_both_countries():
+    assert set(cities()) == {"SE", "NO"}
+    assert country_of("Stockholm") == "SE"
+    assert country_of("Oslo") == "NO"
+    assert country_of("Atlantis") is None

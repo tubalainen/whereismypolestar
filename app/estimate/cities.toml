@@ -1,0 +1,14 @@
+# Delivery cities the user can pick. The country decides the inland leg and the holidays.
+# A city here does not mean a Polestar handover point exists there; it is where the user
+# collects the car. Add cities as needed.
+
+SE = [
+  "Borås", "Gävle", "Göteborg", "Halmstad", "Helsingborg", "Jönköping", "Kalmar",
+  "Karlstad", "Linköping", "Luleå", "Malmö", "Norrköping", "Stockholm", "Sundsvall",
+  "Umeå", "Uppsala", "Västerås", "Växjö", "Örebro", "Östersund",
+]
+
+NO = [
+  "Bergen", "Bodø", "Drammen", "Fredrikstad", "Hamar", "Kristiansand", "Lillehammer",
+  "Oslo", "Sandefjord", "Stavanger", "Tromsø", "Trondheim", "Ålesund",
+]

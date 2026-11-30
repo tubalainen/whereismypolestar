@@ -1,0 +1,30 @@
+"""E2E: fill in and submit the order form against the running app (BASE_URL)."""
+
+import os
+from datetime import date, timedelta
+
+import httpx
+
+BASE_URL = os.environ.get("BASE_URL", "http://localhost:8000")
+
+
+def test_submit_order_form_and_get_estimate():
+    with httpx.Client(base_url=BASE_URL, timeout=10) as client:
+        page = client.get("/")
+        assert 'id="order-form"' in page.text
+        assert client.get("/static/form.js").status_code == 200
+
+        loaded = (date.today() - timedelta(days=20)).isoformat()
+        result = client.post(
+            "/estimate",
+            data={"model": "polestar-4-suv", "city": "Oslo", "loaded_on_ship": loaded},
+        )
+        assert result.status_code == 200
+        assert "Estimated pickup" in result.text
+
+
+def test_invalid_form_is_rejected_with_a_message():
+    with httpx.Client(base_url=BASE_URL, timeout=10) as client:
+        result = client.post("/estimate", data={"model": "polestar-4-suv", "city": "Oslo"})
+        assert result.status_code == 422
+        assert "Enter at least one date." in result.text

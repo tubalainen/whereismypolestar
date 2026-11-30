@@ -1,0 +1,112 @@
+"""Parse and validate the order form, then run the estimate.
+
+The form values are never stored or logged on the server: they live only in the user's
+browser and in the single request that computes the estimate.
+"""
+
+import tomllib
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from functools import cache
+from pathlib import Path
+
+from app.estimate.engine import (
+    Estimate,
+    EstimateError,
+    EstimateInput,
+    Milestones,
+    estimate,
+    load_config,
+)
+
+CITIES_PATH = Path(__file__).parent / "estimate" / "cities.toml"
+
+# Milestone fields in the order they happen, with their form labels.
+MILESTONE_FIELDS: list[tuple[str, str, str]] = [
+    ("order", "Order date", "When you placed the order."),
+    ("production", "In production", "When the status changed to production."),
+    ("loaded_on_ship", "Loaded on ship", "When the status changed to shipped / in transit."),
+    ("registration", "Registration number assigned", "When the car got its plate number."),
+    ("handover_appointment", "Pickup appointment", "The date you were offered for pickup."),
+]
+EARLIEST_DATE = date(2023, 1, 1)
+MAX_APPOINTMENT_DAYS_AHEAD = 365
+
+
+@cache
+def cities() -> dict[str, list[str]]:
+    """Country code -> sorted city names."""
+    with CITIES_PATH.open("rb") as f:
+        raw = tomllib.load(f)
+    return {country: sorted(names) for country, names in raw.items()}
+
+
+def country_of(city: str) -> str | None:
+    for country, names in cities().items():
+        if city in names:
+            return country
+    return None
+
+
+def models() -> dict[str, str]:
+    """Model id -> display name."""
+    return {key: value["name"] for key, value in load_config().models.items()}
+
+
+@dataclass
+class FormResult:
+    values: dict[str, str]
+    errors: list[str] = field(default_factory=list)
+    estimate: Estimate | None = None
+    country: str | None = None
+
+
+def _parse_date(name: str, label: str, raw: str, today: date, errors: list[str]) -> date | None:
+    if not raw:
+        return None
+    try:
+        day = date.fromisoformat(raw)
+    except ValueError:
+        errors.append(f"{label}: not a valid date.")
+        return None
+    if day < EARLIEST_DATE:
+        errors.append(f"{label}: must be in {EARLIEST_DATE.year} or later.")
+    elif name == "handover_appointment":
+        if day > today + timedelta(days=MAX_APPOINTMENT_DAYS_AHEAD):
+            errors.append(f"{label}: is more than a year ahead.")
+    elif day > today:
+        errors.append(f"{label}: cannot be in the future.")
+    return day
+
+
+def handle_form(form: dict[str, str], today: date) -> FormResult:
+    values = {key: (form.get(key) or "").strip() for key in ("model", "city")}
+    values |= {name: (form.get(name) or "").strip() for name, _, _ in MILESTONE_FIELDS}
+    result = FormResult(values)
+    errors = result.errors
+
+    if values["model"] not in models():
+        errors.append("Choose your car model.")
+    country = country_of(values["city"])
+    if country is None:
+        errors.append("Choose your delivery city.")
+
+    dates = {
+        name: _parse_date(name, label, values[name], today, errors)
+        for name, label, _ in MILESTONE_FIELDS
+    }
+    if not any(dates.values()):
+        errors.append("Enter at least one date.")
+    known = [(label, dates[name]) for name, label, _ in MILESTONE_FIELDS if dates[name]]
+    for (earlier_label, earlier), (later_label, later) in zip(known, known[1:], strict=False):
+        if later < earlier:
+            errors.append(f"{later_label} cannot be before {earlier_label.lower()}.")
+    if errors:
+        return result
+
+    try:
+        result.estimate = estimate(EstimateInput(values["model"], country, Milestones(**dates)))
+    except EstimateError as exc:
+        errors.append(str(exc))
+    result.country = country
+    return result
