@@ -1,0 +1,192 @@
+"""Turn a car model, milestone dates and a country into an estimated delivery timeline.
+
+The estimate starts from the latest milestone the user knows and adds leg durations from
+`legs.toml`. Every date is a range: earliest, likely and latest.
+"""
+
+import tomllib
+from dataclasses import dataclass, field
+from datetime import date, timedelta
+from enum import StrEnum
+from functools import cache
+from pathlib import Path
+
+from app.estimate.workdays import SUPPORTED_COUNTRIES, add_work_days
+
+CONFIG_PATH = Path(__file__).with_name("legs.toml")
+
+
+class EstimateError(ValueError):
+    """The input cannot produce an estimate (unknown model, no dates, dates out of order)."""
+
+
+class Confidence(StrEnum):
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+
+
+class Leg(StrEnum):
+    BEFORE_SHIP = "before_ship"
+    LOADING = "loading"
+    SEA = "sea"
+    ZEEBRUGGE = "zeebrugge"
+    INLAND = "inland"
+    DEALER = "dealer"
+
+
+@dataclass(frozen=True)
+class DateRange:
+    earliest: date
+    likely: date
+    latest: date
+
+    @classmethod
+    def exact(cls, day: date) -> DateRange:
+        return cls(day, day, day)
+
+    def plus_days(self, days: tuple[int, int, int]) -> DateRange:
+        low, typical, high = days
+        return DateRange(
+            self.earliest + timedelta(days=low),
+            self.likely + timedelta(days=typical),
+            self.latest + timedelta(days=high),
+        )
+
+    def plus_work_days(self, work_days: int, country: str) -> DateRange:
+        return DateRange(
+            add_work_days(self.earliest, work_days, country),
+            add_work_days(self.likely, work_days, country),
+            add_work_days(self.latest, work_days, country),
+        )
+
+
+@dataclass(frozen=True)
+class Milestones:
+    """Dates the customer has seen in the Polestar app; all optional."""
+
+    order: date | None = None
+    production: date | None = None
+    loaded_on_ship: date | None = None
+    registration: date | None = None
+    handover_appointment: date | None = None
+
+    def known(self) -> list[tuple[str, date]]:
+        return [(name, day) for name, day in vars(self).items() if day is not None]
+
+
+@dataclass(frozen=True)
+class EstimateInput:
+    model: str
+    country: str
+    milestones: Milestones
+    city: str | None = None
+
+
+@dataclass(frozen=True)
+class LegEstimate:
+    leg: Leg
+    start: DateRange
+    end: DateRange
+
+
+@dataclass(frozen=True)
+class Estimate:
+    legs: list[LegEstimate]
+    pickup: DateRange
+    confidence: Confidence
+    based_on: str
+    notes: list[str] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Config:
+    sea_route: str
+    dealer_work_days: int
+    legs: dict[str, tuple[int, int, int]]
+    inland: dict[str, tuple[int, int, int]]
+    models: dict[str, dict]
+
+
+def _days(value: list[int], name: str) -> tuple[int, int, int]:
+    if len(value) != 3 or not value[0] <= value[1] <= value[2] or value[0] < 0:
+        raise ValueError(f"{name} must be [min, typical, max] days, got {value}")
+    return (value[0], value[1], value[2])
+
+
+def parse_config(raw: dict) -> Config:
+    legs = {k: _days(v, k) for k, v in raw["legs"].items() if k != "inland"}
+    inland = {k: _days(v, f"inland.{k}") for k, v in raw["legs"]["inland"].items()}
+    if raw["sea_route"] not in ("cape", "suez"):
+        raise ValueError("sea_route must be 'cape' or 'suez'")
+    return Config(raw["sea_route"], int(raw["dealer_work_days"]), legs, inland, raw["models"])
+
+
+@cache
+def load_config(path: Path = CONFIG_PATH) -> Config:
+    with path.open("rb") as f:
+        return parse_config(tomllib.load(f))
+
+
+def _validate(data: EstimateInput, config: Config) -> None:
+    if data.model not in config.models:
+        raise EstimateError(f"Unknown model: {data.model}")
+    if data.country not in SUPPORTED_COUNTRIES or data.country not in config.inland:
+        raise EstimateError(f"Unsupported country: {data.country}")
+    known = data.milestones.known()
+    if not known:
+        raise EstimateError("At least one milestone date is needed")
+    for (earlier_name, earlier), (later_name, later) in zip(known, known[1:], strict=False):
+        if later < earlier:
+            raise EstimateError(f"{later_name} ({later}) is before {earlier_name} ({earlier})")
+
+
+def estimate(data: EstimateInput, config: Config | None = None) -> Estimate:
+    """Estimate the journey from the latest known milestone to pickup at the dealer."""
+    config = config or load_config()
+    _validate(data, config)
+    m = data.milestones
+    legs: list[LegEstimate] = []
+    notes: list[str] = []
+
+    def add(leg: Leg, start: DateRange, days: tuple[int, int, int]) -> DateRange:
+        end = start.plus_days(days)
+        legs.append(LegEstimate(leg, start, end))
+        return end
+
+    if m.handover_appointment:
+        pickup = DateRange.exact(m.handover_appointment)
+        return Estimate([], pickup, Confidence.HIGH, "handover_appointment", notes)
+
+    if m.registration:
+        at_handover_point = add(
+            Leg.INLAND,
+            DateRange.exact(m.registration),
+            config.legs["registration_to_handover_point"],
+        )
+        confidence, based_on = Confidence.HIGH, "registration"
+    else:
+        if m.loaded_on_ship:
+            loaded = DateRange.exact(m.loaded_on_ship)
+            confidence, based_on = Confidence.MEDIUM, "loaded_on_ship"
+        elif m.production:
+            loaded = add(
+                Leg.BEFORE_SHIP, DateRange.exact(m.production), config.legs["production_to_loaded"]
+            )
+            confidence, based_on = Confidence.LOW, "production"
+        else:
+            loaded = add(Leg.BEFORE_SHIP, DateRange.exact(m.order), config.legs["order_to_loaded"])
+            confidence, based_on = Confidence.LOW, "order"
+        departed = add(Leg.LOADING, loaded, config.legs["loaded_to_departure"])
+        in_zeebrugge = add(Leg.SEA, departed, config.legs[f"sea_{config.sea_route}"])
+        processed = add(Leg.ZEEBRUGGE, in_zeebrugge, config.legs["zeebrugge_processing"])
+        at_handover_point = add(Leg.INLAND, processed, config.inland[data.country])
+
+    pickup = at_handover_point.plus_work_days(config.dealer_work_days, data.country)
+    legs.append(LegEstimate(Leg.DEALER, at_handover_point, pickup))
+
+    if not config.models[data.model].get("korea_only", False):
+        notes.append("model_may_be_built_in_china")
+        if confidence is Confidence.MEDIUM:
+            confidence = Confidence.LOW
+    return Estimate(legs, pickup, confidence, based_on, notes)
