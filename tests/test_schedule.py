@@ -181,3 +181,18 @@ def test_result_page_shows_the_scheduled_ship(client):
     estimated = make(date(2026, 10, 16))
     sea = next(leg for leg in estimated.legs if leg.leg is Leg.SEA)
     assert sea.end.likely != date(2026, 12, 2)  # the schedule changed the estimate
+
+
+def test_voyage_number_stays_with_its_carrier(schedule):
+    # Regression: Arctic Tern is listed by EUKOR (K6099-ATN) and Wallenius Wilhelmsen
+    # (AH617-ATN). Saving the second must not put its voyage number next to EUKOR's name.
+    [arctic] = [s for s in schedule.vessel_sailings("ARCTIC TERN")]
+    assert (arctic.carrier, arctic.voyage) == ("eukor", "K6099-ATN")
+
+
+def test_reason_counts_calendar_days(schedule):
+    # Regression: Morning Pride left on the evening of 15 Oct; for a car loaded on 16 Oct
+    # that is the day before, not "on your loading date".
+    view = build_ship_view(make(date(2026, 10, 16)), date(2026, 11, 30), None, schedule=schedule)
+    assert "left Masan 15 Oct, 1 day before your loading date" in view.ship.reason
+    assert "left Masan 18 Oct, 2 days after your loading date" in view.alternatives[0].reason

@@ -128,12 +128,18 @@ def _scheduled_ship(match: ScheduledShip, store: AisStore | None, others: int) -
     mmsi = store.mmsi_for(sailing.imo, sailing.vessel) if store else None
     state = store.ship(mmsi) if store and mmsi else None
     pos = state.position if state else None
-    if abs(match.gap_days) < 1:
-        timing = "on your loading date"
-    elif match.gap_days > 0:
-        timing = f"{abs(match.gap_days):.0f} days after your loading date"
+    # Calendar days between the loading date and the departure (#32).
+    if match.loaded_on:
+        days = (sailing.departed.date() - match.loaded_on).days
     else:
-        timing = f"{abs(match.gap_days):.0f} days before your loading date"
+        days = round(match.gap_days)
+    unit = "day" if abs(days) == 1 else "days"
+    if days == 0:
+        timing = "on your loading date"
+    elif days > 0:
+        timing = f"{days} {unit} after your loading date"
+    else:
+        timing = f"{-days} {unit} before your loading date"
     reason = (
         f"{CARRIER_NAMES[sailing.carrier]} schedule: {sailing.vessel} left Masan "
         f"{sailing.departed.day} {sailing.departed.strftime('%b')}, {timing}, "

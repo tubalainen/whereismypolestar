@@ -128,7 +128,10 @@ class ScheduleStore:
                     """
                     INSERT INTO sailings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT (vessel, departed, final_vessel) DO UPDATE SET
-                        arrives = excluded.arrives, voyage = excluded.voyage,
+                        arrives = CASE WHEN carrier = excluded.carrier
+                                       THEN excluded.arrives ELSE arrives END,
+                        voyage = CASE WHEN carrier = excluded.carrier
+                                      THEN excluded.voyage ELSE voyage END,
                         fetched_at = excluded.fetched_at
                     """,
                     (
@@ -172,6 +175,12 @@ class ScheduleStore:
         ).fetchall()
         return [self._sailing(r) for r in rows]
 
+    def vessel_sailings(self, vessel: str) -> list[Sailing]:
+        rows = self.db.execute(
+            "SELECT * FROM sailings WHERE vessel = ? ORDER BY departed", (vessel,)
+        ).fetchall()
+        return [self._sailing(r) for r in rows]
+
     def vessel_names(self) -> set[str]:
         rows = self.db.execute(
             "SELECT vessel FROM sailings UNION SELECT final_vessel FROM sailings"
@@ -190,6 +199,7 @@ class ScheduledShip:
     sailing: Sailing
     confidence: str  # "high", "medium" or "low"
     gap_days: float  # departure minus loading date
+    loaded_on: date | None = None
 
 
 def match_sailings(
@@ -211,7 +221,7 @@ def match_sailings(
     else:
         level = "high" if len({s.vessel for s in ranked}) == 1 else "medium"
     return [
-        ScheduledShip(s, level, round((s.departed - loaded).total_seconds() / 86400, 1))
+        ScheduledShip(s, level, round((s.departed - loaded).total_seconds() / 86400, 1), loaded_on)
         for s in ranked
     ]
 
