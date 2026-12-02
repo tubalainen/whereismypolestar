@@ -62,9 +62,12 @@
           <div><dt>Right now</dt><dd class="now">{{ t.current_title }}</dd></div>
           <div><dt>Days to pickup</dt><dd>{{ t.days_to_pickup }}</dd></div>
           <div><dt>Confidence</dt><dd class="confidence-{{ t.confidence }}">{{ t.confidence | capitalize }}</dd></div>
+          {% if form.vin_given %}<div><dt>Built in</dt><dd class="built-in">{% if form.plant %}{{ form.plant.label }}{% else %}Unknown factory{% endif %} <small class="muted">(from your VIN)</small></dd></div>{% endif %}
         </dl>
-        {% if "model_may_be_built_in_china" in t.notes %}
-        <p class="note">Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea.</p>
+        {% if "built_in_china" in t.notes %}
+        <p class="note">Your car was built in China. It sails from a Chinese port, and we can't follow those ships yet, so this estimate uses typical sailing times only.</p>
+        {% elif "model_may_be_built_in_china" in t.notes %}
+        <p class="note">Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea. Add your VIN to check.</p>
         {% endif %}
       </div>
 
@@ -123,7 +126,12 @@
         {% else %}
         <div class="card ship-card">
           <h2>Where is it now?</h2>
+          {% if form.plant and form.plant.country_code == "CN" %}
+          <p class="ship-name">Ship tracking not available yet</p>
+          <p class="muted">Your car was built in {{ form.plant.label }}. Cars from China leave from Chinese ports, and we don't follow those sailings yet. The timeline below uses typical sailing times.</p>
+          {% else %}
           <p class="muted">Your car has left the ship and is on the last stretch to the handover point.</p>
+          {% endif %}
         </div>
         {% endif %}
       </div>
@@ -204,6 +212,25 @@
             </select>
           </label>
         </div>
+
+        <label>VIN <small class="muted">(optional: tells us where your car was built)</small>
+          <input type="text" name="vin" value="{{ form.values.get('vin', '') }}" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 characters, e.g. YSR…">
+        </label>
+        <details class="vin-help">
+          <summary>Where do I find my VIN, and what does it tell?</summary>
+          <p>The VIN (vehicle identification number) is 17 letters and digits. You find it on the registration document, at the base of the windscreen on the driver's side, and on the door pillar. Owners say it can also show up in the Polestar app or on the order page once the car is built.</p>
+          <p>Count to the <strong>11th character</strong>: it tells which factory built the car.</p>
+          <table class="vin-table">
+            <thead><tr><th>11th character</th><th>Built in</th></tr></thead>
+            <tbody>
+              <tr><td>K</td><td>Busan, South Korea</td></tr>
+              <tr><td>F</td><td>Hangzhou Bay, China</td></tr>
+              <tr><td>L</td><td>Luqiao (Taizhou), China</td></tr>
+              <tr><td>B</td><td>Chengdu, China</td></tr>
+            </tbody>
+          </table>
+          <p class="muted small">The first letters (YSM or YSR) stand for Polestar in Sweden, not for the factory. Your VIN stays in this browser.</p>
+        </details>
 
         <fieldset>
           <legend>Dates from the Polestar app (fill in the ones you know)</legend>

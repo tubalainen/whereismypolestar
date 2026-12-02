@@ -18,6 +18,7 @@ from app.estimate.engine import (
     estimate,
     load_config,
 )
+from app.vin import Plant, VinError, parse_vin
 
 CITIES_PATH = Path(__file__).parent / "estimate" / "cities.toml"
 
@@ -59,6 +60,8 @@ class FormResult:
     errors: list[str] = field(default_factory=list)
     estimate: Estimate | None = None
     country: str | None = None
+    plant: Plant | None = None  # where the car was built, from the VIN (#33)
+    vin_given: bool = False
     input: EstimateInput | None = None
 
 
@@ -81,7 +84,7 @@ def _parse_date(name: str, label: str, raw: str, today: date, errors: list[str])
 
 
 def handle_form(form: dict[str, str], today: date) -> FormResult:
-    values = {key: (form.get(key) or "").strip() for key in ("model", "city")}
+    values = {key: (form.get(key) or "").strip() for key in ("model", "city", "vin")}
     values |= {name: (form.get(name) or "").strip() for name, _, _ in MILESTONE_FIELDS}
     result = FormResult(values)
     errors = result.errors
@@ -96,6 +99,13 @@ def handle_form(form: dict[str, str], today: date) -> FormResult:
         name: _parse_date(name, label, values[name], today, errors)
         for name, label, _ in MILESTONE_FIELDS
     }
+    plant = None
+    if values["vin"]:
+        try:
+            values["vin"], plant = parse_vin(values["vin"])
+            result.plant, result.vin_given = plant, True
+        except VinError as exc:
+            errors.append(str(exc))
     if not any(dates.values()):
         errors.append("Enter at least one date.")
     known = [(label, dates[name]) for name, label, _ in MILESTONE_FIELDS if dates[name]]
@@ -106,7 +116,12 @@ def handle_form(form: dict[str, str], today: date) -> FormResult:
         return result
 
     try:
-        result.input = EstimateInput(values["model"], country, Milestones(**dates))
+        result.input = EstimateInput(
+            values["model"],
+            country,
+            Milestones(**dates),
+            plant_country=plant.country_code if plant else None,
+        )
         result.estimate = estimate(result.input)
     except EstimateError as exc:
         errors.append(str(exc))
