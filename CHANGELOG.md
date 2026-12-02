@@ -8,6 +8,12 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
+### Added
+- The likely ship now comes from the car carriers' own sailing schedule (EUKOR and Wallenius Wilhelmsen, Masan → Zeebrugge), read once a day. Ships that left Masan around the "loaded on ship" date are listed with voyage and scheduled Zeebrugge arrival, which is used in the estimate. Links to VesselFinder and the carrier's schedule; live AIS positions are matched by IMO (#34)
+- Optional VIN field that shows where the car was built, from the 11th character (K Busan, F Hangzhou Bay, L Luqiao, B Chengdu), with a short guide. A Korean VIN removes the China note for the Polestar 4 coupé; a China-built car shows that ship tracking is not available yet instead of guessing a ship (#35)
+
 ## [0.1.1] - 2026-11-30
 
 ### Fixed
