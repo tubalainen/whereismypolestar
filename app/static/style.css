@@ -186,3 +186,11 @@ footer a { color: inherit; }
 .legend .dot.other { background: color-mix(in srgb, var(--fg) 35%, transparent); border: 1px solid var(--fg); }
 .alternatives ul { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 10px; }
 .next-check { border-left: 2px solid var(--accent); padding-left: 12px; }
+
+/* VIN field and guide (#33) */
+input[name="vin"] { text-transform: uppercase; letter-spacing: 0.08em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+.vin-help { font-size: 0.9rem; margin: -6px 0 4px; }
+.vin-help summary { cursor: pointer; color: var(--muted); }
+.vin-table { border-collapse: collapse; margin: 8px 0; }
+.vin-table th, .vin-table td { text-align: left; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--line, color-mix(in srgb, var(--fg) 14%, transparent)); font-weight: 300; }
+.vin-table td:first-child { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }

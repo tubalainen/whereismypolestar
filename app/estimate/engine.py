@@ -81,6 +81,7 @@ class EstimateInput:
     country: str
     milestones: Milestones
     city: str | None = None
+    plant_country: str | None = None  # "KR" or "CN" when known from the VIN (#33)
 
 
 @dataclass(frozen=True)
@@ -198,7 +199,11 @@ def estimate(
     pickup = at_handover_point.plus_work_days(config.dealer_work_days, data.country)
     legs.append(LegEstimate(Leg.DEALER, at_handover_point, pickup))
 
-    if not config.models[data.model].get("korea_only", False):
+    if data.plant_country == "CN":
+        notes.append("built_in_china")
+        if confidence is not Confidence.HIGH:
+            confidence = Confidence.LOW
+    elif data.plant_country != "KR" and not config.models[data.model].get("korea_only", False):
         notes.append("model_may_be_built_in_china")
         if confidence is Confidence.MEDIUM:
             confidence = Confidence.LOW

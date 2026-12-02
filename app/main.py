@@ -104,7 +104,13 @@ async def post_estimate(
         return _render(request, result, status_code=422)
     store = open_store()
     schedule = open_schedule()
-    view = build_ship_view(result.estimate, current_date, store, schedule=schedule)
+    built_in_china = result.plant is not None and result.plant.country_code == "CN"
+    # China-built cars sail from other ports: no Korea route or ship guess for them (#33).
+    view = (
+        None
+        if built_in_china
+        else build_ship_view(result.estimate, current_date, store, schedule=schedule)
+    )
     if view and view.sea_arrival:
         # A likely ship with a recent position: its own arrival replaces the typical sea time.
         result.estimate = run_estimate(result.input, sea_arrival=view.sea_arrival)
