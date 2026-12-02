@@ -1,0 +1,902 @@
+{
+ "summary": "66 schedules from origin to destination",
+ "dateLabel": "Departure closest to: 12 October",
+ "schedules": [
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - MASAN PIER NO.4",
+    "country": "South Korea",
+    "portInfoUrl": "http://masan.mof.go.kr/",
+    "address": {
+     "address1": "1-5 Wolpo-dong",
+     "address2": null,
+     "city": "Masan-su",
+     "state": null,
+     "zip": "631-709"
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CANADA QUAY",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-09-27T22:30:00",
+   "arrivalDate": "2026-11-21T21:57:00",
+   "transitTimeDays": 54,
+   "transshipmentCount": 0,
+   "isDirect": false,
+   "routeType": "Consecutive",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - MASAN PIER NO.4",
+      "country": "South Korea",
+      "portInfoUrl": "http://masan.mof.go.kr/",
+      "address": {
+       "address1": "1-5 Wolpo-dong",
+       "address2": null,
+       "city": "Masan-su",
+       "state": null,
+       "zip": "631-709"
+      },
+      "terminals": [
+       {
+        "name": "MASAN PIER NO.4",
+        "arrivalDate": "2026-09-27T16:15:00",
+        "departureDate": "2026-09-27T22:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "DEBRV",
+      "name": "BREMERHAVEN - NORDHAFEN",
+      "country": "Germany",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/roro-stevedores",
+      "address": {
+       "address1": "Franziusstraße 26",
+       "address2": null,
+       "city": "Bremerhaven",
+       "state": null,
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "NORDHAFEN",
+        "arrivalDate": "2026-11-15T15:00:00",
+        "departureDate": "2026-11-17T23:37:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-09-27T22:30:00",
+     "arrivalDate": "2026-11-15T15:00:00",
+     "vessel": {
+      "name": "MIGNON",
+      "imoNumber": "9189251",
+      "vesselType": "DW-P3e",
+      "flag": "Sweden",
+      "rampCapacity": "125",
+      "maxHeight": "5.00 m"
+     },
+     "voyageReference": "DM602-MIG",
+     "serviceName": "WWO - ASAZ1",
+     "portCallCount": 7
+    },
+    {
+     "sequenceNumber": 2,
+     "departurePort": {
+      "unLoCode": "DEBRV",
+      "name": "BREMERHAVEN - NORDHAFEN",
+      "country": "Germany",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/roro-stevedores",
+      "address": {
+       "address1": "Franziusstraße 26",
+       "address2": null,
+       "city": "Bremerhaven",
+       "state": null,
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "NORDHAFEN",
+        "arrivalDate": "2026-11-15T15:00:00",
+        "departureDate": "2026-11-17T23:37:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CANADA QUAY",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-11-21T21:57:00",
+        "departureDate": "2026-11-22T14:02:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-17T23:37:00",
+     "arrivalDate": "2026-11-21T21:57:00",
+     "vessel": {
+      "name": "MIGNON",
+      "imoNumber": "9189251",
+      "vesselType": "DW-P3e",
+      "flag": "Sweden",
+      "rampCapacity": "125",
+      "maxHeight": "5.00 m"
+     },
+     "voyageReference": "EA631-MIG",
+     "serviceName": "WWO - EUNA1",
+     "portCallCount": 2
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - MASAN PIER NO.4",
+    "country": "South Korea",
+    "portInfoUrl": "http://masan.mof.go.kr/",
+    "address": {
+     "address1": "1-5 Wolpo-dong",
+     "address2": null,
+     "city": "Masan-su",
+     "state": null,
+     "zip": "631-709"
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CANADA QUAY",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-09-27T22:30:00",
+   "arrivalDate": "2026-11-22T07:42:00",
+   "transitTimeDays": 55,
+   "transshipmentCount": 1,
+   "isDirect": false,
+   "routeType": "Transhipment",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - MASAN PIER NO.4",
+      "country": "South Korea",
+      "portInfoUrl": "http://masan.mof.go.kr/",
+      "address": {
+       "address1": "1-5 Wolpo-dong",
+       "address2": null,
+       "city": "Masan-su",
+       "state": null,
+       "zip": "631-709"
+      },
+      "terminals": [
+       {
+        "name": "MASAN PIER NO.4",
+        "arrivalDate": "2026-09-27T16:15:00",
+        "departureDate": "2026-09-27T22:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "DEBRV",
+      "name": "BREMERHAVEN - NORDHAFEN",
+      "country": "Germany",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/roro-stevedores",
+      "address": {
+       "address1": "Franziusstraße 26",
+       "address2": null,
+       "city": "Bremerhaven",
+       "state": null,
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "NORDHAFEN",
+        "arrivalDate": "2026-11-15T15:00:00",
+        "departureDate": "2026-11-17T23:37:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-09-27T22:30:00",
+     "arrivalDate": "2026-11-15T15:00:00",
+     "vessel": {
+      "name": "MIGNON",
+      "imoNumber": "9189251",
+      "vesselType": "DW-P3e",
+      "flag": "Sweden",
+      "rampCapacity": "125",
+      "maxHeight": "5.00 m"
+     },
+     "voyageReference": "DM602-MIG",
+     "serviceName": "WWO - ASAZ1",
+     "portCallCount": 7
+    },
+    {
+     "sequenceNumber": 2,
+     "departurePort": {
+      "unLoCode": "DEBRV",
+      "name": "BREMERHAVEN - NORDHAFEN",
+      "country": "Germany",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/roro-stevedores",
+      "address": {
+       "address1": "Franziusstraße 26",
+       "address2": null,
+       "city": "Bremerhaven",
+       "state": null,
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "NORDHAFEN",
+        "arrivalDate": "2026-11-17T19:42:00",
+        "departureDate": "2026-11-20T23:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CANADA QUAY",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-11-22T07:42:00",
+        "departureDate": "2026-11-24T22:24:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-20T23:30:00",
+     "arrivalDate": "2026-11-22T07:42:00",
+     "vessel": {
+      "name": "PARSIFAL",
+      "imoNumber": "9515395",
+      "vesselType": "MHI-R5",
+      "flag": "Norway",
+      "rampCapacity": "505",
+      "maxHeight": "7.10 m"
+     },
+     "voyageReference": "EF621-PSF",
+     "serviceName": "WWO - EUOC2",
+     "portCallCount": 2
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - MASAN PIER NO.4",
+    "country": "South Korea",
+    "portInfoUrl": "http://masan.mof.go.kr/",
+    "address": {
+     "address1": "1-5 Wolpo-dong",
+     "address2": null,
+     "city": "Masan-su",
+     "state": null,
+     "zip": "631-709"
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-09-27T22:30:00",
+   "arrivalDate": "2026-12-01T17:30:00",
+   "transitTimeDays": 64,
+   "transshipmentCount": 1,
+   "isDirect": false,
+   "routeType": "Transhipment",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - MASAN PIER NO.4",
+      "country": "South Korea",
+      "portInfoUrl": "http://masan.mof.go.kr/",
+      "address": {
+       "address1": "1-5 Wolpo-dong",
+       "address2": null,
+       "city": "Masan-su",
+       "state": null,
+       "zip": "631-709"
+      },
+      "terminals": [
+       {
+        "name": "MASAN PIER NO.4",
+        "arrivalDate": "2026-09-27T16:15:00",
+        "departureDate": "2026-09-27T22:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "DEBRV",
+      "name": "BREMERHAVEN - NORDHAFEN",
+      "country": "Germany",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/roro-stevedores",
+      "address": {
+       "address1": "Franziusstraße 26",
+       "address2": null,
+       "city": "Bremerhaven",
+       "state": null,
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "NORDHAFEN",
+        "arrivalDate": "2026-11-15T15:00:00",
+        "departureDate": "2026-11-17T23:37:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-09-27T22:30:00",
+     "arrivalDate": "2026-11-15T15:00:00",
+     "vessel": {
+      "name": "MIGNON",
+      "imoNumber": "9189251",
+      "vesselType": "DW-P3e",
+      "flag": "Sweden",
+      "rampCapacity": "125",
+      "maxHeight": "5.00 m"
+     },
+     "voyageReference": "DM602-MIG",
+     "serviceName": "WWO - ASAZ1",
+     "portCallCount": 7
+    },
+    {
+     "sequenceNumber": 2,
+     "departurePort": {
+      "unLoCode": "DEBRV",
+      "name": "BREMERHAVEN - NORDHAFEN",
+      "country": "Germany",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/roro-stevedores",
+      "address": {
+       "address1": "Franziusstraße 26",
+       "address2": null,
+       "city": "Bremerhaven",
+       "state": null,
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "NORDHAFEN",
+        "arrivalDate": "2026-11-25T04:54:00",
+        "departureDate": "2026-11-27T01:50:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "ICO - BASTENAKEN",
+        "arrivalDate": "2026-12-01T17:30:00",
+        "departureDate": "2026-12-02T02:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-27T01:50:00",
+     "arrivalDate": "2026-12-01T17:30:00",
+     "vessel": {
+      "name": "TIRRANNA",
+      "imoNumber": "9377523",
+      "vesselType": "DW-L6",
+      "flag": "Norway",
+      "rampCapacity": "320",
+      "maxHeight": "6.50 m"
+     },
+     "voyageReference": "ED621-TIR",
+     "serviceName": "WWO - EUNA5",
+     "portCallCount": 3
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - GAPO NWPORT",
+    "country": "South Korea",
+    "portInfoUrl": "http://masan.mof.go.kr/",
+    "address": {
+     "address1": "1-5 Wolpo-dong",
+     "address2": null,
+     "city": "Masan-su",
+     "state": null,
+     "zip": "631-709"
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CTO TERMINAL",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-10-18T22:06:00",
+   "arrivalDate": "2026-12-02T23:01:49",
+   "transitTimeDays": 45,
+   "transshipmentCount": 0,
+   "isDirect": true,
+   "routeType": "Direct",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - GAPO NWPORT",
+      "country": "South Korea",
+      "portInfoUrl": "http://masan.mof.go.kr/",
+      "address": {
+       "address1": "1-5 Wolpo-dong",
+       "address2": null,
+       "city": "Masan-su",
+       "state": null,
+       "zip": "631-709"
+      },
+      "terminals": [
+       {
+        "name": "GAPO NWPORT",
+        "arrivalDate": "2026-10-18T11:54:00",
+        "departureDate": "2026-10-18T22:06:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CTO TERMINAL",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "CTO TERMINAL",
+        "arrivalDate": "2026-12-02T23:01:49",
+        "departureDate": "2026-12-03T22:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-10-18T22:06:00",
+     "arrivalDate": "2026-12-02T23:01:49",
+     "vessel": {
+      "name": "ARCTIC TERN",
+      "imoNumber": "1044120",
+      "vesselType": "CMJL-PP1",
+      "flag": "Marshall Islands",
+      "rampCapacity": "480",
+      "maxHeight": "6.50 m"
+     },
+     "voyageReference": "AH617-ATN",
+     "serviceName": "WWO - JAEU11",
+     "portCallCount": 5
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - MASAN PIER NO.4",
+    "country": "South Korea",
+    "portInfoUrl": "http://masan.mof.go.kr/",
+    "address": {
+     "address1": "1-5 Wolpo-dong",
+     "address2": null,
+     "city": "Masan-su",
+     "state": null,
+     "zip": "631-709"
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-10-24T13:24:00",
+   "arrivalDate": "2026-12-18T05:00:00",
+   "transitTimeDays": 54,
+   "transshipmentCount": 1,
+   "isDirect": false,
+   "routeType": "Transhipment",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - MASAN PIER NO.4",
+      "country": "South Korea",
+      "portInfoUrl": "http://masan.mof.go.kr/",
+      "address": {
+       "address1": "1-5 Wolpo-dong",
+       "address2": null,
+       "city": "Masan-su",
+       "state": null,
+       "zip": "631-709"
+      },
+      "terminals": [
+       {
+        "name": "MASAN PIER NO.4",
+        "arrivalDate": "2026-10-24T07:00:00",
+        "departureDate": "2026-10-24T13:24:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "CNSHG",
+      "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+      "country": "China",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+      "address": {
+       "address1": "No. 1919 Gangjian Road",
+       "address2": null,
+       "city": "Shanghai",
+       "state": "Shanghai",
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "SHANGHAI HAITONG RORO TERMINAL",
+        "arrivalDate": "2026-11-04T09:30:00",
+        "departureDate": "2026-11-05T09:12:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-10-24T13:24:00",
+     "arrivalDate": "2026-11-04T09:30:00",
+     "vessel": {
+      "name": "MORNING NINNI",
+      "imoNumber": "9367592",
+      "vesselType": "TSH-P1",
+      "flag": "South Korea",
+      "rampCapacity": "100",
+      "maxHeight": "5.10 m"
+     },
+     "voyageReference": "OO648-MNI",
+     "serviceName": "WWO - ASOC1",
+     "portCallCount": 5
+    },
+    {
+     "sequenceNumber": 2,
+     "departurePort": {
+      "unLoCode": "CNSHG",
+      "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+      "country": "China",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+      "address": {
+       "address1": "No. 1919 Gangjian Road",
+       "address2": null,
+       "city": "Shanghai",
+       "state": "Shanghai",
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "SHANGHAI HAITONG RORO TERMINAL",
+        "arrivalDate": "2026-11-13T00:20:00",
+        "departureDate": "2026-11-14T02:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "ICO - BASTENAKEN",
+        "arrivalDate": "2026-12-18T05:00:00",
+        "departureDate": "2026-12-18T21:48:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CTO TERMINAL",
+        "arrivalDate": "2026-12-18T21:48:00",
+        "departureDate": "2026-12-19T21:48:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-12-19T21:48:00",
+        "departureDate": "2026-12-22T09:48:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-14T02:00:00",
+     "arrivalDate": "2026-12-18T05:00:00",
+     "vessel": {
+      "name": "THERMOPYLAE",
+      "imoNumber": "9702443",
+      "vesselType": "HSHI-PP1",
+      "flag": "Malta",
+      "rampCapacity": "320",
+      "maxHeight": "6.50 m"
+     },
+     "voyageReference": "AH618-THY",
+     "serviceName": "WWO - JAEU11",
+     "portCallCount": 2
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - MASAN PIER NO.4",
+    "country": "South Korea",
+    "portInfoUrl": "http://masan.mof.go.kr/",
+    "address": {
+     "address1": "1-5 Wolpo-dong",
+     "address2": null,
+     "city": "Masan-su",
+     "state": null,
+     "zip": "631-709"
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-10-30T15:30:00",
+   "arrivalDate": "2026-12-18T05:00:00",
+   "transitTimeDays": 48,
+   "transshipmentCount": 1,
+   "isDirect": false,
+   "routeType": "Transhipment",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - MASAN PIER NO.4",
+      "country": "South Korea",
+      "portInfoUrl": "http://masan.mof.go.kr/",
+      "address": {
+       "address1": "1-5 Wolpo-dong",
+       "address2": null,
+       "city": "Masan-su",
+       "state": null,
+       "zip": "631-709"
+      },
+      "terminals": [
+       {
+        "name": "MASAN PIER NO.4",
+        "arrivalDate": "2026-10-30T06:36:00",
+        "departureDate": "2026-10-30T15:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "CNSHG",
+      "name": "SHANGHAI PT - NANGANG TERMINAL",
+      "country": "China",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+      "address": {
+       "address1": "No. 1919 Gangjian Road",
+       "address2": null,
+       "city": "Shanghai",
+       "state": "Shanghai",
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "NANGANG TERMINAL",
+        "arrivalDate": "2026-11-05T22:18:00",
+        "departureDate": "2026-11-07T17:50:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-10-30T15:30:00",
+     "arrivalDate": "2026-11-05T22:18:00",
+     "vessel": {
+      "name": "MORNING MENAD",
+      "imoNumber": "9318515",
+      "vesselType": "UJK-P1",
+      "flag": "South Korea",
+      "rampCapacity": "120",
+      "maxHeight": "5.00 m"
+     },
+     "voyageReference": "A6198-MMN",
+     "serviceName": "WWO - ASNZ1",
+     "portCallCount": 5
+    },
+    {
+     "sequenceNumber": 2,
+     "departurePort": {
+      "unLoCode": "CNSHG",
+      "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+      "country": "China",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+      "address": {
+       "address1": "No. 1919 Gangjian Road",
+       "address2": null,
+       "city": "Shanghai",
+       "state": "Shanghai",
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "SHANGHAI HAITONG RORO TERMINAL",
+        "arrivalDate": "2026-11-13T00:20:00",
+        "departureDate": "2026-11-14T02:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "ICO - BASTENAKEN",
+        "arrivalDate": "2026-12-18T05:00:00",
+        "departureDate": "2026-12-18T21:48:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CTO TERMINAL",
+        "arrivalDate": "2026-12-18T21:48:00",
+        "departureDate": "2026-12-19T21:48:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-12-19T21:48:00",
+        "departureDate": "2026-12-22T09:48:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-14T02:00:00",
+     "arrivalDate": "2026-12-18T05:00:00",
+     "vessel": {
+      "name": "THERMOPYLAE",
+      "imoNumber": "9702443",
+      "vesselType": "HSHI-PP1",
+      "flag": "Malta",
+      "rampCapacity": "320",
+      "maxHeight": "6.50 m"
+     },
+     "voyageReference": "AH618-THY",
+     "serviceName": "WWO - JAEU11",
+     "portCallCount": 2
+    }
+   ]
+  }
+ ],
+ "failedPairs": null,
+ "messages": {
+  "disclaimer": "Schedules are subject to change without notice. Please be advised that the cut-off time for cargo loading is determined by the estimated time of arrival (ETA) of the vessel at the port. We strongly recommend planning your shipment to accommodate any necessary actions, such as fumigation, washing, crane scheduling, and documentation preparation, considering the cut-off time to ensure seamless ocean transportation.",
+  "contactInfo": "For inquiries, contact your local Wallenius Wilhelmsen office."
+ },
+ "hasMoreEarlier": true
+}

@@ -16,6 +16,7 @@ from fastapi.templating import Jinja2Templates
 from app.ais.collector import start_collector
 from app.estimate.engine import estimate as run_estimate
 from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, models
+from app.schedule import open_schedule, start_schedule_refresh
 from app.ship_view import ShipView, build_ship_view, open_store
 from app.timeline import RESEARCH_URL, Timeline, build_timeline
 
@@ -27,12 +28,12 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    collector = start_collector()
+    tasks = [t for t in (start_collector(), start_schedule_refresh()) if t]
     yield
-    if collector:
-        collector.cancel()
+    for task in tasks:
+        task.cancel()
         with contextlib.suppress(BaseException):
-            await collector
+            await task
 
 
 app = FastAPI(title="Where is My Polestar", lifespan=lifespan)
@@ -102,7 +103,8 @@ async def post_estimate(
     if result.errors:
         return _render(request, result, status_code=422)
     store = open_store()
-    view = build_ship_view(result.estimate, current_date, store)
+    schedule = open_schedule()
+    view = build_ship_view(result.estimate, current_date, store, schedule=schedule)
     if view and view.sea_arrival:
         # A likely ship with a recent position: its own arrival replaces the typical sea time.
         result.estimate = run_estimate(result.input, sea_arrival=view.sea_arrival)

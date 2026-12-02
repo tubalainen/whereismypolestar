@@ -1,0 +1,594 @@
+{
+ "summary": "29 schedules from origin to destination",
+ "dateLabel": "Departure closest to: 12 October",
+ "schedules": [
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - MASAN PIER NO.4",
+    "country": "South Korea",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CANADA QUAY",
+    "country": "Belgium",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "departureDate": "2026-09-22T15:36:00",
+   "arrivalDate": "2026-11-21T21:57:00",
+   "transitTimeDays": 60,
+   "transshipmentCount": 1,
+   "isDirect": false,
+   "routeType": "Transhipment",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - MASAN PIER NO.4",
+      "country": "South Korea",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "MASAN PIER NO.4",
+        "arrivalDate": "2026-09-22T05:42:00",
+        "departureDate": "2026-09-22T15:36:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "SEGOT",
+      "name": "GOTEBORG - SKANDIAHAMNEN PCTC",
+      "country": "Sweden",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "SKANDIAHAMNEN PCTC",
+        "arrivalDate": "2026-11-04T23:18:00",
+        "departureDate": "2026-11-05T18:06:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-09-22T15:36:00",
+     "arrivalDate": "2026-11-04T23:18:00",
+     "vessel": {
+      "name": "MORNING POST",
+      "imoNumber": "9669029",
+      "vesselType": "HGHI-PP1",
+      "flag": "Marshall Islands",
+      "rampCapacity": "200",
+      "maxHeight": "5.30 m"
+     },
+     "voyageReference": "WE630-MPS",
+     "serviceName": "EUKOR - ASWE",
+     "portCallCount": 6
+    },
+    {
+     "sequenceNumber": 2,
+     "departurePort": {
+      "unLoCode": "SEGOT",
+      "name": "GOTEBORG - SKANDIAHAMNEN PCTC",
+      "country": "Sweden",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "SKANDIAHAMNEN PCTC",
+        "arrivalDate": "2026-11-13T02:06:00",
+        "departureDate": "2026-11-13T21:08:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CANADA QUAY",
+      "country": "Belgium",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-11-21T21:57:00",
+        "departureDate": "2026-11-22T14:02:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-13T21:08:00",
+     "arrivalDate": "2026-11-21T21:57:00",
+     "vessel": {
+      "name": "MIGNON",
+      "imoNumber": "9189251",
+      "vesselType": "DW-P3e",
+      "flag": "Sweden",
+      "rampCapacity": "125",
+      "maxHeight": "5.00 m"
+     },
+     "voyageReference": "E1631-MIG",
+     "serviceName": "EUKOR - EUAS",
+     "portCallCount": 3
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - MASAN PIER NO.4",
+    "country": "South Korea",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CANADA QUAY",
+    "country": "Belgium",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "departureDate": "2026-09-22T15:36:00",
+   "arrivalDate": "2026-11-22T07:42:00",
+   "transitTimeDays": 60,
+   "transshipmentCount": 1,
+   "isDirect": false,
+   "routeType": "Transhipment",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - MASAN PIER NO.4",
+      "country": "South Korea",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "MASAN PIER NO.4",
+        "arrivalDate": "2026-09-22T05:42:00",
+        "departureDate": "2026-09-22T15:36:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "DEBRV",
+      "name": "BREMERHAVEN - NORDHAFEN",
+      "country": "Germany",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "NORDHAFEN",
+        "arrivalDate": "2026-11-07T03:48:00",
+        "departureDate": "2026-11-11T00:54:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-09-22T15:36:00",
+     "arrivalDate": "2026-11-07T03:48:00",
+     "vessel": {
+      "name": "MORNING POST",
+      "imoNumber": "9669029",
+      "vesselType": "HGHI-PP1",
+      "flag": "Marshall Islands",
+      "rampCapacity": "200",
+      "maxHeight": "5.30 m"
+     },
+     "voyageReference": "WE630-MPS",
+     "serviceName": "EUKOR - ASWE",
+     "portCallCount": 7
+    },
+    {
+     "sequenceNumber": 2,
+     "departurePort": {
+      "unLoCode": "DEBRV",
+      "name": "BREMERHAVEN - NORDHAFEN",
+      "country": "Germany",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "NORDHAFEN",
+        "arrivalDate": "2026-11-17T19:42:00",
+        "departureDate": "2026-11-20T23:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CANADA QUAY",
+      "country": "Belgium",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-11-22T07:42:00",
+        "departureDate": "2026-11-24T22:24:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-20T23:30:00",
+     "arrivalDate": "2026-11-22T07:42:00",
+     "vessel": {
+      "name": "PARSIFAL",
+      "imoNumber": "9515395",
+      "vesselType": "MHI-R5",
+      "flag": "Norway",
+      "rampCapacity": "505",
+      "maxHeight": "7.10 m"
+     },
+     "voyageReference": "U6619-PSF",
+     "serviceName": "EUKOR - UEEU",
+     "portCallCount": 2
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - GAPO NWPORT",
+    "country": "South Korea",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CANADA QUAY",
+    "country": "Belgium",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "departureDate": "2026-10-15T22:42:00",
+   "arrivalDate": "2026-12-02T07:30:00",
+   "transitTimeDays": 47,
+   "transshipmentCount": 0,
+   "isDirect": true,
+   "routeType": "Direct",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - GAPO NWPORT",
+      "country": "South Korea",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "GAPO NWPORT",
+        "arrivalDate": "2026-10-15T13:36:00",
+        "departureDate": "2026-10-15T22:42:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CANADA QUAY",
+      "country": "Belgium",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "ICO - BASTENAKEN",
+        "arrivalDate": "2026-12-03T23:00:00",
+        "departureDate": "2026-12-04T22:00:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-12-02T07:30:00",
+        "departureDate": "2026-12-03T23:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-10-15T22:42:00",
+     "arrivalDate": "2026-12-02T07:30:00",
+     "vessel": {
+      "name": "MORNING PRIDE",
+      "imoNumber": "9681431",
+      "vesselType": "HGHI-PP1",
+      "flag": "Marshall Islands",
+      "rampCapacity": "200",
+      "maxHeight": "5.30 m"
+     },
+     "voyageReference": "K6096-MPR",
+     "serviceName": "EUKOR - ASWE",
+     "portCallCount": 5
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - GAPO NWPORT",
+    "country": "South Korea",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CTO TERMINAL",
+    "country": "Belgium",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "departureDate": "2026-10-18T22:06:00",
+   "arrivalDate": "2026-12-02T23:01:49",
+   "transitTimeDays": 45,
+   "transshipmentCount": 0,
+   "isDirect": true,
+   "routeType": "Direct",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - GAPO NWPORT",
+      "country": "South Korea",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "GAPO NWPORT",
+        "arrivalDate": "2026-10-18T11:54:00",
+        "departureDate": "2026-10-18T22:06:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CTO TERMINAL",
+      "country": "Belgium",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "CTO TERMINAL",
+        "arrivalDate": "2026-12-02T23:01:49",
+        "departureDate": "2026-12-03T22:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-10-18T22:06:00",
+     "arrivalDate": "2026-12-02T23:01:49",
+     "vessel": {
+      "name": "ARCTIC TERN",
+      "imoNumber": "1044120",
+      "vesselType": "CMJL-PP1",
+      "flag": "Marshall Islands",
+      "rampCapacity": "480",
+      "maxHeight": "6.50 m"
+     },
+     "voyageReference": "K6099-ATN",
+     "serviceName": "EUKOR - ASWE",
+     "portCallCount": 5
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - GAPO NWPORT",
+    "country": "South Korea",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CTO TERMINAL",
+    "country": "Belgium",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "departureDate": "2026-11-06T19:54:00",
+   "arrivalDate": "2026-12-18T11:00:00",
+   "transitTimeDays": 41,
+   "transshipmentCount": 0,
+   "isDirect": true,
+   "routeType": "Direct",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - GAPO NWPORT",
+      "country": "South Korea",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "GAPO NWPORT",
+        "arrivalDate": "2026-11-06T06:42:00",
+        "departureDate": "2026-11-06T19:54:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CTO TERMINAL",
+      "country": "Belgium",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "CTO TERMINAL",
+        "arrivalDate": "2026-12-18T11:00:00",
+        "departureDate": "2026-12-20T11:00:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-12-20T11:00:00",
+        "departureDate": "2026-12-21T22:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-06T19:54:00",
+     "arrivalDate": "2026-12-18T11:00:00",
+     "vessel": {
+      "name": "THEMISA",
+      "imoNumber": "9722314",
+      "vesselType": "HSHI-PP1",
+      "flag": "Liberia",
+      "rampCapacity": "320",
+      "maxHeight": "6.50 m"
+     },
+     "voyageReference": "K6111-THE",
+     "serviceName": "EUKOR - ASWE",
+     "portCallCount": 5
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "KRMAS",
+    "name": "MASAN - MASAN PIER NO.4",
+    "country": "South Korea",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+    "country": "Belgium",
+    "portInfoUrl": null,
+    "address": null,
+    "terminals": null
+   },
+   "departureDate": "2026-11-18T02:38:00",
+   "arrivalDate": "2027-01-04T01:00:00",
+   "transitTimeDays": 46,
+   "transshipmentCount": 1,
+   "isDirect": false,
+   "routeType": "Transhipment",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "KRMAS",
+      "name": "MASAN - MASAN PIER NO.4",
+      "country": "South Korea",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "MASAN PIER NO.4",
+        "arrivalDate": "2026-11-17T12:36:00",
+        "departureDate": "2026-11-18T02:38:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEANR",
+      "name": "ANTWERP - VRASENEDOK 1241/1242/1309/1307/1305 LEFT BANK",
+      "country": "Belgium",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "VRASENEDOK 1241/1242/1309/1307/1305 LEFT BANK",
+        "arrivalDate": "2027-01-01T13:36:47",
+        "departureDate": "2027-01-03T13:36:47",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-18T02:38:00",
+     "arrivalDate": "2027-01-01T13:36:47",
+     "vessel": {
+      "name": "CADWELL",
+      "imoNumber": "9999979",
+      "vesselType": "UNDEFINED",
+      "flag": "Liberia",
+      "rampCapacity": "250",
+      "maxHeight": null
+     },
+     "voyageReference": "WE637-CDW",
+     "serviceName": "EUKOR - ASWE",
+     "portCallCount": 5
+    },
+    {
+     "sequenceNumber": 2,
+     "departurePort": {
+      "unLoCode": "BEANR",
+      "name": "ANTWERP - VRASENEDOK 1241/1242/1309/1307/1305 LEFT BANK",
+      "country": "Belgium",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "VRASENEDOK 1241/1242/1309/1307/1305 LEFT BANK",
+        "arrivalDate": "2027-01-02T11:00:00",
+        "departureDate": "2027-01-03T20:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+      "country": "Belgium",
+      "portInfoUrl": null,
+      "address": null,
+      "terminals": [
+       {
+        "name": "ICO - BASTENAKEN",
+        "arrivalDate": "2027-01-04T01:00:00",
+        "departureDate": "2027-01-05T01:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2027-01-03T20:00:00",
+     "arrivalDate": "2027-01-04T01:00:00",
+     "vessel": {
+      "name": "MORNING CRYSTAL",
+      "imoNumber": "9574080",
+      "vesselType": "IMS-P1",
+      "flag": "South Korea",
+      "rampCapacity": "100",
+      "maxHeight": "5.10 m"
+     },
+     "voyageReference": "K6107-CRY",
+     "serviceName": "EUKOR - ASWE",
+     "portCallCount": 2
+    }
+   ]
+  }
+ ],
+ "failedPairs": null,
+ "messages": {
+  "disclaimer": "Schedules are subject to change without notice. Please be advised that the cut-off time for cargo loading is determined by the estimated time of arrival (ETA) of the vessel at the port. We strongly recommend planning your shipment to accommodate any necessary actions, such as fumigation, washing, crane scheduling, and documentation preparation, considering the cut-off time to ensure seamless ocean transportation.",
+  "contactInfo": "For inquiries, contact your local Wallenius Wilhelmsen office."
+ },
+ "hasMoreEarlier": true
+}

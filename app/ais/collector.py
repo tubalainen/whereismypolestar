@@ -221,9 +221,17 @@ class PortWatcher(Collector):
 
     name = "AIS port watcher"
 
-    def __init__(self, api_key: str, store: AisStore, rules: CarrierRules, **kwargs: Any) -> None:
+    def __init__(
+        self,
+        api_key: str,
+        store: AisStore,
+        rules: CarrierRules,
+        extra_names: Callable[[], set[str]] = set,
+        **kwargs: Any,
+    ) -> None:
         super().__init__(api_key, store, **kwargs)
         self.rules = rules
+        self.extra_names = extra_names  # ship names from the carrier schedule (#32)
         self.following = {s.mmsi for s in store.followed()}
 
     def subscription(self) -> dict[str, Any]:
@@ -235,7 +243,8 @@ class PortWatcher(Collector):
     def store_update(self, update: PositionUpdate | VoyageUpdate, data: dict) -> None:
         if isinstance(update, VoyageUpdate):
             static = (data.get("Message") or {}).get("ShipStaticData") or {}
-            if not self.rules.is_car_carrier(update.name, static):
+            name = " ".join((update.name or "").upper().replace("_", " ").split())
+            if not (self.rules.is_car_carrier(update.name, static) or name in self.extra_names()):
                 return
             area = self.rules.area_of(data.get("MetaData") or {})
             if self.store.follow(update.mmsi, update.name, area, update.time):
@@ -259,6 +268,14 @@ async def _forget_stale_daily(store: AisStore, keep: set[int], forget_after: tim
         await asyncio.sleep(24 * 3600)
 
 
+def _schedule_names() -> set[str]:
+    """Names of the ships in the carrier schedule; empty until it has been fetched."""
+    from app.schedule import open_schedule  # avoid an import cycle at module load
+
+    schedule = open_schedule()
+    return schedule.vessel_names() if schedule else set()
+
+
 def start_collector(
     connect: Connect = _default_connect, sleep: Sleep = asyncio.sleep
 ) -> asyncio.Task | None:
@@ -278,7 +295,9 @@ def start_collector(
     rules = load_rules()
     seeds = [c.mmsi for c in candidates()]
     follower = ShipFollower(api_key, store, seeds, connect=connect, sleep=sleep)
-    watcher = PortWatcher(api_key, store, rules, connect=connect, sleep=sleep)
+    watcher = PortWatcher(
+        api_key, store, rules, extra_names=_schedule_names, connect=connect, sleep=sleep
+    )
 
     async def run_all() -> None:
         await asyncio.gather(
