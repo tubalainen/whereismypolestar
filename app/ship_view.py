@@ -12,6 +12,7 @@ from app.ais.matching import CHECKPOINTS, Confidence, ShipMatch, match_ships
 from app.ais.store import AisStore
 from app.estimate.engine import Config, Estimate, Leg, load_config
 from app.estimate.route import Route, load_route
+from app.schedule import CARRIER_NAMES, ScheduledShip, ScheduleStore, match_sailings
 
 LIVE_MAX_AGE = timedelta(days=3)  # older positions are shown but not used for the ETA
 DEFAULT_SPEED_KN = 16.0  # car carriers' typical service speed
@@ -32,6 +33,13 @@ class LiveShip:
     destination: str | None
     vesselfinder_url: str
     others: int  # other possible ships
+    # From the carrier schedule (#32), when the ship was found there.
+    departed: date | None = None  # from Masan
+    arrives: date | None = None  # in Zeebrugge
+    voyage: str | None = None
+    carrier: str | None = None
+    schedule_url: str | None = None
+    via: str | None = None  # the ship that takes over after a transhipment
 
 
 @dataclass(frozen=True)
@@ -115,8 +123,51 @@ def _live_ship(match: ShipMatch, store: AisStore, others: int) -> LiveShip:
     )
 
 
+def _scheduled_ship(match: ScheduledShip, store: AisStore | None, others: int) -> LiveShip:
+    sailing = match.sailing
+    mmsi = store.mmsi_for(sailing.imo, sailing.vessel) if store else None
+    state = store.ship(mmsi) if store and mmsi else None
+    pos = state.position if state else None
+    if abs(match.gap_days) < 1:
+        timing = "on your loading date"
+    elif match.gap_days > 0:
+        timing = f"{abs(match.gap_days):.0f} days after your loading date"
+    else:
+        timing = f"{abs(match.gap_days):.0f} days before your loading date"
+    reason = (
+        f"{CARRIER_NAMES[sailing.carrier]} schedule: {sailing.vessel} left Masan "
+        f"{sailing.departed.day} {sailing.departed.strftime('%b')}, {timing}, "
+        f"due in Zeebrugge {sailing.arrives.day} {sailing.arrives.strftime('%b')}"
+    )
+    if not sailing.direct:
+        reason += f", changing to {sailing.final_vessel} on the way"
+    return LiveShip(
+        mmsi=mmsi or 0,
+        imo=sailing.imo,
+        name=sailing.vessel,
+        confidence=match.confidence,
+        reason=reason,
+        lat=pos.lat if pos else None,
+        lon=pos.lon if pos else None,
+        seen=pos.time if pos else None,
+        speed_kn=pos.sog if pos else None,
+        destination="Zeebrugge",
+        vesselfinder_url=vesselfinder_url(mmsi or 0, sailing.imo),
+        others=others,
+        departed=sailing.departed.date(),
+        arrives=sailing.arrives.date(),
+        voyage=sailing.voyage or None,
+        carrier=CARRIER_NAMES[sailing.carrier],
+        schedule_url=sailing.schedule_url(),
+        via=None if sailing.direct else sailing.final_vessel,
+    )
+
+
 def live_sea_arrival(ship: LiveShip, route: Route, now: datetime) -> date | None:
-    """Arrival in Zeebrugge from the ship's live position and speed, if usable."""
+    """Arrival in Zeebrugge: the carrier's scheduled date when the ship came from the
+    schedule; otherwise from the ship's live position and speed, if usable."""
+    if ship.arrives and ship.confidence != Confidence.LOW.value:
+        return ship.arrives
     if ship.confidence == Confidence.LOW.value or ship.lat is None or ship.seen is None:
         return None
     if now - ship.seen > LIVE_MAX_AGE:
@@ -142,6 +193,7 @@ def build_ship_view(
     store: AisStore | None,
     config: Config | None = None,
     keep: ShipView | None = None,
+    schedule: ScheduleStore | None = None,
 ) -> ShipView | None:
     """None when the estimate has no sea leg (the car is already past it).
 
@@ -164,12 +216,18 @@ def build_ship_view(
     loading = _loading(estimate)
     ship = keep.ship if keep else None
     alternatives = keep.alternatives if keep else ()
-    if keep is None and store and loading:
+    if keep is None and loading:
         loaded_on, estimated = loading
-        matches = match_ships(store, loaded_on, estimated=estimated)
-        if matches:
-            ship = _live_ship(matches[0], store, len(matches) - 1)
-            alternatives = tuple(_live_ship(m, store, 0) for m in matches[1:])
+        # The carrier schedule says exactly which ships left Masan when (#32).
+        scheduled = match_sailings(schedule, loaded_on, estimated) if schedule else []
+        if scheduled:
+            ship = _scheduled_ship(scheduled[0], store, len(scheduled) - 1)
+            alternatives = tuple(_scheduled_ship(m, store, 0) for m in scheduled[1:])
+        elif store:
+            matches = match_ships(store, loaded_on, estimated=estimated)
+            if matches:
+                ship = _live_ship(matches[0], store, len(matches) - 1)
+                alternatives = tuple(_live_ship(m, store, 0) for m in matches[1:])
     upcoming = None
     if ship is None and loading:
         upcoming = next_checkpoint(loading[0], today, config.sea_route)

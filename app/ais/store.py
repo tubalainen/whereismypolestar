@@ -223,6 +223,21 @@ class AisStore:
             position=self._position(last) if last else None,
         )
 
+    def mmsi_for(self, imo: int | None, name: str | None = None) -> int | None:
+        """A ship's MMSI from the IMO (or, failing that, the name) in its static data."""
+        if imo:
+            row = self.db.execute("SELECT mmsi FROM voyages WHERE imo = ?", (imo,)).fetchone()
+            if row:
+                return row[0]
+        if name:
+            row = self.db.execute(
+                "SELECT mmsi FROM voyages WHERE UPPER(name) = ? ORDER BY updated_at DESC LIMIT 1",
+                (" ".join(name.upper().split()),),
+            ).fetchone()
+            if row:
+                return row[0]
+        return None
+
     def ships(self) -> list[ShipState]:
         rows = self.db.execute(
             "SELECT mmsi FROM voyages UNION SELECT DISTINCT mmsi FROM positions ORDER BY mmsi"
