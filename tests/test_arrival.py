@@ -118,7 +118,8 @@ def test_result_page_shows_the_arrival_seen_in_ais(client, store):
     # Left Korea on the loading date, seen westbound at Singapore, then in Zeebrugge.
     singapore = CHECKPOINTS[0]
     store.add(VoyageUpdate(MMSI, day(10, 9), "HOEGH AUSTRALIS", 9962691, "BEZEE", None))
-    store.add(PositionUpdate(MMSI, LOADED + singapore.sailing_time("cape"), 1.2, 103.9, 17.0, 250, None, 0))  # fmt: skip
+    passed = LOADED + singapore.sailing_time("cape")
+    store.add(PositionUpdate(MMSI, passed, 1.2, 103.9, 17.0, 250, None, 0))
     store.add(pos(day(11, 20, 2)))
     store.add(pos(day(11, 20, 3)))
     html = client.post(
