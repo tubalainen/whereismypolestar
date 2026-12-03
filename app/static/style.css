@@ -166,6 +166,7 @@ label.remember small { display: block; margin-top: 2px; }
 /* Ship */
 .ship-name { font-size: 1.4rem; margin: 0 0 8px; display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; }
 .ship-reason { margin: 0 0 16px; }
+.arrived-note { margin: 0 0 8px; padding: 10px 12px; border-left: 3px solid var(--accent); }
 .ship-facts { display: grid; gap: 10px; margin: 0 0 16px; }
 .ship-facts dt { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
 .ship-facts dd { margin: 2px 0 0; }

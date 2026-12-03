@@ -72,6 +72,16 @@ class ShipView:
     def origin_name(self) -> str:
         return COUNTRY_NAMES[self.origin]
 
+    @property
+    def still_at_sea(self) -> tuple[LiveShip, ...]:
+        """The other possible ships not yet seen arriving in Zeebrugge (#59)."""
+        return tuple(s for s in self.alternatives if s.arrived is None)
+
+    @property
+    def arrived_too(self) -> tuple[LiveShip, ...]:
+        """The other possible ships already seen arriving in Zeebrugge (#59)."""
+        return tuple(s for s in self.alternatives if s.arrived is not None)
+
     def map_data(self) -> dict:
         done, todo = self.route.split_at(self.fraction)
         data: dict = {
@@ -84,9 +94,10 @@ class ShipView:
             "stage": self.stage,
             "ship": None,
         }
-        if self.ship and self.ship.lat is not None:
+        # A ship that has arrived in Zeebrugge is no longer worth following (#59).
+        if self.ship and self.ship.lat is not None and not self.arrival_seen:
             data["ship"] = _marker(self.ship)
-        data["others"] = [_marker(s) for s in self.alternatives if s.lat is not None]
+        data["others"] = [_marker(s) for s in self.still_at_sea if s.lat is not None]
         return data
 
 

@@ -52,7 +52,15 @@ def nice_date(day: date) -> str:
     return day.strftime("%a ") + str(day.day) + day.strftime(" %b %Y")
 
 
+def position(lat: float, lon: float) -> str:
+    """For example "51.3° N, 3.2° E": a readable latitude and longitude (#59)."""
+    ns = "N" if lat >= 0 else "S"
+    ew = "E" if lon >= 0 else "W"
+    return f"{abs(lat):.1f}° {ns}, {abs(lon):.1f}° {ew}"
+
+
 templates.env.filters["nice_date"] = nice_date
+templates.env.globals["position"] = position
 templates.env.globals["app_version"] = app_version()
 
 

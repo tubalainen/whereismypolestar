@@ -85,8 +85,8 @@
               {% if v.stage == "before" %}Waiting to sail from {{ v.origin_name }}
               {% elif v.stage == "at_sea" %}Estimated position at sea, from the dates
               {% else %}Past Zeebrugge, on the way to you{% endif %}</li>
-            {% if map_data.ship %}<li><span class="dot ship"></span>Last known position of the likely ship</li>{% endif %}
-            {% if map_data.others %}<li><span class="dot other"></span>Other possible ships</li>{% endif %}
+            {% if map_data.ship %}<li><span class="dot ship"></span>Last known position of the likely ship</li>{% elif v.arrival_seen %}<li><span class="dot ship"></span>The likely ship has arrived in Zeebrugge</li>{% endif %}
+            {% if map_data.others %}<li><span class="dot other"></span>Other possible ships{% if v.arrival_seen %}, still at sea{% endif %}</li>{% endif %}
             <li><span class="line done"></span>Sailed <span class="line todo"></span>Still ahead</li>
           </ul>
         </div>
@@ -96,27 +96,40 @@
           {% if v.ship %}
           {% set s = v.ship %}
           <p class="ship-name">{{ s.name }} <span class="badge confidence-{{ s.confidence }}">{{ s.confidence }} confidence</span></p>
+          {% if v.arrival_seen %}
+          <p class="arrived-note"><strong>{{ s.name }} arrived in Zeebrugge on {{ v.sea_arrival | nice_date }}.</strong> If your car was on it, it has most likely been unloaded and is at the processing centre in Belgium. There is no need to follow this ship any further.</p>
+          <p class="muted small">{{ s.reason }}. Arrival seen in ship tracking data (AIS).</p>
+          <dl class="ship-facts">
+            {% if s.departed %}<div><dt>Left {{ s.port or "Masan" }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}</dd></div>{% endif %}
+            <div><dt>Arrived in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">(seen in ship tracking data)</small></dd></div>
+          </dl>
+          {% else %}
           <p class="ship-reason">{{ s.reason }}.</p>
           <dl class="ship-facts">
             {% if s.departed %}<div><dt>Left {{ s.port or "Masan" }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}</dd></div>{% endif %}
             {% if s.via %}<div><dt>Changes ship</dt><dd>to {{ s.via }} on the way</dd></div>{% endif %}
-            {% if s.seen %}<div><dt>Last seen</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} · {{ '%.1f' | format(s.lat) }}, {{ '%.1f' | format(s.lon) }}{% endif %}</dd></div>{% endif %}
+            {% if s.seen %}<div><dt>Last seen</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} <small class="muted">· at {{ position(s.lat, s.lon) }}</small>{% endif %}</dd></div>{% endif %}
             {% if s.speed_kn %}<div><dt>Speed</dt><dd>{{ '%.1f' | format(s.speed_kn) }} knots</dd></div>{% endif %}
             {% if s.destination and not s.arrives %}<div><dt>Destination</dt><dd>{{ s.destination }}</dd></div>{% endif %}
-            {% if v.arrival_seen %}<div><dt>Arrived in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">(seen in ship tracking data)</small></dd></div>
-            {% elif v.sea_arrival %}<div><dt>Arrives in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">({% if s.arrives %}{{ s.carrier }} schedule{% else %}from its live position{% endif %})</small></dd></div>{% endif %}
+            {% if v.sea_arrival %}<div><dt>Arrives in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">({% if s.arrives %}{{ s.carrier }} schedule{% else %}from its live position{% endif %})</small></dd></div>{% endif %}
           </dl>
           <p><a class="ext" href="{{ s.vesselfinder_url }}" target="_blank" rel="noopener">Follow {{ s.name }} on VesselFinder ↗</a></p>
           {% if s.schedule_url %}<p><a class="ext" href="{{ s.schedule_url }}" target="_blank" rel="noopener">See the sailing in the {{ s.carrier }} schedule ↗</a></p>{% endif %}
-          {% if v.alternatives %}
+          {% endif %}
+          {% if v.still_at_sea %}
           <div class="alternatives">
-            <p class="muted small">Other ships that left {% if s.departed %}{{ s.port or "Masan" }}{% else %}Korea{% endif %} at about the same time:</p>
+            <p class="muted small">{% if v.arrival_seen %}Other possible ships still at sea, in case your car is on one of them:{% else %}Other ships that left {% if s.departed %}{{ s.port or "Masan" }}{% else %}Korea{% endif %} at about the same time:{% endif %}</p>
             <ul>
-              {% for o in v.alternatives %}
+              {% for o in v.still_at_sea %}
               <li><a class="ext" href="{{ o.vesselfinder_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="badge confidence-{{ o.confidence }}">{{ o.confidence }}</span><br><small class="muted">{{ o.reason }}.</small></li>
               {% endfor %}
             </ul>
           </div>
+          {% elif v.arrival_seen and v.alternatives %}
+          <p class="muted small">The other possible ships have arrived in Zeebrugge too.</p>
+          {% endif %}
+          {% if v.arrived_too and (v.still_at_sea or not v.arrival_seen) %}
+          <p class="muted small">Other possible ships already in Zeebrugge: {% for o in v.arrived_too %}{{ o.name }} (arrived {{ o.arrived.date() | nice_date }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
           {% endif %}
           {% else %}
           <p class="ship-name">Not found yet</p>
