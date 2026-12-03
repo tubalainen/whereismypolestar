@@ -25,7 +25,9 @@ def test_car_at_sea_marks_sea_as_current():
         "loading": StepState.DONE,
         "sea": StepState.CURRENT,
         "zeebrugge": StepState.UPCOMING,
-        "inland": StepState.UPCOMING,
+        "short_sea": StepState.UPCOMING,
+        "nordic_port": StepState.UPCOMING,
+        "truck": StepState.UPCOMING,
         "dealer": StepState.UPCOMING,
     }
     assert timeline.current_title == "At sea to Zeebrugge"
@@ -55,8 +57,19 @@ def test_dealer_step_shows_the_work_days_and_country_texts():
     timeline = build_timeline(est, "NO", date(2026, 11, 30))
     titles = [step.title for step in timeline.steps]
     assert "Detailing and pickup scheduling (5 work days)" in titles
-    assert "Transport to Norway" in titles
+    assert "By ship to Norway" in titles
     assert any("Norway" in line for line in timeline.assumptions)
+
+
+def test_swedish_steps_and_assumptions_name_gothenburg_and_wallhamn():
+    est = make(loaded_on_ship=date(2026, 11, 2))
+    timeline = build_timeline(est, "SE", date(2026, 11, 30))
+    by_key = {step.key: step for step in timeline.steps}
+    assert by_key["short_sea"].description.endswith("to Gothenburg or Wallhamn (Tjörn).")
+    assert by_key["truck"].title == "By truck to the handover point"
+    port_line = next(line for line in timeline.assumptions if "arrive in" in line)
+    assert "Gothenburg, or in Wallhamn (Tjörn)" in port_line
+    assert "In port: typically" in port_line
 
 
 def test_registration_based_timeline_has_the_last_stretch_only():
