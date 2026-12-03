@@ -200,7 +200,56 @@ A 10-minute live probe through aisstream.io on 2026-11-30 (issue #17), with boxe
   (`app/ais/watch.toml`).
 - aisstream.io allows 3 connections per account and 200 MMSIs per subscription.
 
-## 8. Open questions
+## 8. China-built cars (#37)
+
+Researched 2026-12-03. Same labels as above; **Confirmed (carrier data)** means read from
+the Wallenius Wilhelmsen/EUKOR schedule service the app uses.
+
+**Bottom line.** No public source names the Chinese port where Hangzhou Bay-built
+Polestar 4s for Europe are loaded. Shanghai has the best support, but only for Polestar 2
+in 2020–2022. The app therefore shows Shanghai and Taicang sailings as *possible* ships
+(always low confidence, never changing the dates) and does not claim a port.
+
+### Which China-built cars still go to Europe
+
+| Fact | Status | Source |
+|---|---|---|
+| Polestar 4 for mainland China and Europe comes off the line at Geely's Hangzhou Bay plant; Polestar 4s seen on the line on 12 Aug (year not printed; the article cites H1 2026 sales) | Confirmed | [123.com.cn](https://www.123.com.cn/kline/a1312606.html) |
+| Polestar 3 production in Chengdu ended in March 2026; now only Ridgeville, USA | Confirmed (Wikipedia, citing Ars Technica 31 Mar 2026) | [Wikipedia](https://en.wikipedia.org/wiki/Polestar_3) |
+| Whether Polestar 2 (Luqiao/Taizhou) is still built for Europe | **Not found** (source page blocked) | |
+
+**For the app:** VIN plant code F (Hangzhou Bay) gets possible ships. L (Luqiao) and B
+(Chengdu) get no ship guess.
+
+### Carriers and loading ports
+
+| Fact | Status | Source |
+|---|---|---|
+| Wallenius Wilhelmsen and Höegh Autoliners carry Polestars from China to Europe; every car for Europe is processed in Zeebrugge (12 Jun 2024) | Confirmed | [Automotive Logistics](https://www.automotivelogistics.media/sustainability/polestar-adopts-biofuels-to-cut-emissions-from-ocean-shipments/210526) |
+| First Polestar 2s (built in Luqiao) reached Zeebrugge 26 Jun 2020; more had "sailed from Shanghai" | Confirmed (2020, Polestar 2) | [Autohome](https://www.autohome.com.cn/news/202006/1008004.html) |
+| Buyers told their ships left Shanghai and Taicang, not Lianyungang | Weak (2022) | [Polestar Forum](https://www.polestar-forum.com/threads/next-european-shipment-details.7783/page-47) |
+| WW and EUKOR sail directly Shanghai (Haitong ro-ro and Nangang terminals) → Zeebrugge every few days | Confirmed (carrier data) | [WW schedules](https://www.walleniuswilhelmsen.com/schedules/by-ports?from=CNSHG&to=BEZEE) |
+| EUKOR lists Taicang (Haitong terminal) → Zeebrugge, mostly with transhipment | Confirmed (carrier data) | [EUKOR schedules](https://www.eukor.com/schedules/by-ports?from=CNTAC&to=BEZEE) |
+| Ningbo-Zhoushan is not in the WW or EUKOR port lists | Confirmed (carrier data, `/ports`) | |
+| Geely's own carrier Jisu Logistics (吉速物流) loads 3,000+ cars for Europe at Ningbo-Zhoushan (Meixi ro-ro terminal), 21 Sep 2025; Polestar is not named as cargo | Confirmed, but Polestar not named | [Zhejiang Seaport](https://www.zjseaport.com/jtnews/zjshgjt_nbzsgjt-ww/jtxw/202509/t20250923_6372972.shtml) |
+| The loading port of Hangzhou Bay-built Polestar 4s for Europe | **Not found** | |
+| Höegh Autoliners schedules | Not checked | |
+
+### Sea time
+
+34 direct Shanghai → Zeebrugge sailings (WW and EUKOR, departures 7 Jun 2026 – 15 Jan 2027,
+read 2026-12-03): shortest 34 days, median 40, longest 52. This is `sea_china` in
+`legs.toml`. Transhipments and "consecutive" rows (the same ship after an earlier port)
+are left out.
+
+### AIS coverage in China
+
+None. Over the app's first three days of collecting (30 Nov – 3 Dec 2026), the 82 car
+carriers it follows worldwide gave 5,034 positions and not one between 20–41° N and
+117–125° E (the Chinese coast), nor in Korea. The nearest were in Australia. Watching
+Chinese ports through aisstream.io would show nothing, so the app does not do it.
+
+## 9. Open questions
 
 1. Which carrier and ships actually carry Busan-built Polestar 4s to Europe. Owners discuss
    this on the [Polestar Forum](https://www.polestar-forum.com/threads/next-european-shipment-details.7783/),
@@ -208,6 +257,7 @@ A 10-minute live probe through aisstream.io on 2026-11-30 (issue #17), with boxe
 2. Whether car carriers still route via the Cape of Good Hope in late 2026.
 3. How cars travel from Zeebrugge to Sweden and Norway, and where the Nordic handover points are.
 4. The exact status labels in the Polestar app in Swedish and Norwegian.
-5. Whether the Polestar 4 coupé for Europe comes from Busan or Hangzhou Bay.
+5. Whether the Polestar 4 coupé for Europe comes from Busan or Hangzhou Bay (both, per
+   section 8), and from which Chinese port the Hangzhou Bay cars sail.
 6. Real-world durations: every assumed number in section 4 should be tuned when users report
    actual dates.
