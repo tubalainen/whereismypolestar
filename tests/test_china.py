@@ -58,15 +58,15 @@ def test_korea_and_china_sailings_never_mix(schedule):
     )
     assert all(m.sailing.origin == "KRMAS" for m in match_sailings(schedule, date(2026, 11, 13)))
     china = match_sailings(schedule, date(2026, 11, 13), origins=CHINA_ORIGINS)
-    assert [m.sailing.vessel for m in china] == ["THERMOPYLAE", "THEMISA"]
+    assert [m.sailing.vessel for m in china] == ["THERMOPYLAE", "THEMISA", "ELEKTRA"]
     assert all(m.sailing.origin == "CNSHG" for m in china)
 
 
 def test_china_matches_are_always_low_confidence(schedule):
-    # Only THERMOPYLAE left Shanghai in the window: one fitting sailing, still low,
-    # because the loading port of China-built cars is not confirmed.
-    [match] = match_sailings(schedule, date(2026, 11, 16), origins=CHINA_ORIGINS)
-    assert match.sailing.vessel == "THERMOPYLAE"
+    # Only TOBA left Shanghai in the window: one fitting sailing, still low, because the
+    # loading port of China-built cars is not confirmed.
+    [match] = match_sailings(schedule, date(2026, 11, 1), origins=CHINA_ORIGINS)
+    assert match.sailing.vessel == "TOBA"
     assert match.confidence == "low"
 
 
