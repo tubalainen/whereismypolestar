@@ -87,7 +87,8 @@ def country_routes(config: Config) -> list[CountryRoute]:
                         after[Leg.SHORT_SEA],
                     ),
                     MethodStep(
-                        "In port", "Unloading, storage and waiting for a truck.",
+                        "In port",
+                        "Unloading, storage and waiting for a truck.",
                         after[Leg.NORDIC_PORT],
                     ),
                     MethodStep(
