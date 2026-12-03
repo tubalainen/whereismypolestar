@@ -8,6 +8,16 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
+### Added
+- After Zeebrugge, the page lists the short-sea sailings the car can take to Sweden or Norway, from UECC's tentative schedule, and the estimate ends the crossing with the first sailing the car can catch. When the ship is followed in AIS, its arrival seen in the Nordic port or its own ETA replaces the scheduled date (#47)
+- The leg after Zeebrugge is split into the short-sea crossing, the Nordic port and the truck to the handover point, with ports per country: Gothenburg and Wallhamn (Tjörn) for Sweden, Drammen and Gothenburg for Norway (#46)
+- UECC's Scandinavia short-sea schedule is fetched once a day, and its sailings from Zeebrugge to Nordic ports are stored (#45)
+- Nordic ports (Gothenburg, Wallhamn, Drammen, Malmö) and the short-sea route (Skagen, Kattegat, Øresund, outer Oslofjord) are watched for car carriers in AIS (#44)
+- The likely ship's actual arrival in Zeebrugge is seen in AIS and ends the sea leg, instead of an estimated arrival (#43)
+- Possible ships for Polestar 4 cars built in Hangzhou Bay, China, from the Shanghai and Taicang sailing schedules (#38)
+
 ## [0.2.0] - 2026-12-02
 
 ### Added
