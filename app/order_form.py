@@ -121,6 +121,7 @@ def handle_form(form: dict[str, str], today: date) -> FormResult:
             country,
             Milestones(**dates),
             plant_country=plant.country_code if plant else None,
+            plant_code=plant.code if plant else None,
         )
         result.estimate = estimate(result.input)
     except EstimateError as exc:

@@ -82,6 +82,7 @@ class EstimateInput:
     milestones: Milestones
     city: str | None = None
     plant_country: str | None = None  # "KR" or "CN" when known from the VIN (#33)
+    plant_code: str | None = None  # the VIN's plant code, e.g. "F" for Hangzhou Bay (#37)
 
 
 @dataclass(frozen=True)
@@ -127,6 +128,15 @@ def parse_config(raw: dict) -> Config:
 def load_config(path: Path = CONFIG_PATH) -> Config:
     with path.open("rb") as f:
         return parse_config(tomllib.load(f))
+
+
+def sea_leg_name(config: Config, data: EstimateInput) -> str:
+    """Hangzhou Bay cars get the Shanghai sailing time from the carrier schedules (#37);
+    the rest the Korean one for `sea_route`. Luqiao and Chengdu cars keep the Korean time:
+    it is not confirmed how, or whether, they still reach Europe."""
+    if data.plant_code == "F" and "sea_china" in config.legs:
+        return "sea_china"
+    return f"sea_{config.sea_route}"
 
 
 def _validate(data: EstimateInput, config: Config) -> None:
@@ -192,7 +202,10 @@ def estimate(
             legs.append(LegEstimate(Leg.SEA, departed, in_zeebrugge))
             notes.append("sea_arrival_from_live_ship")
         else:
-            in_zeebrugge = add(Leg.SEA, departed, config.legs[f"sea_{config.sea_route}"])
+            sea_name = sea_leg_name(config, data)
+            in_zeebrugge = add(Leg.SEA, departed, config.legs[sea_name])
+            if sea_name == "sea_china":
+                notes.append("sea_from_china")
         processed = add(Leg.ZEEBRUGGE, in_zeebrugge, config.legs["zeebrugge_processing"])
         at_handover_point = add(Leg.INLAND, processed, config.inland[data.country])
 

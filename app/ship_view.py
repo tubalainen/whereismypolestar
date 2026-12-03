@@ -12,8 +12,16 @@ from app.ais.matching import CHECKPOINTS, Confidence, ShipMatch, match_ships
 from app.ais.store import AisStore
 from app.estimate.engine import Config, Estimate, Leg, load_config
 from app.estimate.route import Route, load_route
-from app.schedule import CARRIER_NAMES, ScheduledShip, ScheduleStore, match_sailings
+from app.schedule import (
+    CARRIER_NAMES,
+    CHINA_ORIGINS,
+    KOREA_ORIGINS,
+    ScheduledShip,
+    ScheduleStore,
+    match_sailings,
+)
 
+COUNTRY_NAMES = {"KR": "South Korea", "CN": "China"}
 LIVE_MAX_AGE = timedelta(days=3)  # older positions are shown but not used for the ETA
 DEFAULT_SPEED_KN = 16.0  # car carriers' typical service speed
 MIN_SPEED_KN = 8.0  # slower means waiting or manoeuvring: use the typical speed instead
@@ -34,7 +42,8 @@ class LiveShip:
     vesselfinder_url: str
     others: int  # other possible ships
     # From the carrier schedule (#32), when the ship was found there.
-    departed: date | None = None  # from Masan
+    departed: date | None = None  # from the loading port
+    port: str | None = None  # the loading port the schedule names, e.g. "Masan"
     arrives: date | None = None  # in Zeebrugge
     voyage: str | None = None
     carrier: str | None = None
@@ -50,9 +59,14 @@ class ShipView:
     stage: str  # "before", "at_sea" or "after"
     ship: LiveShip | None
     sea_arrival: date | None  # from the ship's live position, when usable
-    alternatives: tuple[LiveShip, ...] = ()  # other ships that left Korea at about that time
+    alternatives: tuple[LiveShip, ...] = ()  # other ships that left at about that time
     # When no ship is found yet: the next watched point the car's ship should pass, and when.
     next_checkpoint: tuple[str, date] | None = None
+    origin: str = "KR"  # where the car was built: "KR" or "CN" (#37)
+
+    @property
+    def origin_name(self) -> str:
+        return COUNTRY_NAMES[self.origin]
 
     def map_data(self) -> dict:
         done, todo = self.route.split_at(self.fraction)
@@ -60,6 +74,7 @@ class ShipView:
             "routeDone": done,
             "routeTodo": todo,
             "start": self.route.points[0],
+            "startLabel": f"Loading in {self.origin_name}",
             "end": self.route.points[-1],
             "estimated": self.estimated_position,
             "stage": self.stage,
@@ -141,7 +156,7 @@ def _scheduled_ship(match: ScheduledShip, store: AisStore | None, others: int) -
     else:
         timing = f"{-days} {unit} before your loading date"
     reason = (
-        f"{CARRIER_NAMES[sailing.carrier]} schedule: {sailing.vessel} left Masan "
+        f"{CARRIER_NAMES[sailing.carrier]} schedule: {sailing.vessel} left {sailing.port} "
         f"{sailing.departed.day} {sailing.departed.strftime('%b')}, {timing}, "
         f"due in Zeebrugge {sailing.arrives.day} {sailing.arrives.strftime('%b')}"
     )
@@ -161,6 +176,7 @@ def _scheduled_ship(match: ScheduledShip, store: AisStore | None, others: int) -
         vesselfinder_url=vesselfinder_url(mmsi or 0, sailing.imo),
         others=others,
         departed=sailing.departed.date(),
+        port=sailing.port,
         arrives=sailing.arrives.date(),
         voyage=sailing.voyage or None,
         carrier=CARRIER_NAMES[sailing.carrier],
@@ -200,17 +216,24 @@ def build_ship_view(
     config: Config | None = None,
     keep: ShipView | None = None,
     schedule: ScheduleStore | None = None,
+    origin: str = "KR",
 ) -> ShipView | None:
     """None when the estimate has no sea leg (the car is already past it).
 
     Pass `keep` to keep the ships found earlier: after the likely ship's live position has
     narrowed the sea leg, the view is rebuilt without matching again.
+
+    `origin` "CN" is a car built in Hangzhou Bay, China (#37): its ships come only from
+    the Shanghai and Taicang schedules, always at low confidence, so they never change the
+    dates. There is no AIS coverage in Chinese ports, and the route points are timed from
+    Korea, so AIS matching is not used for these cars.
     """
     config = config or load_config()
     sea = _sea_leg(estimate)
     if sea is None:
         return None
-    route = load_route(config.sea_route)
+    china = origin == "CN"
+    route = load_route(f"{config.sea_route}_china" if china else config.sea_route)
     start, end = sea.start.likely, sea.end.likely
     if today <= start:
         fraction, stage = 0.0, "before"
@@ -225,17 +248,18 @@ def build_ship_view(
     if keep is None and loading:
         loaded_on, estimated = loading
         # The carrier schedule says exactly which ships left Masan when (#32).
-        scheduled = match_sailings(schedule, loaded_on, estimated) if schedule else []
+        origins = CHINA_ORIGINS if china else KOREA_ORIGINS
+        scheduled = match_sailings(schedule, loaded_on, estimated, origins) if schedule else []
         if scheduled:
             ship = _scheduled_ship(scheduled[0], store, len(scheduled) - 1)
             alternatives = tuple(_scheduled_ship(m, store, 0) for m in scheduled[1:])
-        elif store:
+        elif store and not china:
             matches = match_ships(store, loaded_on, estimated=estimated)
             if matches:
                 ship = _live_ship(matches[0], store, len(matches) - 1)
                 alternatives = tuple(_live_ship(m, store, 0) for m in matches[1:])
     upcoming = None
-    if ship is None and loading:
+    if ship is None and loading and not china:
         upcoming = next_checkpoint(loading[0], today, config.sea_route)
 
     now = datetime.combine(today, datetime.now(UTC).time(), tzinfo=UTC)
@@ -248,4 +272,5 @@ def build_ship_view(
         sea_arrival=live_sea_arrival(ship, route, now) if ship else None,
         alternatives=alternatives,
         next_checkpoint=upcoming,
+        origin=origin,
     )
