@@ -19,6 +19,7 @@ from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, mo
 from app.schedule import open_schedule, start_schedule_refresh
 from app.ship_view import ShipView, build_ship_view, open_store
 from app.timeline import RESEARCH_URL, Timeline, build_timeline
+from app.uecc import start_uecc_refresh
 
 BASE_DIR = Path(__file__).resolve().parent
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -28,7 +29,8 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(messag
 
 @contextlib.asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-    tasks = [t for t in (start_collector(), start_schedule_refresh()) if t]
+    started = (start_collector(), start_schedule_refresh(), start_uecc_refresh())
+    tasks = [t for t in started if t]
     yield
     for task in tasks:
         task.cancel()
