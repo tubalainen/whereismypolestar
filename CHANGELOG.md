@@ -8,6 +8,12 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-03
+
+### Added
+- Saving the order form in the browser is now opt-in: a "Remember my answers in this browser" checkbox, unticked by default. Nothing is stored on the device unless it is ticked; unticking it or "Clear my data" removes the saved data. Answers saved by earlier versions without asking are removed, so fill in the form once more and tick the box (#52)
+- The footer shows the app version and links to a "How we calculate" page (#50)
+
 ## [0.3.0] - 2026-12-03
 
 ### Added
