@@ -194,3 +194,15 @@ input[name="vin"] { text-transform: uppercase; letter-spacing: 0.08em; font-fami
 .vin-table { border-collapse: collapse; margin: 8px 0; }
 .vin-table th, .vin-table td { text-align: left; padding: 4px 16px 4px 0; border-bottom: 1px solid var(--line, color-mix(in srgb, var(--fg) 14%, transparent)); font-weight: 300; }
 .vin-table td:first-child { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
+
+/* Footer links and the "How we calculate" page */
+footer p { margin: 4px 0; }
+.footer-links a { text-decoration-color: var(--accent); }
+main.info { max-width: 820px; padding-top: 48px; display: grid; gap: 20px; }
+main.info .card p { line-height: 1.55; }
+main.info h3 { font-weight: 400; font-size: 1rem; margin: 20px 0 8px; }
+.method-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.method-table th, .method-table td { text-align: left; vertical-align: top; padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line, color-mix(in srgb, var(--fg) 14%, transparent)); font-weight: 300; }
+.method-table th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+.method-table td:not(:first-child) { white-space: nowrap; }
+.method-table strong { font-weight: 400; }

@@ -16,12 +16,14 @@ from fastapi.templating import Jinja2Templates
 from app.ais.collector import start_collector
 from app.estimate.engine import Leg
 from app.estimate.engine import estimate as run_estimate
+from app.method import method_context
 from app.nordic import SHOWN, NordicSailing, nordic_sailings
 from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, models
 from app.schedule import open_schedule, start_schedule_refresh
 from app.ship_view import ShipView, build_ship_view, open_store
 from app.timeline import RESEARCH_URL, Timeline, build_timeline
 from app.uecc import open_uecc, start_uecc_refresh
+from app.version import app_version
 
 BASE_DIR = Path(__file__).resolve().parent
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -40,7 +42,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             await task
 
 
-app = FastAPI(title="Where is My Polestar", lifespan=lifespan)
+app = FastAPI(title="Where is My Polestar?", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
 templates = Jinja2Templates(directory=BASE_DIR / "templates")
 
@@ -51,6 +53,7 @@ def nice_date(day: date) -> str:
 
 
 templates.env.filters["nice_date"] = nice_date
+templates.env.globals["app_version"] = app_version()
 
 
 def today() -> date:
@@ -98,6 +101,12 @@ def healthz() -> dict[str, str]:
 @app.get("/", response_class=HTMLResponse)
 def index(request: Request) -> HTMLResponse:
     return _render(request, FormResult(values={}))
+
+
+@app.get("/how-it-works", response_class=HTMLResponse)
+def how_it_works(request: Request) -> HTMLResponse:
+    """How each step of the estimate is calculated, with the times from legs.toml."""
+    return templates.TemplateResponse(request, "how-it-works.html", method_context())
 
 
 @app.post("/estimate", response_class=HTMLResponse)
