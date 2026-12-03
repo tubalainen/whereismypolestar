@@ -35,3 +35,23 @@ def test_invalid_form_is_rejected_with_a_message():
         result = client.post("/estimate", data={"model": "polestar-4-suv", "city": "Oslo"})
         assert result.status_code == 422
         assert "Enter at least one date." in result.text
+
+
+def test_hangzhou_bay_car_sails_from_china():
+    # #37: a VIN with plant code F gets the route from China and says the port is unconfirmed.
+    with httpx.Client(base_url=BASE_URL, timeout=10) as client:
+        loaded = (date.today() - timedelta(days=20)).isoformat()
+        result = client.post(
+            "/estimate",
+            data={
+                "model": "polestar-4",
+                "city": "Oslo",
+                "loaded_on_ship": loaded,
+                "vin": "YSRYKEAE1SF000123",
+            },
+        )
+        assert result.status_code == 200
+        assert "Hangzhou Bay, China" in result.text
+        assert "is not confirmed by any public source" in result.text
+        assert "sea route from China to Zeebrugge" in result.text
+        assert "Loading in China" in result.text
