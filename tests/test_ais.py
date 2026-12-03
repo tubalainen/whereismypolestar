@@ -348,7 +348,7 @@ def test_port_watcher_subscribes_to_the_port_areas(store):
     asyncio.run(PortWatcher(KEY, store, load_rules(), connect=connect).run_once())
     sub = ws.sent[0]
     assert "FiltersShipMMSI" not in sub
-    assert len(sub["BoundingBoxes"]) == 9
+    assert len(sub["BoundingBoxes"]) == 17
     masan = [[round(v, 2) for v in corner] for corner in sub["BoundingBoxes"][0]]
     assert masan == [[35.03, 128.4], [35.31, 128.74]]
 
@@ -404,6 +404,12 @@ def test_port_watcher_knows_ships_followed_before_a_restart(store):
         ("OCEAN PEACE", False),
         ("HMM ALGECIRAS", False),
         ("PAN BUSAN", False),
+        # Seen live on the short-sea leg (2026-12-03).
+        ("AUTO ECO", True),
+        ("GRANDE MICHIGAN", True),
+        ("NORDIC RAY", True),
+        ("NORDIC PEARL", False),  # a ferry: NORDIC RAY is an exact name, not a prefix
+        ("FLANDRIA SEAWAYS", False),
         (None, False),
     ],
 )

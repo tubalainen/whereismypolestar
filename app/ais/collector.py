@@ -5,7 +5,8 @@ Two connections (an aisstream.io account may hold three):
 - `ShipFollower`: the candidate ships from `ships.toml` plus every car carrier found in a
   watched port, anywhere in the world (MMSI filter). The subscription is replaced on the
   open connection when the follow list changes.
-- `PortWatcher`: everything in small boxes around the Korean loading ports and Zeebrugge.
+- `PortWatcher`: everything in the boxes of `watch.toml` (Korean loading ports, points on
+  the route, Zeebrugge, and the Nordic ports and sea points of the short-sea leg).
   Ships that look like car carriers are added to the follow list; nothing else is stored.
 
 The API key is sent only in subscription messages and is never logged.
