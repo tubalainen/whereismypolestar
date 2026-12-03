@@ -96,8 +96,10 @@ def test_only_sailings_after_the_car_is_ready_and_to_the_countrys_ports(uecc):
         ("AUTO ADVANCE", d(12, 13), "Wallhamn (Tjörn)", d(12, 18)),
     ]
     assert sweden[1].tentative and not sweden[0].tentative
+    # Norway's ports in legs.toml are Drammen and Gothenburg.
     norway = nordic_sailings(uecc, None, "NO", d(12, 1))
     assert [(s.vessel, s.port) for s in norway] == [
+        ("NORDIC RAY", "Gothenburg"),
         ("AUTO ECO", "Drammen"),
         ("NORDIC RAY", "Drammen"),
     ]
