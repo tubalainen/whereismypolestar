@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Where is My Polestar</title>
+  <title>Where is My Polestar?</title>
   <meta name="description" content="Unofficial: estimate when your Polestar from South Korea reaches the dealer in Sweden or Norway. Not affiliated with Polestar.">
   <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
@@ -21,13 +21,11 @@
 </head>
 <body>
   <div class="backdrop" aria-hidden="true"></div>
-  <header class="site-header">
-    <a class="brand" href="/"><img src="/static/icons/icon.svg" alt="" width="28" height="28"><span>Where is My Polestar</span></a>
-  </header>
+{% include "_header.html" %}
 
   <main class="{{ 'has-result' if timeline else 'intro' }}">
     {% if not timeline %}
-    <h1>Where is My Polestar</h1>
+    <h1>Where is My Polestar?</h1>
     <p class="lead">Follow your car from the ship in South Korea to the dealer in Sweden or Norway.</p>
     {% endif %}
 
@@ -277,6 +275,6 @@
       </form>
     </details>
   </main>
-  <footer>Unofficial fan project. Not affiliated with or endorsed by Polestar. Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.</footer>
+{% include "_footer.html" %}
 </body>
 </html>

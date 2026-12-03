@@ -43,7 +43,7 @@ def test_page_links_the_icons_and_manifest():
 
 def test_manifest_icons_exist():
     manifest = json.loads((ROOT / "app/static/manifest.webmanifest").read_text(encoding="utf-8"))
-    assert manifest["name"] == "Where is My Polestar"
+    assert manifest["name"] == "Where is My Polestar?"
     for icon in manifest["icons"]:
         assert (ROOT / "app" / icon["src"].lstrip("/")).exists(), icon["src"]
 
