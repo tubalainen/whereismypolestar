@@ -1,36 +1,77 @@
-// Keeps the order form only in this browser (localStorage). Nothing is sent anywhere except
-// the form post that computes the estimate.
+// Keeps the order form in this browser (localStorage) only when the user ticks "Remember my
+// answers". Without that, nothing is written to the device (ePrivacy: storage needs consent
+// unless strictly necessary). Nothing is sent anywhere except the form post that computes the
+// estimate.
 (function () {
   "use strict";
-  var KEY = "wimp.order.v1";
+  var KEY = "wimp.order.v2";
+  // v1 saved every visit without asking; remove what it left behind.
+  var OLD_KEYS = ["wimp.order.v1"];
   var form = document.getElementById("order-form");
   if (!form) return;
+  var remember = document.getElementById("remember-me");
 
-  function read() {
+  function storage() {
     try {
-      return JSON.parse(window.localStorage.getItem(KEY) || "null");
+      return window.localStorage;
     } catch (e) {
       return null;
     }
   }
 
+  function read() {
+    var s = storage();
+    if (!s) return null;
+    try {
+      return JSON.parse(s.getItem(KEY) || "null");
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function forget() {
+    var s = storage();
+    if (!s) return;
+    try {
+      s.removeItem(KEY);
+    } catch (e) {
+      /* ignore */
+    }
+  }
+
   function save() {
+    if (!remember || !remember.checked) return;
+    var s = storage();
+    if (!s) return;
     var data = {};
     Array.prototype.forEach.call(form.elements, function (el) {
       if (el.name) data[el.name] = el.value;
     });
     try {
-      window.localStorage.setItem(KEY, JSON.stringify(data));
+      s.setItem(KEY, JSON.stringify(data));
     } catch (e) {
       /* storage unavailable: the form still works */
     }
   }
 
+  var s = storage();
+  if (s) {
+    OLD_KEYS.forEach(function (k) {
+      try {
+        s.removeItem(k);
+      } catch (e) {
+        /* ignore */
+      }
+    });
+  }
+
+  var saved = read();
+  if (remember) remember.checked = !!saved;
+
   // Prefill only when the server did not render values (a fresh visit, not a post-back).
   var hasValues = Array.prototype.some.call(form.elements, function (el) {
     return el.name && el.value;
   });
-  var saved = read();
   if (saved && !hasValues) {
     Object.keys(saved).forEach(function (name) {
       var el = form.elements.namedItem(name);
@@ -39,20 +80,23 @@
   }
 
   // After a successful estimate, show "/" in the address bar so a reload does not ask to resend
-  // the form; the values come back from localStorage.
+  // the form.
   if (document.getElementById("result") && window.history.replaceState) {
     window.history.replaceState(null, "", "/");
   }
 
   form.addEventListener("submit", save);
-  form.addEventListener("change", save);
+  form.addEventListener("change", function (event) {
+    if (event.target === remember && !remember.checked) {
+      forget();
+      return;
+    }
+    save();
+  });
 
   document.getElementById("clear-data").addEventListener("click", function () {
-    try {
-      window.localStorage.removeItem(KEY);
-    } catch (e) {
-      /* ignore */
-    }
+    forget();
+    if (remember) remember.checked = false;
     Array.prototype.forEach.call(form.elements, function (el) {
       if (el.name) el.value = "";
     });
