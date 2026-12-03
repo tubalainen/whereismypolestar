@@ -8,6 +8,11 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-03
+
+### Fixed
+- When the likely ship has been seen arriving in Zeebrugge, the result page now says so first: the car has most likely been unloaded. That ship's position, speed and tracking link are dropped and it leaves the map. Other possible ships are listed as "still at sea" or named as arrived. Positions read "51.3° N, 3.2° E" instead of bare numbers (#60)
+
 ## [0.5.0] - 2026-12-03
 
 ### Added
