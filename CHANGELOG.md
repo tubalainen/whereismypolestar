@@ -8,6 +8,14 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-03
+
+### Added
+- Truck time to the handover point in Norway now depends on the city's region (Østlandet, Sør- og Vestlandet, Trøndelag, Nord-Norge), so far-away cities like Tromsø get a later, wider estimate (#57)
+
+### Other
+- Research on how cars travel from Drammen to Norwegian dealers (#56)
+
 ## [0.4.0] - 2026-12-03
 
 ### Added
