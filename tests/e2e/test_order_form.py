@@ -55,3 +55,25 @@ def test_hangzhou_bay_car_sails_from_china():
         assert "is not confirmed by any public source" in result.text
         assert "sea route from China to Zeebrugge" in result.text
         assert "Loading in China" in result.text
+
+
+def test_ready_in_zeebrugge_soon_shows_nordic_sailings_when_scheduled():
+    # #42: loaded about 50 days ago, the car is ready in Zeebrugge about now. The sailing
+    # list comes from UECC's live schedule, which the test cannot control: when the app
+    # has fetched it, the list names a ship and a port in the right country.
+    loaded = (date.today() - timedelta(days=50)).isoformat()
+    with httpx.Client(base_url=BASE_URL, timeout=10) as client:
+        for city, country, ports in (
+            ("Göteborg", "Sweden", ("Gothenburg", "Wallhamn")),
+            ("Oslo", "Norway", ("Drammen", "Gothenburg")),
+        ):
+            result = client.post(
+                "/estimate",
+                data={"model": "polestar-4-suv", "city": city, "loaded_on_ship": loaded},
+            )
+            assert result.status_code == 200
+            assert "Estimated pickup" in result.text
+            if "Possible ships to" in result.text:
+                assert f"Possible ships to {country}" in result.text
+                assert "Leaves Zeebrugge" in result.text
+                assert any(f"due in {p}" in result.text or f"in {p}" in result.text for p in ports)
