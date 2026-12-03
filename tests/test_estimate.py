@@ -215,3 +215,53 @@ def test_shipped_config_file_loads_and_estimates():
     assert set(config.countries) == {"SE", "NO"}
     assert config.countries["SE"] == ["gothenburg", "wallhamn"]
     assert config.ports["wallhamn"].name == "Wallhamn (Tjörn)"
+
+
+# Truck time per region (#55).
+REGION_PORTS = PORTS | {
+    "drammen": PORTS["drammen"]
+    | {"truck_regions": {"NO": {"South": [1, 1, 3], "North": [2, 4, 8]}}},
+}
+
+
+def test_truck_time_comes_from_the_region():
+    config = make_config(ports=REGION_PORTS)
+    assert config.regions("NO") == ["South", "North"]
+    assert config.after_zeebrugge("NO", "North")[Leg.TRUCK] == (2, 4, 8)
+    assert config.after_zeebrugge("NO", "South")[Leg.TRUCK] == (1, 1, 3)
+    # Without a region the country's own truck time is used.
+    assert config.after_zeebrugge("NO")[Leg.TRUCK] == (1, 1, 4)
+
+
+def test_far_region_gives_a_later_pickup():
+    config = make_config(ports=REGION_PORTS)
+    loaded = Milestones(loaded_on_ship=date(2026, 11, 2))
+    south = estimate(EstimateInput(SUV, "NO", loaded, region="South"), config)
+    north = estimate(EstimateInput(SUV, "NO", loaded, region="North"), config)
+    assert north.pickup.likely > south.pickup.likely
+    assert north.pickup.latest > south.pickup.latest
+
+
+def test_unknown_region_is_rejected():
+    config = make_config(ports=REGION_PORTS)
+    loaded = Milestones(loaded_on_ship=date(2026, 11, 2))
+    with pytest.raises(EstimateError, match="Unknown region"):
+        estimate(EstimateInput(SUV, "NO", loaded, region="Atlantis"), config)
+
+
+def test_ports_of_a_country_need_the_same_regions():
+    with pytest.raises(ValueError, match="same truck regions"):
+        make_config(
+            countries={"SE": ["gothenburg"], "NO": ["drammen", "gothenburg"]},
+            ports=REGION_PORTS,
+        )
+
+
+def test_shipped_config_gives_tromso_a_later_pickup_than_oslo():
+    from app.order_form import region_of
+
+    loaded = Milestones(loaded_on_ship=date(2026, 11, 2))
+    oslo = estimate(EstimateInput(SUV, "NO", loaded, "Oslo", region_of("Oslo")))
+    tromso = estimate(EstimateInput(SUV, "NO", loaded, "Tromsø", region_of("Tromsø")))
+    assert tromso.pickup.likely > oslo.pickup.likely
+    assert tromso.pickup.latest > oslo.pickup.latest

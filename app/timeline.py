@@ -144,7 +144,9 @@ def _texts(leg: Leg, country: str, config: Config, china: bool = False) -> tuple
     )
 
 
-def _assumptions(config: Config, country: str, china: bool = False) -> list[str]:
+def _assumptions(
+    config: Config, country: str, china: bool = False, region: str | None = None
+) -> list[str]:
     def typical(name: str) -> int:
         return config.legs[name][1]
 
@@ -162,7 +164,7 @@ def _assumptions(config: Config, country: str, china: bool = False) -> list[str]
             f"Cars are loaded in South Korea and sail {route} to Zeebrugge, Belgium: "
             f"typically {sea_typ} days ({sea_min} to {sea_max})."
         )
-    after = config.after_zeebrugge(country)
+    after = config.after_zeebrugge(country, region)
 
     def span(leg: Leg) -> str:
         low, typ, high = after[leg]
@@ -177,7 +179,8 @@ def _assumptions(config: Config, country: str, china: bool = False) -> list[str]
         sea,
         f"Preparation in Zeebrugge takes typically {typical('zeebrugge_processing')} days.",
         f"{port_line}. Waiting for a sailing and the crossing: {span(Leg.SHORT_SEA)}. "
-        f"In port: {span(Leg.NORDIC_PORT)}. Truck to the handover point: {span(Leg.TRUCK)}.",
+        f"In port: {span(Leg.NORDIC_PORT)}. Truck to the handover point"
+        f"{f' in {region}' if region else ''}: {span(Leg.TRUCK)}.",
         f"At the dealer, {config.dealer_work_days} work days for detailing and pickup "
         "scheduling, skipping weekends and public holidays.",
         "The earliest and latest dates add up the shortest and longest time for every step.",
@@ -185,7 +188,11 @@ def _assumptions(config: Config, country: str, china: bool = False) -> list[str]
 
 
 def build_timeline(
-    estimate: Estimate, country: str, today: date, config: Config | None = None
+    estimate: Estimate,
+    country: str,
+    today: date,
+    config: Config | None = None,
+    region: str | None = None,
 ) -> Timeline:
     config = config or load_config()
     # Texts about China only where the Shanghai sailing time is used (Hangzhou Bay, #37).
@@ -234,7 +241,7 @@ def build_timeline(
         confidence=estimate.confidence.value,
         based_on=BASED_ON_LABELS[estimate.based_on],
         dealer_work_days=config.dealer_work_days,
-        assumptions=_assumptions(config, country, china),
+        assumptions=_assumptions(config, country, china, region),
         notes=estimate.notes,
         progress=build_progress(steps, estimate.pickup.likely, today),
     )

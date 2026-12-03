@@ -35,17 +35,46 @@ MAX_APPOINTMENT_DAYS_AHEAD = 365
 
 
 @cache
-def cities() -> dict[str, list[str]]:
-    """Country code -> sorted city names."""
+def city_regions() -> dict[str, dict[str, str | None]]:
+    """Country code -> city -> region (None where the country has no regions).
+
+    A country is a list of cities, or a table of region -> cities. A country whose ports
+    have truck times per region (legs.toml) must give every city one of those regions.
+    """
     with CITIES_PATH.open("rb") as f:
         raw = tomllib.load(f)
-    return {country: sorted(names) for country, names in raw.items()}
+    config = load_config()
+    result: dict[str, dict[str, str | None]] = {}
+    for country, value in raw.items():
+        known = config.regions(country) if country in config.countries else []
+        if isinstance(value, dict):
+            for region in value:
+                if region not in known:
+                    raise ValueError(f"cities.toml: {country} region {region!r} has no truck time")
+            result[country] = {city: region for region, names in value.items() for city in names}
+        else:
+            if known:
+                raise ValueError(f"cities.toml: every {country} city needs a region")
+            result[country] = dict.fromkeys(value)
+    return result
+
+
+def cities() -> dict[str, list[str]]:
+    """Country code -> sorted city names."""
+    return {country: sorted(names) for country, names in city_regions().items()}
 
 
 def country_of(city: str) -> str | None:
-    for country, names in cities().items():
+    for country, names in city_regions().items():
         if city in names:
             return country
+    return None
+
+
+def region_of(city: str) -> str | None:
+    for names in city_regions().values():
+        if city in names:
+            return names[city]
     return None
 
 
@@ -120,6 +149,8 @@ def handle_form(form: dict[str, str], today: date) -> FormResult:
             values["model"],
             country,
             Milestones(**dates),
+            city=values["city"],
+            region=region_of(values["city"]),
             plant_country=plant.country_code if plant else None,
             plant_code=plant.code if plant else None,
         )

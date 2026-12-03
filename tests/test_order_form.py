@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app, today
-from app.order_form import cities, country_of, handle_form
+from app.order_form import cities, country_of, handle_form, region_of
 
 TODAY = date(2026, 11, 30)
 
@@ -120,3 +120,26 @@ def test_city_list_covers_both_countries():
     assert country_of("Stockholm") == "SE"
     assert country_of("Oslo") == "NO"
     assert country_of("Atlantis") is None
+
+
+def test_every_norwegian_city_has_a_region_with_a_truck_time():
+    from app.estimate.engine import load_config
+
+    regions = load_config().regions("NO")
+    assert regions
+    for city in cities()["NO"]:
+        assert region_of(city) in regions, city
+    assert region_of("Oslo") == "Østlandet"
+    assert region_of("Tromsø") == "Nord-Norge"
+    assert region_of("Stockholm") is None
+
+
+def test_result_names_the_region_of_the_truck_time(client):
+    def result(city):
+        page = post(client, city=city, loaded_on_ship="2026-11-02")
+        assert page.status_code == 200
+        return page.text
+
+    oslo, tromso = result("Oslo"), result("Tromsø")
+    assert "Truck to the handover point in Østlandet" in oslo
+    assert "Truck to the handover point in Nord-Norge" in tromso

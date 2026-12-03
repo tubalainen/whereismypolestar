@@ -6,7 +6,7 @@ The numbers come from the same config the estimate uses, so the page never drift
 from dataclasses import dataclass
 
 from app.ais.matching import CHECKPOINTS
-from app.estimate.engine import Config, Leg, load_config
+from app.estimate.engine import Config, Days, Leg, load_config
 from app.timeline import COUNTRY_NAMES
 
 
@@ -68,6 +68,28 @@ def method_steps(config: Config) -> list[MethodStep]:
     ]
 
 
+def _truck_steps(config: Config, country: str, whole_country: Days) -> list[MethodStep]:
+    """One truck step, or one per region where the time depends on the region (#55)."""
+    regions = config.regions(country)
+    if not regions:
+        return [
+            MethodStep(
+                "By truck to the handover point",
+                "From the port to where you pick up the car.",
+                whole_country,
+            )
+        ]
+    return [
+        MethodStep(
+            f"By truck to the handover point: {region}",
+            "From the port to where you pick up the car, by the city you chose. "
+            "Assumed: no public source gives these times.",
+            config.after_zeebrugge(country, region)[Leg.TRUCK],
+        )
+        for region in regions
+    ]
+
+
 def country_routes(config: Config) -> list[CountryRoute]:
     """The steps after Zeebrugge, per country, over all the ports it may use."""
     routes = []
@@ -91,11 +113,7 @@ def country_routes(config: Config) -> list[CountryRoute]:
                         "Unloading, storage and waiting for a truck.",
                         after[Leg.NORDIC_PORT],
                     ),
-                    MethodStep(
-                        "By truck to the handover point",
-                        "From the port to where you pick up the car.",
-                        after[Leg.TRUCK],
-                    ),
+                    *_truck_steps(config, country, after[Leg.TRUCK]),
                 ],
             )
         )

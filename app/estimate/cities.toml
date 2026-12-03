@@ -8,7 +8,10 @@ SE = [
   "Umeå", "Uppsala", "Västerås", "Växjö", "Örebro", "Östersund",
 ]
 
-NO = [
-  "Bergen", "Bodø", "Drammen", "Fredrikstad", "Hamar", "Kristiansand", "Lillehammer",
-  "Oslo", "Sandefjord", "Stavanger", "Tromsø", "Trondheim", "Ålesund",
-]
+# Norway by region: the region picks the truck time from the port (legs.toml,
+# ports.*.truck_regions.NO). Every Norwegian city needs a region.
+[NO]
+"Østlandet" = ["Drammen", "Fredrikstad", "Hamar", "Lillehammer", "Oslo", "Sandefjord"]
+"Sør- og Vestlandet" = ["Bergen", "Kristiansand", "Stavanger", "Ålesund"]
+"Trøndelag" = ["Trondheim"]
+"Nord-Norge" = ["Bodø", "Tromsø"]

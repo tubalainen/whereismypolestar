@@ -48,3 +48,9 @@ def test_how_it_works_page_shows_the_steps_from_the_config():
     assert f"<td>{typical} days</td><td>{low}–{high} days</td>" in html
     for country in ("Sweden", "Norway"):
         assert f"By ship to {country}" in html
+
+
+def test_how_it_works_page_shows_truck_times_per_norwegian_region():
+    html = client.get("/how-it-works").text
+    for region in ("Østlandet", "Sør- og Vestlandet", "Trøndelag", "Nord-Norge"):
+        assert f"By truck to the handover point: {region}" in html

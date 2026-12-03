@@ -144,5 +144,7 @@ async def post_estimate(
     if nordic:
         pairs = [(s.zeebrugge, s.arrives) for s in nordic]
         result.estimate = run_estimate(result.input, **sea, short_sea_sailings=pairs)
-    timeline = build_timeline(result.estimate, result.country, current_date)
+    timeline = build_timeline(
+        result.estimate, result.country, current_date, region=result.input.region
+    )
     return _render(request, result, timeline, ship_view=view, nordic=nordic)
