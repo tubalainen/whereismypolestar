@@ -88,17 +88,26 @@ def build_progress(steps: list[Step], pickup: date, today: date) -> Progress | N
     return Progress(round(100 * elapsed / total), elapsed, total, start, segments)
 
 
-def _texts(leg: Leg, country: str, based_on: str, work_days: int) -> tuple[str, str]:
+def _texts(
+    leg: Leg, country: str, based_on: str, work_days: int, china: bool = False
+) -> tuple[str, str]:
     country_name = COUNTRY_NAMES[country]
     if leg is Leg.BEFORE_SHIP:
+        if china:
+            return (
+                "Production and waiting for a ship",
+                "Built in China, then waiting at the port.",
+            )
         return (
             "Production and waiting for a ship",
             "Built at the Busan plant in South Korea, then waiting at the port.",
         )
     if leg is Leg.LOADING:
-        return "Loading in South Korea", "Loaded onto a car carrier, which then sets sail."
+        where = "China" if china else "South Korea"
+        return f"Loading in {where}", "Loaded onto a car carrier, which then sets sail."
     if leg is Leg.SEA:
-        return "At sea to Zeebrugge", "The car carrier sails from South Korea to Belgium."
+        where = "China" if china else "South Korea"
+        return "At sea to Zeebrugge", f"The car carrier sails from {where} to Belgium."
     if leg is Leg.ZEEBRUGGE:
         return (
             "Preparation in Zeebrugge",
@@ -121,16 +130,27 @@ def _texts(leg: Leg, country: str, based_on: str, work_days: int) -> tuple[str, 
     )
 
 
-def _assumptions(config: Config, country: str) -> list[str]:
+def _assumptions(config: Config, country: str, china: bool = False) -> list[str]:
     def typical(name: str) -> int:
         return config.legs[name][1]
 
-    route = "around the Cape of Good Hope" if config.sea_route == "cape" else "through Suez"
-    sea_min, sea_typ, sea_max = config.legs[f"sea_{config.sea_route}"]
     inland_min, inland_typ, inland_max = config.inland[country]
+    if china and "sea_china" in config.legs:
+        sea_min, sea_typ, sea_max = config.legs["sea_china"]
+        sea = (
+            "Cars built in China sail to Zeebrugge, Belgium. Which Chinese port they leave "
+            "from is not confirmed; the time is measured from the direct sailings from "
+            f"Shanghai: typically {sea_typ} days ({sea_min} to {sea_max})."
+        )
+    else:
+        route = "around the Cape of Good Hope" if config.sea_route == "cape" else "through Suez"
+        sea_min, sea_typ, sea_max = config.legs[f"sea_{config.sea_route}"]
+        sea = (
+            f"Cars are loaded in South Korea and sail {route} to Zeebrugge, Belgium: "
+            f"typically {sea_typ} days ({sea_min} to {sea_max})."
+        )
     return [
-        f"Cars are loaded in South Korea and sail {route} to Zeebrugge, Belgium: "
-        f"typically {sea_typ} days ({sea_min} to {sea_max}).",
+        sea,
         f"Preparation in Zeebrugge takes typically {typical('zeebrugge_processing')} days.",
         f"Transport to {COUNTRY_NAMES[country]} takes typically {inland_typ} days "
         f"({inland_min} to {inland_max}).",
@@ -144,9 +164,12 @@ def build_timeline(
     estimate: Estimate, country: str, today: date, config: Config | None = None
 ) -> Timeline:
     config = config or load_config()
+    china = "built_in_china" in estimate.notes
     steps: list[Step] = []
     for leg in estimate.legs:
-        title, description = _texts(leg.leg, country, estimate.based_on, config.dealer_work_days)
+        title, description = _texts(
+            leg.leg, country, estimate.based_on, config.dealer_work_days, china
+        )
         if today >= leg.end.likely:
             state = StepState.DONE
         elif today >= leg.start.likely:
@@ -186,7 +209,7 @@ def build_timeline(
         confidence=estimate.confidence.value,
         based_on=BASED_ON_LABELS[estimate.based_on],
         dealer_work_days=config.dealer_work_days,
-        assumptions=_assumptions(config, country),
+        assumptions=_assumptions(config, country, china),
         notes=estimate.notes,
         progress=build_progress(steps, estimate.pickup.likely, today),
     )

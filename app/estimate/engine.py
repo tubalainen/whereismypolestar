@@ -129,6 +129,14 @@ def load_config(path: Path = CONFIG_PATH) -> Config:
         return parse_config(tomllib.load(f))
 
 
+def sea_leg_name(config: Config, data: EstimateInput) -> str:
+    """China-built cars get the sailing time measured from Shanghai (#37); the rest the
+    Korean one for `sea_route`."""
+    if data.plant_country == "CN" and "sea_china" in config.legs:
+        return "sea_china"
+    return f"sea_{config.sea_route}"
+
+
 def _validate(data: EstimateInput, config: Config) -> None:
     if data.model not in config.models:
         raise EstimateError(f"Unknown model: {data.model}")
@@ -192,7 +200,7 @@ def estimate(
             legs.append(LegEstimate(Leg.SEA, departed, in_zeebrugge))
             notes.append("sea_arrival_from_live_ship")
         else:
-            in_zeebrugge = add(Leg.SEA, departed, config.legs[f"sea_{config.sea_route}"])
+            in_zeebrugge = add(Leg.SEA, departed, config.legs[sea_leg_name(config, data)])
         processed = add(Leg.ZEEBRUGGE, in_zeebrugge, config.legs["zeebrugge_processing"])
         at_handover_point = add(Leg.INLAND, processed, config.inland[data.country])
 

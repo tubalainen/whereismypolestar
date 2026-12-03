@@ -1,7 +1,8 @@
 # Approximate sea routes from the Korean loading port (Masan) to Zeebrugge, as
 # [latitude, longitude] waypoints. Used to draw the route on the map, to place the
 # estimated position of the car from the dates, and to measure the distance left for a
-# ship's live position. `sea_route` in legs.toml picks which one is used.
+# ship's live position. `sea_route` in legs.toml picks which one is used. The `_china`
+# routes start in Shanghai, for cars built in China (#37).
 
 cape = [
   [35.10, 128.60],   # Masan
@@ -30,6 +31,53 @@ cape = [
 suez = [
   [35.10, 128.60],   # Masan
   [32.60, 126.20],   # south of Jeju
+  [24.50, 119.70],   # Taiwan Strait
+  [12.00, 112.00],   # South China Sea
+  [1.20, 104.20],    # Singapore Strait
+  [5.90, 95.00],     # Malacca Strait exit
+  [5.50, 81.00],     # south of Sri Lanka
+  [12.20, 52.00],    # Gulf of Aden
+  [12.60, 43.40],    # Bab-el-Mandeb
+  [20.00, 38.60],    # Red Sea
+  [27.80, 33.80],    # Gulf of Suez
+  [31.30, 32.30],    # Port Said
+  [34.00, 24.00],    # south of Crete
+  [37.20, 11.50],    # Strait of Sicily
+  [36.00, -5.60],    # Gibraltar
+  [43.00, -10.00],   # Cape Finisterre
+  [48.50, -6.00],    # Ushant
+  [50.50, 0.50],     # English Channel
+  [51.10, 1.60],     # Strait of Dover
+  [51.33, 3.20],     # Zeebrugge
+]
+
+cape_china = [
+  [31.40, 121.70],   # Shanghai (Yangtze estuary)
+  [30.00, 123.00],   # East China Sea
+  [24.50, 119.70],   # Taiwan Strait
+  [12.00, 112.00],   # South China Sea
+  [1.20, 104.20],    # Singapore Strait
+  [5.90, 95.00],     # Malacca Strait exit
+  [5.50, 81.00],     # south of Sri Lanka
+  [-10.00, 65.00],   # Indian Ocean
+  [-28.00, 44.00],   # south of Madagascar
+  [-35.50, 20.00],   # Cape Agulhas
+  [-33.50, 16.50],   # off Cape Town
+  [-20.00, 9.00],    # off Namibia
+  [-3.00, 2.00],     # Gulf of Guinea
+  [5.00, -12.00],    # off Liberia
+  [15.00, -19.00],   # off Dakar
+  [28.50, -16.50],   # Canary Islands
+  [43.00, -10.00],   # Cape Finisterre
+  [48.50, -6.00],    # Ushant
+  [50.50, 0.50],     # English Channel
+  [51.10, 1.60],     # Strait of Dover
+  [51.33, 3.20],     # Zeebrugge
+]
+
+suez_china = [
+  [31.40, 121.70],   # Shanghai (Yangtze estuary)
+  [30.00, 123.00],   # East China Sea
   [24.50, 119.70],   # Taiwan Strait
   [12.00, 112.00],   # South China Sea
   [1.20, 104.20],    # Singapore Strait

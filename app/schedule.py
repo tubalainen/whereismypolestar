@@ -1,9 +1,12 @@
-"""Car carrier sailing schedules: which ships left Masan for Zeebrugge, and when (#32).
+"""Car carrier sailing schedules: which ships left for Zeebrugge, from where and when.
 
 EUKOR and Wallenius Wilhelmsen publish their sailings on public schedule pages backed by
-one search service. Busan-built cars are loaded in Masan (Gapo New Port), so the app reads
-the Masan -> Zeebrugge sailings, at most a few requests a day, and keeps them in SQLite.
-Pages never trigger a request: they only read the stored copy.
+one search service. Busan-built cars are loaded in Masan (Gapo New Port, #32). For cars
+built in Hangzhou Bay, China, the app also reads the Shanghai and Taicang sailings (#37):
+Shanghai has the best support as their loading port, but no source confirms it, so those
+matches are never more than low confidence. The app makes at most a few requests a day
+and keeps the sailings in SQLite. Pages never trigger a request: they only read the
+stored copy.
 """
 
 import asyncio
@@ -26,11 +29,25 @@ PAGE_URL = {
     "walwil": "https://www.walleniuswilhelmsen.com/schedules/by-ports",
 }
 CARRIER_NAMES = {"eukor": "EUKOR", "walwil": "Wallenius Wilhelmsen"}
-ORIGIN, DESTINATION = "KRMAS", "BEZEE"
+DESTINATION = "BEZEE"
+# Loading ports by UN/LOCODE as the schedule service writes them (Shanghai is CNSHG there).
+PORT_NAMES = {"KRMAS": "Masan", "CNSHG": "Shanghai", "CNTAC": "Taicang"}
+KOREA_ORIGINS = ("KRMAS",)
+CHINA_ORIGINS = ("CNSHG", "CNTAC")
 USER_AGENT = "whereismypolestar/0.1 (non-commercial hobby app)"
 # The search returns sailings around a date: these offsets cover the last few months and
-# the coming weeks.
-QUERY_OFFSETS_DAYS = (-120, -75, -30, 0, 30)
+# the coming weeks. One Shanghai query returns about two months either side (sailings
+# every few days), so two offsets are enough there.
+KOREA_OFFSETS_DAYS = (-120, -75, -30, 0, 30)
+CHINA_OFFSETS_DAYS = (-60, 0)
+# (carrier, origin, offsets). Taicang is only in EUKOR's port list.
+QUERIES = (
+    ("eukor", "KRMAS", KOREA_OFFSETS_DAYS),
+    ("walwil", "KRMAS", KOREA_OFFSETS_DAYS),
+    ("eukor", "CNSHG", CHINA_OFFSETS_DAYS),
+    ("walwil", "CNSHG", CHINA_OFFSETS_DAYS),
+    ("eukor", "CNTAC", CHINA_OFFSETS_DAYS),
+)
 REFRESH_EVERY = timedelta(hours=24)
 
 SCHEMA = """
@@ -45,6 +62,7 @@ CREATE TABLE IF NOT EXISTS sailings (
     final_vessel TEXT NOT NULL,
     final_imo INTEGER,
     fetched_at TEXT NOT NULL,
+    origin TEXT NOT NULL DEFAULT 'KRMAS',
     PRIMARY KEY (vessel, departed, final_vessel)
 );
 CREATE TABLE IF NOT EXISTS schedule_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -55,22 +73,28 @@ CREATE TABLE IF NOT EXISTS schedule_meta (key TEXT PRIMARY KEY, value TEXT NOT N
 class Sailing:
     carrier: str  # "eukor" or "walwil"
     voyage: str  # voyage reference of the first leg, e.g. "K6099-ATN"
-    vessel: str  # the ship that leaves Masan
+    vessel: str  # the ship that leaves the loading port
     imo: int | None
-    departed: datetime  # from Masan
+    departed: datetime  # from the loading port
     arrives: datetime  # in Zeebrugge
     route_type: str  # "Direct", "Transhipment" or "Consecutive"
     final_vessel: str  # the ship that arrives in Zeebrugge (same as vessel when direct)
     final_imo: int | None
+    origin: str = "KRMAS"  # UN/LOCODE of the loading port
 
     @property
     def direct(self) -> bool:
         return self.vessel == self.final_vessel
 
+    @property
+    def port(self) -> str:
+        return PORT_NAMES.get(self.origin, self.origin)
+
     def schedule_url(self) -> str:
         day = self.departed.date().isoformat()
         return (
-            f"{PAGE_URL[self.carrier]}?from={ORIGIN}&to={DESTINATION}&date={day}&dateType=departure"
+            f"{PAGE_URL[self.carrier]}?from={self.origin}&to={DESTINATION}"
+            f"&date={day}&dateType=departure"
         )
 
 
@@ -86,14 +110,14 @@ def _when(value: str) -> datetime:
     return datetime.fromisoformat(value).replace(tzinfo=UTC)
 
 
-def parse_search(carrier: str, data: dict) -> list[Sailing]:
-    """Sailings from one search response; malformed rows are skipped."""
+def parse_search(carrier: str, data: dict, origin: str = "KRMAS") -> list[Sailing]:
+    """Sailings from `origin` in one search response; malformed rows are skipped."""
     sailings: list[Sailing] = []
     for row in data.get("schedules") or []:
         try:
             legs = row["legs"]
             first, last = legs[0], legs[-1]
-            if row["departurePort"]["unLoCode"] != ORIGIN:
+            if row["departurePort"]["unLoCode"] != origin:
                 continue
             sailings.append(
                 Sailing(
@@ -106,6 +130,7 @@ def parse_search(carrier: str, data: dict) -> list[Sailing]:
                     route_type=str(row.get("routeType") or ""),
                     final_vessel=last["vessel"]["name"].strip().upper(),
                     final_imo=_imo(last["vessel"].get("imoNumber")),
+                    origin=origin,
                 )
             )
         except KeyError, IndexError, TypeError, ValueError:
@@ -120,13 +145,21 @@ class ScheduleStore:
         self.db = sqlite3.connect(path, check_same_thread=False)
         self.db.row_factory = sqlite3.Row
         self.db.executescript(SCHEMA)
+        columns = {r["name"] for r in self.db.execute("PRAGMA table_info(sailings)")}
+        if "origin" not in columns:  # stored before #37: every sailing then left Masan
+            with self.db:
+                self.db.execute(
+                    "ALTER TABLE sailings ADD COLUMN origin TEXT NOT NULL DEFAULT 'KRMAS'"
+                )
 
     def save(self, sailings: list[Sailing], now: datetime) -> None:
         with self.db:
             for s in sailings:
                 self.db.execute(
                     """
-                    INSERT INTO sailings VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    INSERT INTO sailings (carrier, voyage, vessel, imo, departed, arrives,
+                        route_type, final_vessel, final_imo, fetched_at, origin)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                     ON CONFLICT (vessel, departed, final_vessel) DO UPDATE SET
                         arrives = CASE WHEN carrier = excluded.carrier
                                        THEN excluded.arrives ELSE arrives END,
@@ -145,6 +178,7 @@ class ScheduleStore:
                         s.final_vessel,
                         s.final_imo,
                         now.isoformat(),
+                        s.origin,
                     ),
                 )
             self.db.execute(
@@ -166,12 +200,19 @@ class ScheduleStore:
             r["route_type"],
             r["final_vessel"],
             r["final_imo"],
+            r["origin"],
         )
 
-    def between(self, start: datetime, end: datetime) -> list[Sailing]:
+    def between(
+        self, start: datetime, end: datetime, origins: tuple[str, ...] = KOREA_ORIGINS
+    ) -> list[Sailing]:
+        """Sailings that left one of `origins` between `start` and `end`. Korea and China
+        never mix: the same ship can call at both on one voyage."""
+        marks = ", ".join("?" * len(origins))
         rows = self.db.execute(
-            "SELECT * FROM sailings WHERE departed BETWEEN ? AND ? ORDER BY departed",
-            (start.isoformat(), end.isoformat()),
+            f"SELECT * FROM sailings WHERE departed BETWEEN ? AND ? AND origin IN ({marks}) "
+            "ORDER BY departed",
+            (start.isoformat(), end.isoformat(), *origins),
         ).fetchall()
         return [self._sailing(r) for r in rows]
 
@@ -203,20 +244,24 @@ class ScheduledShip:
 
 
 def match_sailings(
-    store: ScheduleStore, loaded_on: date, estimated: bool = False
+    store: ScheduleStore,
+    loaded_on: date,
+    estimated: bool = False,
+    origins: tuple[str, ...] = KOREA_ORIGINS,
 ) -> list[ScheduledShip]:
-    """Sailings from Masan around the loading date, closest departure first.
+    """Sailings from `origins` around the loading date, closest departure first.
 
     One fitting sailing gives high confidence, several give medium; an estimated loading
-    date (not entered by the user) gives low.
+    date (not entered by the user) gives low. Sailings from China are always low: the
+    loading port of China-built cars is not confirmed (#37).
     """
     loaded = datetime.combine(loaded_on, datetime.min.time(), tzinfo=UTC) + timedelta(hours=12)
     slack = timedelta(days=10) if estimated else timedelta(0)
-    found = store.between(loaded - WINDOW_BEFORE - slack, loaded + WINDOW_AFTER + slack)
+    found = store.between(loaded - WINDOW_BEFORE - slack, loaded + WINDOW_AFTER + slack, origins)
     # Closest departure first. Neither side is preferred: the app status can change a
     # little before or after the ship actually sails. Direct sailings win a tie.
     ranked = sorted(found, key=lambda s: (abs((s.departed - loaded).total_seconds()), not s.direct))
-    if estimated:
+    if estimated or any(o in CHINA_ORIGINS for o in origins):
         level = "low"
     else:
         level = "high" if len({s.vessel for s in ranked}) == 1 else "medium"
@@ -228,14 +273,14 @@ def match_sailings(
 
 # --- fetching --------------------------------------------------------------------------
 
-Fetch = Callable[[str, date], dict]
+Fetch = Callable[[str, str, date], dict]
 
 
-def http_fetch(tenant: str, around: date) -> dict:
+def http_fetch(tenant: str, origin: str, around: date) -> dict:
     response = httpx.get(
         SEARCH_URL.format(tenant=tenant),
         params={
-            "origin": ORIGIN,
+            "origin": origin,
             "destination": DESTINATION,
             "date": around.isoformat(),
             "dateType": "departure",
@@ -248,20 +293,22 @@ def http_fetch(tenant: str, around: date) -> dict:
 
 
 def refresh(store: ScheduleStore, now: datetime, fetch: Fetch = http_fetch) -> int:
-    """Fetch the sailings around today from both carriers; returns how many were stored.
-    A failing carrier or query is logged and skipped; the stored copy stays."""
+    """Fetch the sailings around today from both carriers and every loading port; returns
+    how many were stored. A failing query is logged and skipped; the stored copy stays."""
     sailings: list[Sailing] = []
-    for tenant in CARRIER_NAMES:
-        for offset in QUERY_OFFSETS_DAYS:
+    for tenant, origin, offsets in QUERIES:
+        for offset in offsets:
             try:
-                data = fetch(tenant, now.date() + timedelta(days=offset))
+                data = fetch(tenant, origin, now.date() + timedelta(days=offset))
             except Exception as exc:  # network, HTTP or JSON errors
-                log.warning("Schedule fetch failed for %s (%s)", tenant, type(exc).__name__)
+                log.warning(
+                    "Schedule fetch failed for %s %s (%s)", tenant, origin, type(exc).__name__
+                )
                 continue
-            sailings += parse_search(tenant, data)
+            sailings += parse_search(tenant, data, origin)
     if sailings:
         store.save(sailings, now)
-    log.info("Schedule refreshed: %d sailings Masan -> Zeebrugge", len(sailings))
+    log.info("Schedule refreshed: %d sailings to Zeebrugge", len(sailings))
     return len(sailings)
 
 

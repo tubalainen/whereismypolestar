@@ -1,0 +1,426 @@
+{
+ "summary": "44 schedules from origin to destination",
+ "dateLabel": "Departure closest to: 15 December",
+ "schedules": [
+  {
+   "departurePort": {
+    "unLoCode": "CNSHG",
+    "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+    "country": "China",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+    "address": {
+     "address1": "No. 1919 Gangjian Road",
+     "address2": null,
+     "city": "Shanghai",
+     "state": "Shanghai",
+     "zip": null
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CANADA QUAY",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-10-31T01:54:00",
+   "arrivalDate": "2026-12-21T07:30:00",
+   "transitTimeDays": 51,
+   "transshipmentCount": 0,
+   "isDirect": true,
+   "routeType": "Direct",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "CNSHG",
+      "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+      "country": "China",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+      "address": {
+       "address1": "No. 1919 Gangjian Road",
+       "address2": null,
+       "city": "Shanghai",
+       "state": "Shanghai",
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "SHANGHAI HAITONG RORO TERMINAL",
+        "arrivalDate": "2026-10-30T02:24:00",
+        "departureDate": "2026-10-31T01:54:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CANADA QUAY",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-12-21T07:30:00",
+        "departureDate": "2026-12-21T23:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-10-31T01:54:00",
+     "arrivalDate": "2026-12-21T07:30:00",
+     "vessel": {
+      "name": "TOBA",
+      "imoNumber": "9310109",
+      "vesselType": "MHI-P1",
+      "flag": "Malta",
+      "rampCapacity": "237",
+      "maxHeight": "5.20 m"
+     },
+     "voyageReference": "A6162-TO1",
+     "serviceName": "WWO - ASAZ1",
+     "portCallCount": 6
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "CNSHG",
+    "name": "SHANGHAI PT - NANGANG TERMINAL",
+    "country": "China",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+    "address": {
+     "address1": "No. 1919 Gangjian Road",
+     "address2": null,
+     "city": "Shanghai",
+     "state": "Shanghai",
+     "zip": null
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - CTO TERMINAL",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-11-11T11:18:00",
+   "arrivalDate": "2026-12-18T11:00:00",
+   "transitTimeDays": 36,
+   "transshipmentCount": 0,
+   "isDirect": true,
+   "routeType": "Direct",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "CNSHG",
+      "name": "SHANGHAI PT - NANGANG TERMINAL",
+      "country": "China",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+      "address": {
+       "address1": "No. 1919 Gangjian Road",
+       "address2": null,
+       "city": "Shanghai",
+       "state": "Shanghai",
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "NANGANG TERMINAL",
+        "arrivalDate": "2026-11-10T14:00:00",
+        "departureDate": "2026-11-11T11:18:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - CTO TERMINAL",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "CTO TERMINAL",
+        "arrivalDate": "2026-12-18T11:00:00",
+        "departureDate": "2026-12-20T11:00:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-12-20T11:00:00",
+        "departureDate": "2026-12-21T22:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-11T11:18:00",
+     "arrivalDate": "2026-12-18T11:00:00",
+     "vessel": {
+      "name": "THEMISA",
+      "imoNumber": "9722314",
+      "vesselType": "HSHI-PP1",
+      "flag": "Liberia",
+      "rampCapacity": "320",
+      "maxHeight": "6.50 m"
+     },
+     "voyageReference": "AE620-THE",
+     "serviceName": "WWO - JAEU11",
+     "portCallCount": 4
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "CNSHG",
+    "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+    "country": "China",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+    "address": {
+     "address1": "No. 1919 Gangjian Road",
+     "address2": null,
+     "city": "Shanghai",
+     "state": "Shanghai",
+     "zip": null
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-11-14T02:00:00",
+   "arrivalDate": "2026-12-18T05:00:00",
+   "transitTimeDays": 34,
+   "transshipmentCount": 0,
+   "isDirect": true,
+   "routeType": "Direct",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "CNSHG",
+      "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+      "country": "China",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+      "address": {
+       "address1": "No. 1919 Gangjian Road",
+       "address2": null,
+       "city": "Shanghai",
+       "state": "Shanghai",
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "SHANGHAI HAITONG RORO TERMINAL",
+        "arrivalDate": "2026-11-13T00:20:00",
+        "departureDate": "2026-11-14T02:00:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "ICO - BASTENAKEN",
+        "arrivalDate": "2026-12-18T05:00:00",
+        "departureDate": "2026-12-18T21:48:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CTO TERMINAL",
+        "arrivalDate": "2026-12-18T21:48:00",
+        "departureDate": "2026-12-19T21:48:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-12-19T21:48:00",
+        "departureDate": "2026-12-22T09:48:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-14T02:00:00",
+     "arrivalDate": "2026-12-18T05:00:00",
+     "vessel": {
+      "name": "THERMOPYLAE",
+      "imoNumber": "9702443",
+      "vesselType": "HSHI-PP1",
+      "flag": "Malta",
+      "rampCapacity": "320",
+      "maxHeight": "6.50 m"
+     },
+     "voyageReference": "AH618-THY",
+     "serviceName": "WWO - JAEU11",
+     "portCallCount": 2
+    }
+   ]
+  },
+  {
+   "departurePort": {
+    "unLoCode": "CNSHG",
+    "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+    "country": "China",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+    "address": {
+     "address1": "No. 1919 Gangjian Road",
+     "address2": null,
+     "city": "Shanghai",
+     "state": "Shanghai",
+     "zip": null
+    },
+    "terminals": null
+   },
+   "arrivalPort": {
+    "unLoCode": "BEZEE",
+    "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+    "country": "Belgium",
+    "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+    "address": {
+     "address1": "Quay 530 Alfred Ronsestraat",
+     "address2": null,
+     "city": "Zeebrugge",
+     "state": null,
+     "zip": "100 8380"
+    },
+    "terminals": null
+   },
+   "departureDate": "2026-11-18T05:36:00",
+   "arrivalDate": "2026-12-27T06:30:00",
+   "transitTimeDays": 39,
+   "transshipmentCount": 0,
+   "isDirect": true,
+   "routeType": "Direct",
+   "legs": [
+    {
+     "sequenceNumber": 1,
+     "departurePort": {
+      "unLoCode": "CNSHG",
+      "name": "SHANGHAI PT - SHANGHAI HAITONG RORO TERMINAL",
+      "country": "China",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/shanghai",
+      "address": {
+       "address1": "No. 1919 Gangjian Road",
+       "address2": null,
+       "city": "Shanghai",
+       "state": "Shanghai",
+       "zip": null
+      },
+      "terminals": [
+       {
+        "name": "SHANGHAI HAITONG RORO TERMINAL",
+        "arrivalDate": "2026-11-17T17:30:00",
+        "departureDate": "2026-11-18T05:36:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "arrivalPort": {
+      "unLoCode": "BEZEE",
+      "name": "ZEEBRUGGE - ICO - BASTENAKEN",
+      "country": "Belgium",
+      "portInfoUrl": "https://www.walleniuswilhelmsen.com/terminal/zeebrugge",
+      "address": {
+       "address1": "Quay 530 Alfred Ronsestraat",
+       "address2": null,
+       "city": "Zeebrugge",
+       "state": null,
+       "zip": "100 8380"
+      },
+      "terminals": [
+       {
+        "name": "CTO TERMINAL",
+        "arrivalDate": "2026-12-27T23:30:00",
+        "departureDate": "2026-12-28T16:30:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "ICO - BASTENAKEN",
+        "arrivalDate": "2026-12-27T06:30:00",
+        "departureDate": "2026-12-27T23:30:00",
+        "isRealTerminal": true
+       },
+       {
+        "name": "CANADA QUAY",
+        "arrivalDate": "2026-12-28T16:30:00",
+        "departureDate": "2027-01-01T09:30:00",
+        "isRealTerminal": true
+       }
+      ]
+     },
+     "departureDate": "2026-11-18T05:36:00",
+     "arrivalDate": "2026-12-27T06:30:00",
+     "vessel": {
+      "name": "ELEKTRA",
+      "imoNumber": "9176577",
+      "vesselType": "DW-P3e",
+      "flag": "Norway",
+      "rampCapacity": "125",
+      "maxHeight": "5.00 m"
+     },
+     "voyageReference": "AE621-ELX",
+     "serviceName": "WWO - JAEU11",
+     "portCallCount": 3
+    }
+   ]
+  }
+ ],
+ "failedPairs": null,
+ "messages": {
+  "disclaimer": "Schedules are subject to change without notice. Please be advised that the cut-off time for cargo loading is determined by the estimated time of arrival (ETA) of the vessel at the port. We strongly recommend planning your shipment to accommodate any necessary actions, such as fumigation, washing, crane scheduling, and documentation preparation, considering the cut-off time to ensure seamless ocean transportation.",
+  "contactInfo": "For inquiries, contact your local Wallenius Wilhelmsen office."
+ },
+ "hasMoreEarlier": true
+}

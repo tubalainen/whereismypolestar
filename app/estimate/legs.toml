@@ -19,6 +19,10 @@ loaded_to_departure = [0, 2, 5]
 # Korea -> Zeebrugge.
 sea_cape = [45, 52, 62]
 sea_suez = [34, 40, 46]
+# Shanghai -> Zeebrugge, for cars built in China (#37): shortest, median and longest of 34
+# direct Wallenius Wilhelmsen/EUKOR sailings that left Shanghai Jun 2026 - Jan 2027
+# (carrier schedules read 2026-12-03). Measured, not assumed.
+sea_china = [34, 40, 52]
 
 # Zeebrugge vehicle processing centre.
 zeebrugge_processing = [3, 7, 14]
@@ -37,5 +41,5 @@ korea_only = true
 
 [models.polestar-4]
 name = "Polestar 4"
-# Also built in Hangzhou Bay, China: the estimate assumes Korea and says so.
+# Also built in Hangzhou Bay, China: without a VIN the estimate assumes Korea and says so.
 korea_only = false

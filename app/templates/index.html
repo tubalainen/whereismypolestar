@@ -65,7 +65,11 @@
           {% if form.vin_given %}<div><dt>Built in</dt><dd class="built-in">{% if form.plant %}{{ form.plant.label }}{% else %}Unknown factory{% endif %} <small class="muted">(from your VIN)</small></dd></div>{% endif %}
         </dl>
         {% if "built_in_china" in t.notes %}
+        {% if form.plant and form.plant.code == "F" %}
+        <p class="note">Your car was built in China. Which Chinese port it leaves from is not confirmed by any public source. The ships below are sailings from Shanghai and Taicang to Zeebrugge around your loading date: possible, never certain, so they don't change the dates.</p>
+        {% else %}
         <p class="note">Your car was built in China. It sails from a Chinese port, and we can't follow those ships yet, so this estimate uses typical sailing times only.</p>
+        {% endif %}
         {% elif "model_may_be_built_in_china" in t.notes %}
         <p class="note">Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea. Add your VIN to check.</p>
         {% endif %}
@@ -76,11 +80,11 @@
         {% set v = ship_view %}
         <div class="card map-card">
           <h2>Where is it now?</h2>
-          <div id="route-map" class="route-map" role="img" aria-label="Map of the sea route from South Korea to Zeebrugge with the estimated position of the car"></div>
+          <div id="route-map" class="route-map" role="img" aria-label="Map of the sea route from {{ v.origin_name }} to Zeebrugge with the estimated position of the car"></div>
           <script type="application/json" id="map-data">{{ map_data | tojson }}</script>
           <ul class="legend">
             <li><span class="dot est"></span>
-              {% if v.stage == "before" %}Waiting to sail from South Korea
+              {% if v.stage == "before" %}Waiting to sail from {{ v.origin_name }}
               {% elif v.stage == "at_sea" %}Estimated position at sea, from the dates
               {% else %}Past Zeebrugge, on the way to you{% endif %}</li>
             {% if map_data.ship %}<li><span class="dot ship"></span>Last known position of the likely ship</li>{% endif %}
@@ -90,13 +94,13 @@
         </div>
 
         <div class="card ship-card">
-          <h2>Likely ship</h2>
+          <h2>{% if v.origin == "CN" %}Possible ship{% else %}Likely ship{% endif %}</h2>
           {% if v.ship %}
           {% set s = v.ship %}
           <p class="ship-name">{{ s.name }} <span class="badge confidence-{{ s.confidence }}">{{ s.confidence }} confidence</span></p>
           <p class="ship-reason">{{ s.reason }}.</p>
           <dl class="ship-facts">
-            {% if s.departed %}<div><dt>Left Masan</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}</dd></div>{% endif %}
+            {% if s.departed %}<div><dt>Left {{ s.port or "Masan" }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}</dd></div>{% endif %}
             {% if s.via %}<div><dt>Changes ship</dt><dd>to {{ s.via }} on the way</dd></div>{% endif %}
             {% if s.seen %}<div><dt>Last seen</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} · {{ '%.1f' | format(s.lat) }}, {{ '%.1f' | format(s.lon) }}{% endif %}</dd></div>{% endif %}
             {% if s.speed_kn %}<div><dt>Speed</dt><dd>{{ '%.1f' | format(s.speed_kn) }} knots</dd></div>{% endif %}
@@ -107,7 +111,7 @@
           {% if s.schedule_url %}<p><a class="ext" href="{{ s.schedule_url }}" target="_blank" rel="noopener">See the sailing in the {{ s.carrier }} schedule ↗</a></p>{% endif %}
           {% if v.alternatives %}
           <div class="alternatives">
-            <p class="muted small">Other ships that left {% if s.departed %}Masan{% else %}Korea{% endif %} at about the same time:</p>
+            <p class="muted small">Other ships that left {% if s.departed %}{{ s.port or "Masan" }}{% else %}Korea{% endif %} at about the same time:</p>
             <ul>
               {% for o in v.alternatives %}
               <li><a class="ext" href="{{ o.vesselfinder_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="badge confidence-{{ o.confidence }}">{{ o.confidence }}</span><br><small class="muted">{{ o.reason }}.</small></li>
@@ -117,16 +121,20 @@
           {% endif %}
           {% else %}
           <p class="ship-name">Not found yet</p>
+          {% if v.origin == "CN" %}
+          <p class="muted">No sailing from Shanghai or Taicang to Zeebrugge in the carrier schedules fits your loading date. Your car may leave from another Chinese port that we don't follow.</p>
+          {% else %}
           <p class="muted">No car carrier in our data left Korea around your loading date yet. The free AIS data we use has no coverage in Korea, so we find the ship when it passes a point we can see on the way: the Singapore Strait, Cape Town or Gibraltar.</p>
           {% if v.next_checkpoint %}<p class="next-check">We'll look for it when it passes <strong>{{ v.next_checkpoint[0] }}</strong>, around <strong>{{ v.next_checkpoint[1] | nice_date }}</strong>.</p>
           {% else %}<p class="next-check">Its ship should already have passed the points we can see. If that was before we were watching, we may not find it.</p>{% endif %}
+          {% endif %}
           <p class="muted">The map shows where your car should be, based on the typical sailing time.</p>
           {% endif %}
         </div>
         {% else %}
         <div class="card ship-card">
           <h2>Where is it now?</h2>
-          {% if form.plant and form.plant.country_code == "CN" %}
+          {% if form.plant and form.plant.country_code == "CN" and form.plant.code != "F" %}
           <p class="ship-name">Ship tracking not available yet</p>
           <p class="muted">Your car was built in {{ form.plant.label }}. Cars from China leave from Chinese ports, and we don't follow those sailings yet. The timeline below uses typical sailing times.</p>
           {% else %}

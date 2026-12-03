@@ -98,22 +98,22 @@ def test_estimated_loading_date_is_low_confidence_with_a_wider_window(schedule):
 
 def test_refresh_queries_both_carriers_and_survives_failures():
     store = ScheduleStore(":memory:")
-    calls: list[tuple[str, date]] = []
+    calls: list[tuple[str, str, date]] = []
 
-    def fetch(tenant: str, around: date) -> dict:
-        calls.append((tenant, around))
+    def fetch(tenant: str, origin: str, around: date) -> dict:
+        calls.append((tenant, origin, around))
         if tenant == "walwil":
             raise OSError("down")
         return fixture("eukor")
 
     assert refresh(store, NOW, fetch) == 5 * len(parse_search("eukor", fixture("eukor")))
-    assert {t for t, _ in calls} == {"eukor", "walwil"}
-    assert len(calls) == 10
+    assert {t for t, _, _ in calls} == {"eukor", "walwil"}
+    assert len([c for c in calls if c[1] == "KRMAS"]) == 10
     assert store.vessel_names()  # the working carrier was stored
 
 
 def test_refresh_keeps_the_stored_copy_when_everything_fails(schedule):
-    def fetch(tenant: str, around: date) -> dict:
+    def fetch(tenant: str, origin: str, around: date) -> dict:
         raise OSError("down")
 
     assert refresh(schedule, NOW + timedelta(days=1), fetch) == 0

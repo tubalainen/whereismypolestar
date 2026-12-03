@@ -96,9 +96,10 @@ def test_korean_vin_shows_the_factory(client):
     assert f'value="{KOREA_VIN}"' in html  # cleaned and shown back in the form
 
 
-def test_china_vin_shows_no_ship_guess(client):
-    html = post(client, vin=CHINA_VIN).text
-    assert "Hangzhou Bay, China" in html
+def test_luqiao_vin_shows_no_ship_guess(client):
+    # Hangzhou Bay cars get possible ships since #37; Luqiao and Chengdu still do not.
+    html = post(client, vin="YSMYKEAE1SL000123").text
+    assert "Luqiao (Taizhou), China" in html
     assert "Ship tracking not available yet" in html
     assert 'id="route-map"' not in html
 
