@@ -227,7 +227,7 @@ in 2020–2022. The app therefore shows Shanghai and Taicang sailings as *possib
 |---|---|---|
 | Wallenius Wilhelmsen and Höegh Autoliners carry Polestars from China to Europe; every car for Europe is processed in Zeebrugge (12 Jun 2024) | Confirmed | [Automotive Logistics](https://www.automotivelogistics.media/sustainability/polestar-adopts-biofuels-to-cut-emissions-from-ocean-shipments/210526) |
 | First Polestar 2s (built in Luqiao) reached Zeebrugge 26 Jun 2020; more had "sailed from Shanghai" | Confirmed (2020, Polestar 2) | [Autohome](https://www.autohome.com.cn/news/202006/1008004.html) |
-| Buyers told their ships left Shanghai and Taicang, not Lianyungang | Weak (2022) | [Polestar Forum](https://www.polestar-forum.com/threads/next-european-shipment-details.7783/page-47) |
+| Buyers told their ships left Shanghai and Taicang, not Lianyungang | Snippet (forum; the page could not be opened) | [Polestar Forum](https://www.polestar-forum.com/threads/next-european-shipment-details.7783/) |
 | WW and EUKOR sail directly Shanghai (Haitong ro-ro and Nangang terminals) → Zeebrugge every few days | Confirmed (carrier data) | [WW schedules](https://www.walleniuswilhelmsen.com/schedules/by-ports?from=CNSHG&to=BEZEE) |
 | EUKOR lists Taicang (Haitong terminal) → Zeebrugge, mostly with transhipment | Confirmed (carrier data) | [EUKOR schedules](https://www.eukor.com/schedules/by-ports?from=CNTAC&to=BEZEE) |
 | Ningbo-Zhoushan is not in the WW or EUKOR port lists | Confirmed (carrier data, `/ports`) | |
@@ -238,13 +238,14 @@ in 2020–2022. The app therefore shows Shanghai and Taicang sailings as *possib
 ### Sea time
 
 34 direct Shanghai → Zeebrugge sailings (WW and EUKOR, departures 7 Jun 2026 – 15 Jan 2027,
-read 2026-12-03): shortest 34 days, median 40, longest 52. This is `sea_china` in
-`legs.toml`. Transhipments and "consecutive" rows (the same ship after an earlier port)
+read 2026-12-03): shortest 34 days, median 40, longest 52. These are the carriers'
+scheduled times (later sailings are planned, not yet sailed). This is `sea_china` in
+`legs.toml`, used for Hangzhou Bay cars only. Transhipments and "consecutive" rows (the same ship after an earlier port)
 are left out.
 
 ### AIS coverage in China
 
-None. Over the app's first three days of collecting (30 Nov – 3 Dec 2026), the 82 car
+None seen. Over the app's first three days of collecting (30 Nov – 3 Dec 2026), the 82 car
 carriers it follows worldwide gave 5,034 positions and not one between 20–41° N and
 117–125° E (the Chinese coast), nor in Korea. The nearest were in Australia. Watching
 Chinese ports through aisstream.io would show nothing, so the app does not do it.
@@ -257,7 +258,7 @@ Chinese ports through aisstream.io would show nothing, so the app does not do it
 2. Whether car carriers still route via the Cape of Good Hope in late 2026.
 3. How cars travel from Zeebrugge to Sweden and Norway, and where the Nordic handover points are.
 4. The exact status labels in the Polestar app in Swedish and Norwegian.
-5. Whether the Polestar 4 coupé for Europe comes from Busan or Hangzhou Bay (both, per
-   section 8), and from which Chinese port the Hangzhou Bay cars sail.
+5. Whether the Polestar 4 coupé for Europe comes from Busan, Hangzhou Bay or both
+   (section 8 confirms Hangzhou Bay), and from which Chinese port those cars sail.
 6. Real-world durations: every assumed number in section 4 should be tuned when users report
    actual dates.

@@ -21,7 +21,7 @@
   L.polyline(data.routeDone, { color: accent, weight: 3, opacity: 0.9 }).addTo(map);
 
   L.circleMarker(data.start, { radius: 4, color: fg, weight: 2, fillOpacity: 0 })
-    .bindTooltip("Loading in South Korea").addTo(map);
+    .bindTooltip(data.startLabel || "Loading in South Korea").addTo(map);
   L.circleMarker(data.end, { radius: 4, color: fg, weight: 2, fillOpacity: 0 })
     .bindTooltip("Zeebrugge, Belgium").addTo(map);
 

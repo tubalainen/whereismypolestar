@@ -74,6 +74,7 @@ class ShipView:
             "routeDone": done,
             "routeTodo": todo,
             "start": self.route.points[0],
+            "startLabel": f"Loading in {self.origin_name}",
             "end": self.route.points[-1],
             "estimated": self.estimated_position,
             "stage": self.stage,

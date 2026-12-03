@@ -135,12 +135,12 @@ def _assumptions(config: Config, country: str, china: bool = False) -> list[str]
         return config.legs[name][1]
 
     inland_min, inland_typ, inland_max = config.inland[country]
-    if china and "sea_china" in config.legs:
+    if china:
         sea_min, sea_typ, sea_max = config.legs["sea_china"]
         sea = (
             "Cars built in China sail to Zeebrugge, Belgium. Which Chinese port they leave "
-            "from is not confirmed; the time is measured from the direct sailings from "
-            f"Shanghai: typically {sea_typ} days ({sea_min} to {sea_max})."
+            "from is not confirmed; the time comes from the carrier schedules for direct "
+            f"sailings from Shanghai: typically {sea_typ} days ({sea_min} to {sea_max})."
         )
     else:
         route = "around the Cape of Good Hope" if config.sea_route == "cape" else "through Suez"
@@ -164,7 +164,8 @@ def build_timeline(
     estimate: Estimate, country: str, today: date, config: Config | None = None
 ) -> Timeline:
     config = config or load_config()
-    china = "built_in_china" in estimate.notes
+    # Texts about China only where the Shanghai sailing time is used (Hangzhou Bay, #37).
+    china = "sea_from_china" in estimate.notes
     steps: list[Step] = []
     for leg in estimate.legs:
         title, description = _texts(

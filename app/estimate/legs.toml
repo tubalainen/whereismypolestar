@@ -19,9 +19,9 @@ loaded_to_departure = [0, 2, 5]
 # Korea -> Zeebrugge.
 sea_cape = [45, 52, 62]
 sea_suez = [34, 40, 46]
-# Shanghai -> Zeebrugge, for cars built in China (#37): shortest, median and longest of 34
-# direct Wallenius Wilhelmsen/EUKOR sailings that left Shanghai Jun 2026 - Jan 2027
-# (carrier schedules read 2026-12-03). Measured, not assumed.
+# Shanghai -> Zeebrugge, for cars built in Hangzhou Bay (#37): shortest, median and longest
+# scheduled time of 34 direct Wallenius Wilhelmsen/EUKOR sailings from Shanghai,
+# Jun 2026 - Jan 2027 (carrier schedules read 2026-12-03). From carrier data, not assumed.
 sea_china = [34, 40, 52]
 
 # Zeebrugge vehicle processing centre.

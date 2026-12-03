@@ -107,8 +107,14 @@ def test_refresh_reads_shanghai_and_taicang():
     assert len(calls) <= 16  # still a handful of requests a day
 
 
-def china_estimate(loaded: date):
-    data = EstimateInput("polestar-4", "SE", Milestones(loaded_on_ship=loaded), plant_country="CN")
+def china_estimate(loaded: date, plant_code: str = "F"):
+    data = EstimateInput(
+        "polestar-4",
+        "SE",
+        Milestones(loaded_on_ship=loaded),
+        plant_country="CN",
+        plant_code=plant_code,
+    )
     return estimate(data)
 
 
@@ -121,6 +127,15 @@ def test_china_built_cars_use_the_measured_shanghai_sailing_time():
     assert "not confirmed" in timeline.assumptions[0]
 
 
+@pytest.mark.parametrize("plant_code", ["L", "B"])
+def test_luqiao_and_chengdu_cars_keep_the_korean_sailing_time(plant_code):
+    config = load_config()
+    result = china_estimate(date(2026, 11, 13), plant_code)
+    sea = next(leg for leg in result.legs if leg.leg is Leg.SEA)
+    assert (sea.end.likely - sea.start.likely).days == config.legs[f"sea_{config.sea_route}"][1]
+    assert "sea_from_china" not in result.notes
+
+
 def test_ship_view_for_china_shows_possible_ships_without_changing_dates(schedule):
     view = build_ship_view(
         china_estimate(date(2026, 11, 13)), date(2026, 11, 30), None, schedule=schedule, origin="CN"
@@ -131,6 +146,7 @@ def test_ship_view_for_china_shows_possible_ships_without_changing_dates(schedul
     assert view.ship.confidence == "low"
     assert view.sea_arrival is None  # a possible ship never moves the dates
     assert view.next_checkpoint is None
+    assert view.map_data()["startLabel"] == "Loading in China"
 
 
 @pytest.fixture
@@ -158,6 +174,21 @@ def test_result_page_for_a_hangzhou_bay_car(client):
     assert "is not confirmed by any public source" in html
     assert 'id="route-map"' in html
     assert "Ship tracking not available yet" not in html
+
+
+def test_no_possible_ships_promised_when_none_fit(client):
+    html = client.post(
+        "/estimate",
+        data={
+            "model": "polestar-4",
+            "city": "Oslo",
+            "loaded_on_ship": "2026-11-26",
+            "vin": HANGZHOU_BAY_VIN,
+        },
+    ).text
+    assert "is not confirmed by any public source" in html
+    assert "The ships below" not in html
+    assert "No sailing from Shanghai or Taicang" in html
 
 
 def test_korean_car_on_the_same_date_never_gets_a_shanghai_ship(client):
