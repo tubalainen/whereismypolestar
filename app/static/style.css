@@ -38,6 +38,9 @@ select option, select optgroup { color: var(--fg); background-color: var(--bg); 
 button { cursor: pointer; background: var(--fg); color: var(--bg); border-color: var(--fg); }
 button.secondary { background: transparent; color: var(--fg); }
 .actions { display: flex; gap: 12px; flex-wrap: wrap; }
+label.remember { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; }
+label.remember input { padding: 0; margin: 4px 0 0; width: 18px; height: 18px; flex: none; accent-color: var(--fg); }
+label.remember small { display: block; margin-top: 2px; }
 .small { font-size: 0.8rem; }
 .errors { border-left: 2px solid #c0392b; padding: 8px 16px; margin-top: 24px; }
 .result { margin-top: 32px; padding: 24px 0; border-top: 1px solid var(--accent); }

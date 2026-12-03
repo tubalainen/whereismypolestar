@@ -1,6 +1,7 @@
 """Integration tests: the order form posted through the app, with the real estimate config."""
 
 import logging
+import re
 from datetime import date
 
 import pytest
@@ -31,6 +32,29 @@ def test_start_page_shows_the_form(client):
         assert text in page.text
     assert "Polestar 4 SUV" in page.text
     assert "Oslo" in page.text and "Stockholm" in page.text
+
+
+def test_remember_checkbox_is_opt_in_and_not_posted(client):
+    # #51: saving the form in the browser needs consent, so the box starts unticked. It has
+    # no name, so it is never sent to the server.
+    for page in (client.get("/"), post(client, loaded_on_ship="2026-11-02")):
+        match = re.search(r'<input[^>]*id="remember-me"[^>]*>', page.text)
+        assert match, "remember checkbox missing"
+        box = match.group(0)
+        assert 'type="checkbox"' in box
+        assert "checked" not in box
+        assert "name=" not in box
+        assert "Remember my answers in this browser" in page.text
+
+
+def test_form_script_saves_only_with_consent(client):
+    # #51: the script writes to localStorage only behind the "remember" check, and drops
+    # what the old version saved without asking.
+    js = client.get("/static/form.js").text
+    assert js.count("setItem(") == 1
+    save = js[js.index("function save()") :]
+    assert save.index("remember.checked") < save.index("setItem(")
+    assert '"wimp.order.v1"' in js and "removeItem(k)" in js
 
 
 def test_valid_post_shows_the_estimate(client):

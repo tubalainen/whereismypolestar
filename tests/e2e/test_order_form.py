@@ -13,6 +13,8 @@ def test_submit_order_form_and_get_estimate():
         page = client.get("/")
         assert 'id="order-form"' in page.text
         assert client.get("/static/form.js").status_code == 200
+        # #51: storing the form in the browser is opt-in.
+        assert 'id="remember-me"' in page.text
 
         loaded = (date.today() - timedelta(days=20)).isoformat()
         result = client.post(
