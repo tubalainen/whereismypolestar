@@ -105,6 +105,41 @@ Hope. When a live AIS position exists, it replaces the default sea time.
 - The app takes the typical days from the most likely port and widens the earliest and
   latest dates to cover the other port.
 
+### Norway: Drammen to the dealer (2026-12-03, #54)
+
+**Bottom line.** Most imported cars are prepared at Drammen and then go to Østlandet
+dealers by truck, or by autorack train to regional terminals and then by truck to the
+dealer. No source gives transit times or departure frequencies, and none names who handles
+Polestar's cars in Norway. Most sources are from 2009–2024, so operators and shares may
+have changed.
+
+| Fact | Status | Source |
+|---|---|---|
+| About 7 in 10 cars imported to Norway arrive at Drammen first; 148,348 imported vehicles in 2025, mostly electric | Confirmed | [Drammen Havn](https://drammenhavn.no/en/services/car-logistics/) |
+| Pre-delivery inspection, extra equipment and other services are done at the port before cars go to dealers across Norway | Confirmed | [Drammen Havn](https://drammenhavn.no/en/services/car-logistics/) |
+| Car-logistics partners at the port include UECC, Wilhelmsen Port Services, Motorship, MOL, CargoNet, Axess Logistics, JAS Worldwide and Norsk Biltransport | Confirmed | [Drammen Havn](https://drammenhavn.no/en/services/car-logistics/) |
+| Cars are loaded straight from ship to train on tracks a few metres from the quays; Bane NOR built a new loading terminal with ramps in 2016. Rail operators: CargoNet, Grenland Rail, Axess Logistics, JAS Worldwide | Confirmed | [Drammen Havn, rail](https://drammenhavn.no/en/services/rail-transport/) |
+| About 60 % of cars go by truck to dealers in Østlandet; about 40 % go by train | Confirmed (2017) | [TU, 6 Mar 2017](https://www.tu.no/artikler/i-arevis-har-politikere-snakket-om-a-flytte-godstransport-fra-vei-til-tog-og-skip-her-far-de-det-til/377532) |
+| Autolink (former Drammen Bilhavn) runs autorack trains from Drammen and Oslo to terminals in Stavanger, Bergen, Åndalsnes, Trondheim, Mosjøen, Mo i Rana, Bodø and Narvik; trucks take the cars from there to dealers | Confirmed (2009-era sources) | [Autolink (Wikipedia)](https://en.wikipedia.org/wiki/Autolink) |
+| Axess Logistics and ATS move about 100,000 cars a year from Drammen; Axess has rail and local distribution in Stavanger, Bergen, Trondheim, Mo i Rana, Bodø and Narvik; ATS drives from Kristiansand to Kirkenes | Confirmed (2018) | [Anlegg & Transport, 7 Nov 2018](https://www.at.no/anlegg/459645) |
+| ATS has terminals in Drammen, Bergen, Trondheim, Bodø and Narvik, and modular trucks (12 cars per load), mostly on Drammen–Trøndelag | Confirmed (2020) | [Anlegg & Transport, 5 Mar 2020](https://www.at.no/anlegg/483209) |
+| Direct sea transport to Trondheim or the west coast pays only for large volumes of one model (Tesla does it); most cars go through Drammen or Oslo for preparation | Confirmed (2022) | [MT Logistikk, 11 Jan 2022](https://www.mtlogistikk.no/bilimport-drammen-havn-import/flere-nybiler-bor-ta-snarveien-til-vestkysten/630087) |
+| Tesla prepares and hands over about half its Norwegian cars at its own Drammen site, about one hour per car when the flow is good | Confirmed (2024) | [Bilbransje24, 5 Nov 2024](https://www.bilbransje24.no/nyheter/977952) |
+| Polestar cars land at Drammen (first Avis fleet cars) | Confirmed | [eletric-vehicles.com](https://eletric-vehicles.com/geely/polestar/polestar-partners-with-avis-in-norway-and-the-first-batch-off-55-vehicles-has-already-arrived/) |
+| Who does pre-delivery work and onward transport for Polestar in Norway | **Not found** | |
+| Transit times and departure frequencies by truck or train | **Not found** | |
+
+**Assumed:**
+
+- Østlandet (Oslo, Drammen, Fredrikstad, Hamar, Lillehammer, Sandefjord) is served by truck
+  directly from Drammen, usually within a day or two.
+- Kristiansand, Stavanger, Bergen, Ålesund, Trondheim, Bodø and Tromsø are served by train
+  to the nearest terminal (or a long truck run) plus a truck to the dealer. Waiting for a
+  full truck or the next train is likely the largest part of the time, so the far north
+  takes longest.
+- The estimate still uses one truck time for all of Norway (section 4); times per region
+  are issue #55.
+
 ## 4. Leg durations (defaults for the estimate config)
 
 Calendar days unless marked as work days. All values are **assumed** defaults built from the
@@ -300,6 +335,8 @@ Chinese ports through aisstream.io would show nothing, so the app does not do it
    but the forum blocks automated reading; the user could check it by hand.
 2. Whether car carriers still route via the Cape of Good Hope in late 2026.
 3. How cars travel from Zeebrugge to Sweden and Norway, and where the Nordic handover points are.
+   For Norway after Drammen, see section 3; still open: who handles Polestar's cars there
+   (pre-delivery work, truck or rail partner) and the real transit times to each region.
 4. The exact status labels in the Polestar app in Swedish and Norwegian.
 5. Whether the Polestar 4 coupé for Europe comes from Busan, Hangzhou Bay or both
    (section 8 confirms Hangzhou Bay), and from which Chinese port those cars sail.
