@@ -40,7 +40,8 @@ def zeebrugge_arrival(history: list[PositionUpdate], loaded: datetime) -> dateti
     """
     after = loaded + MIN_VOYAGE
     stops = [p for p in history if p.time >= after and in_zeebrugge(p) and _stopped(p)]
-    for first, second in zip(stops, stops[1:] + [None], strict=True):
-        if first.nav_status == MOORED or (second and second.time - first.time <= SAME_STOP):
-            return first.time
+    for i, stop in enumerate(stops):
+        nxt = stops[i + 1] if i + 1 < len(stops) else None
+        if stop.nav_status == MOORED or (nxt and nxt.time - stop.time <= SAME_STOP):
+            return stop.time
     return None
