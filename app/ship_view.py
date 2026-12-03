@@ -3,10 +3,11 @@ its live position, and the map data for the result page."""
 
 import os
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from functools import cache
 from pathlib import Path
 
+from app.ais.arrival import zeebrugge_arrival
 from app.ais.collector import data_dir
 from app.ais.matching import CHECKPOINTS, Confidence, ShipMatch, match_ships
 from app.ais.store import AisStore
@@ -49,6 +50,8 @@ class LiveShip:
     carrier: str | None = None
     schedule_url: str | None = None
     via: str | None = None  # the ship that takes over after a transhipment
+    # When the ship was seen lying still in Zeebrugge on this voyage (#39).
+    arrived: datetime | None = None
 
 
 @dataclass(frozen=True)
@@ -63,6 +66,7 @@ class ShipView:
     # When no ship is found yet: the next watched point the car's ship should pass, and when.
     next_checkpoint: tuple[str, date] | None = None
     origin: str = "KR"  # where the car was built: "KR" or "CN" (#37)
+    arrival_seen: bool = False  # sea_arrival is the arrival seen in AIS (#39)
 
     @property
     def origin_name(self) -> str:
@@ -119,7 +123,20 @@ def _loading(estimate: Estimate) -> tuple[date, bool] | None:
     return leg.start.likely, estimate.based_on != "loaded_on_ship"
 
 
-def _live_ship(match: ShipMatch, store: AisStore, others: int) -> LiveShip:
+def _arrived(store: AisStore | None, mmsi: int | None, after: datetime | None) -> datetime | None:
+    """When the ship arrived in Zeebrugge on the voyage that left after `after`."""
+    if store is None or not mmsi or after is None:
+        return None
+    return zeebrugge_arrival(store.history(mmsi, since=after), after)
+
+
+def _noon(day: date) -> datetime:
+    return datetime.combine(day, time(12), tzinfo=UTC)
+
+
+def _live_ship(
+    match: ShipMatch, store: AisStore, others: int, loaded_on: date | None = None
+) -> LiveShip:
     state = store.ship(match.mmsi)
     pos = state.position if state else None
     return LiveShip(
@@ -135,6 +152,7 @@ def _live_ship(match: ShipMatch, store: AisStore, others: int) -> LiveShip:
         destination=match.destination,
         vesselfinder_url=vesselfinder_url(match.mmsi, state.imo if state else None),
         others=others,
+        arrived=_arrived(store, match.mmsi, _noon(loaded_on) if loaded_on else None),
     )
 
 
@@ -182,12 +200,16 @@ def _scheduled_ship(match: ScheduledShip, store: AisStore | None, others: int) -
         carrier=CARRIER_NAMES[sailing.carrier],
         schedule_url=sailing.schedule_url(),
         via=None if sailing.direct else sailing.final_vessel,
+        arrived=_arrived(store, mmsi, sailing.departed),
     )
 
 
 def live_sea_arrival(ship: LiveShip, route: Route, now: datetime) -> date | None:
-    """Arrival in Zeebrugge: the carrier's scheduled date when the ship came from the
-    schedule; otherwise from the ship's live position and speed, if usable."""
+    """Arrival in Zeebrugge: the arrival seen in AIS when the ship has been there (#39);
+    else the carrier's scheduled date when the ship came from the schedule; otherwise from
+    the ship's live position and speed, if usable."""
+    if ship.arrived and ship.confidence != Confidence.LOW.value:
+        return ship.arrived.date()
     if ship.arrives and ship.confidence != Confidence.LOW.value:
         return ship.arrives
     if ship.confidence == Confidence.LOW.value or ship.lat is None or ship.seen is None:
@@ -256,21 +278,23 @@ def build_ship_view(
         elif store and not china:
             matches = match_ships(store, loaded_on, estimated=estimated)
             if matches:
-                ship = _live_ship(matches[0], store, len(matches) - 1)
-                alternatives = tuple(_live_ship(m, store, 0) for m in matches[1:])
+                ship = _live_ship(matches[0], store, len(matches) - 1, loaded_on)
+                alternatives = tuple(_live_ship(m, store, 0, loaded_on) for m in matches[1:])
     upcoming = None
     if ship is None and loading and not china:
         upcoming = next_checkpoint(loading[0], today, config.sea_route)
 
     now = datetime.combine(today, datetime.now(UTC).time(), tzinfo=UTC)
+    sea_arrival = live_sea_arrival(ship, route, now) if ship else None
     return ShipView(
         route=route,
         fraction=fraction,
         estimated_position=route.point_at(fraction),
         stage=stage,
         ship=ship,
-        sea_arrival=live_sea_arrival(ship, route, now) if ship else None,
+        sea_arrival=sea_arrival,
         alternatives=alternatives,
         next_checkpoint=upcoming,
         origin=origin,
+        arrival_seen=bool(sea_arrival and ship.arrived and sea_arrival == ship.arrived.date()),
     )

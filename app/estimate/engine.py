@@ -156,11 +156,13 @@ def estimate(
     data: EstimateInput,
     config: Config | None = None,
     sea_arrival: date | None = None,
+    sea_arrival_seen: bool = False,
 ) -> Estimate:
     """Estimate the journey from the latest known milestone to pickup at the dealer.
 
     `sea_arrival` is the arrival in Zeebrugge worked out from a likely ship's live position.
     When given, it replaces the typical sea time (only while the car is not past the sea leg).
+    `sea_arrival_seen` means the ship was seen arriving there in AIS, not predicted (#39).
     """
     config = config or load_config()
     _validate(data, config)
@@ -200,7 +202,8 @@ def estimate(
         if sea_arrival and sea_arrival >= departed.earliest:
             in_zeebrugge = DateRange.exact(sea_arrival)
             legs.append(LegEstimate(Leg.SEA, departed, in_zeebrugge))
-            notes.append("sea_arrival_from_live_ship")
+            seen = "sea_arrival_seen_in_ais" if sea_arrival_seen else "sea_arrival_from_live_ship"
+            notes.append(seen)
         else:
             sea_name = sea_leg_name(config, data)
             in_zeebrugge = add(Leg.SEA, departed, config.legs[sea_name])
