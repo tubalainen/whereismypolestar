@@ -1,5 +1,6 @@
 """Issue #39: the likely ship's actual arrival in Zeebrugge, seen in AIS."""
 
+from dataclasses import replace
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
@@ -12,8 +13,8 @@ from app.ais.messages import PositionUpdate, VoyageUpdate
 from app.ais.store import AisStore
 from app.estimate.engine import EstimateInput, Leg, Milestones, estimate
 from app.estimate.route import load_route
-from app.main import app, today
-from app.ship_view import LiveShip, live_sea_arrival
+from app.main import app, position, today
+from app.ship_view import LiveShip, ShipView, live_sea_arrival
 from app.timeline import build_timeline
 
 SUV = "polestar-4-suv"
@@ -93,6 +94,7 @@ def test_seen_arrival_is_noted_in_the_estimate_and_timeline():
     assert "sea_arrival_from_live_ship" not in result.notes
     step = next(s for s in build_timeline(result, "SE", date(2026, 11, 30)).steps if s.key == "sea")
     assert "arrived in Zeebrugge" in step.description
+    assert "most likely been unloaded" in step.description
 
 
 # --- page --------------------------------------------------------------------------------
@@ -128,3 +130,47 @@ def test_result_page_shows_the_arrival_seen_in_ais(client, store):
     assert "HOEGH AUSTRALIS" in html
     assert "Arrived in Zeebrugge" in html and "seen in ship tracking data" in html
     assert "seen arriving in Zeebrugge in ship tracking data (AIS)" in html
+    # #59: say plainly that the ship is in, and stop pointing at it.
+    assert "most likely been unloaded" in html
+    assert "Follow HOEGH AUSTRALIS on VesselFinder" not in html
+    assert "<dt>Speed</dt>" not in html and "<dt>Last seen</dt>" not in html
+
+
+# --- #59: an arrived ship is no longer followed, the others still are -------------------
+
+
+def view(ship, alternatives, arrival_seen=True):
+    route = load_route("cape")
+    return ShipView(
+        route=route,
+        fraction=1.0,
+        estimated_position=route.points[-1],
+        stage="after",
+        ship=ship,
+        sea_arrival=date(2026, 12, 1) if arrival_seen else None,
+        alternatives=alternatives,
+        arrival_seen=arrival_seen,
+    )
+
+
+def named(name, arrived=None, lat=40.0):
+    return replace(ship(arrived=arrived), name=name, lat=lat)
+
+
+def test_arrived_ship_and_arrived_alternatives_leave_the_map():
+    v = view(
+        named("MORNING PRIDE", arrived=day(12, 1)),
+        (named("ARCTIC TERN"), named("GLOVIS SUN", arrived=day(11, 30))),
+    )
+    assert [s.name for s in v.still_at_sea] == ["ARCTIC TERN"]
+    assert [s.name for s in v.arrived_too] == ["GLOVIS SUN"]
+    data = v.map_data()
+    assert data["ship"] is None
+    assert [o["name"] for o in data["others"]] == ["ARCTIC TERN"]
+    # Not arrived yet: the likely ship stays on the map.
+    assert view(named("MORNING PRIDE"), (), arrival_seen=False).map_data()["ship"]
+
+
+def test_position_has_hemispheres():
+    assert position(51.335, 3.205) == "51.3° N, 3.2° E"
+    assert position(-34.36, -18.47) == "34.4° S, 18.5° W"
