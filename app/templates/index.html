@@ -105,7 +105,8 @@
             {% if s.seen %}<div><dt>Last seen</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} · {{ '%.1f' | format(s.lat) }}, {{ '%.1f' | format(s.lon) }}{% endif %}</dd></div>{% endif %}
             {% if s.speed_kn %}<div><dt>Speed</dt><dd>{{ '%.1f' | format(s.speed_kn) }} knots</dd></div>{% endif %}
             {% if s.destination and not s.arrives %}<div><dt>Destination</dt><dd>{{ s.destination }}</dd></div>{% endif %}
-            {% if v.sea_arrival %}<div><dt>Arrives in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">({% if s.arrives %}{{ s.carrier }} schedule{% else %}from its live position{% endif %})</small></dd></div>{% endif %}
+            {% if v.arrival_seen %}<div><dt>Arrived in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">(seen in ship tracking data)</small></dd></div>
+            {% elif v.sea_arrival %}<div><dt>Arrives in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">({% if s.arrives %}{{ s.carrier }} schedule{% else %}from its live position{% endif %})</small></dd></div>{% endif %}
           </dl>
           <p><a class="ext" href="{{ s.vesselfinder_url }}" target="_blank" rel="noopener">Follow {{ s.name }} on VesselFinder ↗</a></p>
           {% if s.schedule_url %}<p><a class="ext" href="{{ s.schedule_url }}" target="_blank" rel="noopener">See the sailing in the {{ s.carrier }} schedule ↗</a></p>{% endif %}
@@ -175,6 +176,7 @@
           <p>The estimate starts from {{ t.based_on }}, the latest date you entered, and adds a typical time for each step:</p>
           <ul>
             {% for line in t.assumptions %}<li>{{ line }}</li>{% endfor %}
+            {% if "sea_arrival_seen_in_ais" in t.notes %}<li>The sea leg ends on the day the likely ship was seen arriving in Zeebrugge in ship tracking data (AIS).</li>{% endif %}
             {% if "sea_arrival_from_live_ship" in t.notes %}{% if ship_view and ship_view.ship and ship_view.ship.arrives %}<li>The sea leg ends on the likely ship's arrival in Zeebrugge from the {{ ship_view.ship.carrier }} sailing schedule, instead of the typical sailing time.</li>{% else %}<li>The sea leg uses the likely ship's live position and speed instead of the typical sailing time.</li>{% endif %}{% endif %}
           </ul>
           <p>These times come from public sources about how Polestars are shipped, and some are our own assumptions.

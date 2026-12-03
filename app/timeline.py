@@ -171,6 +171,8 @@ def build_timeline(
         title, description = _texts(
             leg.leg, country, estimate.based_on, config.dealer_work_days, china
         )
+        if leg.leg is Leg.SEA and "sea_arrival_seen_in_ais" in estimate.notes:
+            description += " The ship has arrived in Zeebrugge (seen in ship tracking data)."
         if today >= leg.end.likely:
             state = StepState.DONE
         elif today >= leg.start.likely:

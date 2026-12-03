@@ -115,7 +115,9 @@ async def post_estimate(
     )
     if view and view.sea_arrival:
         # A likely ship with a recent position: its own arrival replaces the typical sea time.
-        result.estimate = run_estimate(result.input, sea_arrival=view.sea_arrival)
+        result.estimate = run_estimate(
+            result.input, sea_arrival=view.sea_arrival, sea_arrival_seen=view.arrival_seen
+        )
         view = build_ship_view(result.estimate, current_date, store, keep=view, origin=origin)
     timeline = build_timeline(result.estimate, result.country, current_date)
     return _render(request, result, timeline, ship_view=view)
