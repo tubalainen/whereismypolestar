@@ -200,6 +200,38 @@ A 10-minute live probe through aisstream.io on 2026-11-30 (issue #17), with boxe
   (`app/ais/watch.toml`).
 - aisstream.io allows 3 connections per account and 200 MMSIs per subscription.
 
+### Short-sea leg: Zeebrugge to Sweden and Norway (2026-12-03, #40)
+
+A second 10-minute probe on 2026-12-03 covered the Nordic end of the trip. Every area had
+coverage:
+
+| Area | Box (centre, half lat × half lon) | Position reports | Ships |
+|---|---|---|---|
+| Gothenburg | 57.69, 11.85 (0.10 × 0.20) | 237 | 94 |
+| Skagen | 57.80, 10.70 (0.25 × 0.50) | 75 | 38 |
+| Kattegat (Læsø) | 57.20, 11.30 (0.30 × 0.50) | 65 | 27 |
+| Øresund (Helsingør) | 56.03, 12.62 (0.12 × 0.20) | 64 | 22 |
+| Outer Oslofjord | 59.10, 10.60 (0.20 × 0.30) | 45 | 24 |
+| Wallhamn (Tjörn) | 58.01, 11.70 (0.10 × 0.20) | 16 | 12 |
+| Malmö | 55.62, 12.98 (0.08 × 0.15) | 14 | 8 |
+| Drammen | 59.74, 10.22 (0.10 × 0.20) | 6 | 3 |
+
+- Seen: GRANDE MICHIGAN (Grimaldi) at Wallhamn with destination `DKEBJ>SEWAL` (previous
+  port first, so only the part after the last `>` names where it is going); DFDS
+  FLANDRIA SEAWAYS in Zeebrugge with the route text `GOT-ZEE-GOT`; UECC AUTO ECO leaving
+  Zeebrugge for `SEMMA` (Malmö).
+- Wallhamn's UN/LOCODE is `SEWAL`. The app reads `SEGOT`, `SEWAL`, `NODRM` and `SEMMA` and
+  free-text names (`app/ais/shortsea.py`), but no bare three-letter codes like `GOT`.
+- A `NORDIC ` name prefix also matched the ferry NORDIC PEARL, so UECC's NORDIC RAY is
+  listed as an exact name in `watch.toml`.
+- All eight boxes are now in `watch.toml`, on the port watcher's one connection (no new
+  connection). Arrivals count in the four ports (Gothenburg, Wallhamn, Drammen, Malmö);
+  the four sea points only show that a ship passed.
+- A third aisstream.io connection from the lab server was refused with HTTP 429 at the
+  handshake while the `main` copy held its 2 connections, although the account should
+  allow 3 (the cause, for example a per-IP limit, is not confirmed). The probe ran with
+  `main`'s collector paused, and test copies run with `AIS_COLLECTOR=off`.
+
 ## 8. China-built cars (#37)
 
 Researched 2026-12-03. Same labels as above; **Confirmed (carrier data)** means read from

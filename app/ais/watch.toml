@@ -1,5 +1,5 @@
 # Port areas watched for car carriers, and how car carriers are recognised.
-# See docs/shipping-research.md (sections 2 and 6) and issue #17.
+# See docs/shipping-research.md (sections 2, 6 and 7) and issues #17 and #40.
 
 [follow]
 # Car carriers found in a port are followed worldwide until not heard from for this long.
@@ -63,6 +63,66 @@ lon = 1.50
 half_lat = 0.40
 half_lon = 0.80
 
+# The short-sea leg from Zeebrugge to Sweden and Norway (#40). Probe 2026-12-03, position
+# reports in 10 min: Gothenburg 237, Skagen 75, Kattegat 65, Oresund 64, outer Oslofjord
+# 45, Wallhamn 16, Malmo 14, Drammen 6. Ports where cars are unloaded:
+[[areas]]
+name = "Gothenburg"
+lat = 57.69
+lon = 11.85
+half_lat = 0.10
+half_lon = 0.20
+
+[[areas]]
+name = "Wallhamn"
+lat = 58.01
+lon = 11.70
+half_lat = 0.10
+half_lon = 0.20
+
+[[areas]]
+name = "Drammen"
+lat = 59.74
+lon = 10.22
+half_lat = 0.10
+half_lon = 0.20
+
+[[areas]]
+name = "Malmö"
+lat = 55.62
+lon = 12.98
+half_lat = 0.08
+half_lon = 0.15
+
+# ... and sea points on the way there.
+[[areas]]
+name = "Outer Oslofjord"
+lat = 59.10
+lon = 10.60
+half_lat = 0.20
+half_lon = 0.30
+
+[[areas]]
+name = "Skagen"
+lat = 57.80
+lon = 10.70
+half_lat = 0.25
+half_lon = 0.50
+
+[[areas]]
+name = "Kattegat"
+lat = 57.20
+lon = 11.30
+half_lat = 0.30
+half_lon = 0.50
+
+[[areas]]
+name = "Øresund"
+lat = 56.03
+lon = 12.62
+half_lat = 0.12
+half_lon = 0.20
+
 # AIS reports car carriers as plain "cargo", like container and bulk ships of the same
 # size, so they are recognised by the naming patterns of car-carrier operators. A live
 # 10-minute probe in Zeebrugge (2026-11-30) found 10 cargo ships over 150 m: 4 car
@@ -94,4 +154,7 @@ known = [
   "TIRRANNA", "TAIPAN", "TAMERLANE", "TARAGO", "TOLEDO", "TOREADOR", "TALIA", "FIDELIO",
   "FAUST", "MANON", "MIGNON", "TURANDOT", "OTELLO", "PARSIFAL", "SALOME", "ELEKTRA",
   "TOSCA", "OBERON", "ORFEO", "CARMEN", "RIGOLETTO", "NABUCCO",
+  # UECC short-sea ship (#40). Exact: a "NORDIC " prefix would also match ferries such
+  # as NORDIC PEARL.
+  "NORDIC RAY",
 ]
