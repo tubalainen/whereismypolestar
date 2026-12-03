@@ -137,8 +137,7 @@ have changed.
   to the nearest terminal (or a long truck run) plus a truck to the dealer. Waiting for a
   full truck or the next train is likely the largest part of the time, so the far north
   takes longest.
-- The estimate still uses one truck time for all of Norway (section 4); times per region
-  are issue #55.
+- The truck time depends on the city's region (`cities.toml`), see section 4 (#55).
 
 ## 4. Leg durations (defaults for the estimate config)
 
@@ -156,7 +155,10 @@ facts above; tune them as real deliveries are reported.
 | Zeebrugge → Drammen: waiting for a sailing + crossing | 2 | 4 | 8 | Assumed; short-sea car carrier |
 | In port: Gothenburg / Wallhamn / Drammen | 0 / 1 / 1 | 1 / 2 / 2 | 3 / 4 / 5 | Assumed; unloading, storage, waiting for a truck (pre-delivery work in Drammen) |
 | Truck to the handover point, Sweden (from Gothenburg / Wallhamn) | 1 | 1 | 3 | Assumed |
-| Truck to the handover point, Norway (from Drammen / Gothenburg) | 1 / 1 | 1 / 2 | 4 / 4 | Assumed |
+| Truck to the handover point, Norway (from Drammen / Gothenburg), city's region unknown | 1 / 1 | 1 / 2 | 4 / 4 | Assumed |
+| Truck, Norway, Østlandet (from Drammen / Gothenburg) | 1 / 1 | 1 / 2 | 3 / 4 | Assumed (#55) |
+| Truck, Norway, Sør- og Vestlandet and Trøndelag (from Drammen / Gothenburg) | 1 / 1 | 2 / 2 | 5 / 5 | Assumed (#55): train or long truck run, then a truck |
+| Truck, Norway, Nord-Norge (from Drammen / Gothenburg) | 2 / 2 | 4 / 4 | 8 / 8 | Assumed (#55): train to Bodø or Narvik, then a truck |
 | At dealer: detailing and pickup scheduling | 5 work days | 5 work days | 5 work days | Product decision |
 
 After Zeebrugge, the typical total is 3 + 1 + 1 = 5 days for Sweden (via Gothenburg) and

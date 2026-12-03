@@ -84,6 +84,7 @@ class EstimateInput:
     country: str
     milestones: Milestones
     city: str | None = None
+    region: str | None = None  # the city's region, for the truck time (#55)
     plant_country: str | None = None  # "KR" or "CN" when known from the VIN (#33)
     plant_code: str | None = None  # the VIN's plant code, e.g. "F" for Hangzhou Bay (#37)
 
@@ -114,6 +115,11 @@ class Port:
     short_sea: Days
     port: Days
     truck: dict[str, Days]  # per country
+    # Per country and region (e.g. NO -> "Nord-Norge"), replacing `truck` for cities in it.
+    truck_regions: dict[str, dict[str, Days]] = field(default_factory=dict)
+
+    def truck_days(self, country: str, region: str | None = None) -> Days:
+        return self.truck_regions.get(country, {}).get(region, self.truck[country])
 
 
 @dataclass(frozen=True)
@@ -128,16 +134,21 @@ class Config:
     def ports_for(self, country: str) -> list[Port]:
         return [self.ports[key] for key in self.countries[country]]
 
-    def after_zeebrugge(self, country: str) -> dict[Leg, Days]:
+    def regions(self, country: str) -> list[str]:
+        """The regions with their own truck time in the country (the same in every port)."""
+        return list(self.ports_for(country)[0].truck_regions.get(country, {}))
+
+    def after_zeebrugge(self, country: str, region: str | None = None) -> dict[Leg, Days]:
         """[min, typical, max] per leg after Zeebrugge, over the country's ports.
 
         Typical comes from the first (most likely) port; min and max cover every port.
+        The truck time is the region's when the region has one, else the country's.
         """
         ports = self.ports_for(country)
         per_leg = {
             Leg.SHORT_SEA: [p.short_sea for p in ports],
             Leg.NORDIC_PORT: [p.port for p in ports],
-            Leg.TRUCK: [p.truck[country] for p in ports],
+            Leg.TRUCK: [p.truck_days(country, region) for p in ports],
         }
         return {
             leg: (min(d[0] for d in days), days[0][1], max(d[2] for d in days))
@@ -158,6 +169,10 @@ def _port(key: str, raw: dict) -> Port:
         _days(raw["short_sea"], f"ports.{key}.short_sea"),
         _days(raw["port"], f"ports.{key}.port"),
         {c: _days(v, f"ports.{key}.truck.{c}") for c, v in raw["truck"].items()},
+        {
+            c: {r: _days(v, f"ports.{key}.truck_regions.{c}.{r}") for r, v in regions.items()}
+            for c, regions in raw.get("truck_regions", {}).items()
+        },
     )
 
 
@@ -173,6 +188,9 @@ def parse_config(raw: dict) -> Config:
                 raise ValueError(f"countries.{country}: unknown port {key!r}")
             if country not in ports[key].truck:
                 raise ValueError(f"ports.{key}.truck has no time for {country}")
+        regions = [set(ports[key].truck_regions.get(country, {})) for key in keys]
+        if any(r != regions[0] for r in regions):
+            raise ValueError(f"countries.{country}: every port needs the same truck regions")
     if raw["sea_route"] not in ("cape", "suez"):
         raise ValueError("sea_route must be 'cape' or 'suez'")
     return Config(
@@ -200,6 +218,8 @@ def _validate(data: EstimateInput, config: Config) -> None:
         raise EstimateError(f"Unknown model: {data.model}")
     if data.country not in SUPPORTED_COUNTRIES or data.country not in config.countries:
         raise EstimateError(f"Unsupported country: {data.country}")
+    if data.region is not None and data.region not in config.regions(data.country):
+        raise EstimateError(f"Unknown region for {data.country}: {data.region}")
     known = data.milestones.known()
     if not known:
         raise EstimateError("At least one milestone date is needed")
@@ -289,7 +309,7 @@ def estimate(
             if sea_name == "sea_china":
                 notes.append("sea_from_china")
         at = add(Leg.ZEEBRUGGE, in_zeebrugge, config.legs["zeebrugge_processing"])
-        for leg, days in config.after_zeebrugge(data.country).items():
+        for leg, days in config.after_zeebrugge(data.country, data.region).items():
             if leg is Leg.SHORT_SEA and short_sea_sailings:
                 end = by_sailing(at, days, short_sea_sailings)
                 legs.append(LegEstimate(leg, at, end))
