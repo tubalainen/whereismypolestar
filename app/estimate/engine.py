@@ -208,17 +208,40 @@ def _validate(data: EstimateInput, config: Config) -> None:
             raise EstimateError(f"{later_name} ({later}) is before {earlier_name} ({earlier})")
 
 
+def by_sailing(ready: DateRange, days: Days, sailings: list[tuple[date, date]]) -> DateRange:
+    """When the car reaches the Nordic port: for each of the earliest, likely and latest
+    day it is ready in Zeebrugge, the arrival of the first sailing leaving on or after it.
+    Without such a sailing, the configured [min, typical, max] days are used for that bound.
+    """
+    fallback = ready.plus_days(days)
+
+    def first(day: date, default: date) -> date:
+        return next((arr for dep, arr in sorted(sailings) if dep >= day), default)
+
+    bounds = sorted(
+        (
+            first(ready.earliest, fallback.earliest),
+            first(ready.likely, fallback.likely),
+            first(ready.latest, fallback.latest),
+        )
+    )
+    return DateRange(*bounds)
+
+
 def estimate(
     data: EstimateInput,
     config: Config | None = None,
     sea_arrival: date | None = None,
     sea_arrival_seen: bool = False,
+    short_sea_sailings: list[tuple[date, date]] | None = None,
 ) -> Estimate:
     """Estimate the journey from the latest known milestone to pickup at the dealer.
 
     `sea_arrival` is the arrival in Zeebrugge worked out from a likely ship's live position.
     When given, it replaces the typical sea time (only while the car is not past the sea leg).
     `sea_arrival_seen` means the ship was seen arriving there in AIS, not predicted (#39).
+    `short_sea_sailings` are (Zeebrugge departure, Nordic arrival) pairs for the country's
+    ports (#42): the short-sea leg then ends with the first sailing the car can catch.
     """
     config = config or load_config()
     _validate(data, config)
@@ -267,7 +290,13 @@ def estimate(
                 notes.append("sea_from_china")
         at = add(Leg.ZEEBRUGGE, in_zeebrugge, config.legs["zeebrugge_processing"])
         for leg, days in config.after_zeebrugge(data.country).items():
-            at = add(leg, at, days)
+            if leg is Leg.SHORT_SEA and short_sea_sailings:
+                end = by_sailing(at, days, short_sea_sailings)
+                legs.append(LegEstimate(leg, at, end))
+                notes.append("short_sea_from_schedule")
+                at = end
+            else:
+                at = add(leg, at, days)
         at_handover_point = at
 
     pickup = at_handover_point.plus_work_days(config.dealer_work_days, data.country)

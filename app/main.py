@@ -14,12 +14,14 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from app.ais.collector import start_collector
+from app.estimate.engine import Leg
 from app.estimate.engine import estimate as run_estimate
+from app.nordic import SHOWN, NordicSailing, nordic_sailings
 from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, models
 from app.schedule import open_schedule, start_schedule_refresh
 from app.ship_view import ShipView, build_ship_view, open_store
 from app.timeline import RESEARCH_URL, Timeline, build_timeline
-from app.uecc import start_uecc_refresh
+from app.uecc import open_uecc, start_uecc_refresh
 
 BASE_DIR = Path(__file__).resolve().parent
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -62,6 +64,7 @@ def _render(
     timeline: Timeline | None = None,
     status_code: int = 200,
     ship_view: ShipView | None = None,
+    nordic: list[NordicSailing] | None = None,
 ) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
@@ -75,6 +78,7 @@ def _render(
             "ship_view": ship_view,
             "map_data": ship_view.map_data() if ship_view else None,
             "research_url": RESEARCH_URL,
+            "nordic": (nordic or [])[:SHOWN],
         },
         status_code=status_code,
     )
@@ -115,11 +119,21 @@ async def post_estimate(
         if origin == "CN" and plant.code != "F"
         else build_ship_view(result.estimate, current_date, store, schedule=schedule, origin=origin)
     )
+    sea = {}
     if view and view.sea_arrival:
         # A likely ship with a recent position: its own arrival replaces the typical sea time.
-        result.estimate = run_estimate(
-            result.input, sea_arrival=view.sea_arrival, sea_arrival_seen=view.arrival_seen
-        )
+        sea = {"sea_arrival": view.sea_arrival, "sea_arrival_seen": view.arrival_seen}
+        result.estimate = run_estimate(result.input, **sea)
         view = build_ship_view(result.estimate, current_date, store, keep=view, origin=origin)
+    # The short-sea sailings the car can catch once it is ready in Zeebrugge (#42).
+    zeebrugge = next((leg for leg in result.estimate.legs if leg.leg is Leg.ZEEBRUGGE), None)
+    nordic = (
+        nordic_sailings(open_uecc(), store, result.country, zeebrugge.end.earliest)
+        if zeebrugge
+        else []
+    )
+    if nordic:
+        pairs = [(s.zeebrugge, s.arrives) for s in nordic]
+        result.estimate = run_estimate(result.input, **sea, short_sea_sailings=pairs)
     timeline = build_timeline(result.estimate, result.country, current_date)
-    return _render(request, result, timeline, ship_view=view)
+    return _render(request, result, timeline, ship_view=view, nordic=nordic)

@@ -145,6 +145,20 @@
         {% endif %}
       </div>
 
+      {% if nordic %}
+      <div class="card nordic-card">
+        <h2>Possible ships to {{ "Sweden" if form.country == "SE" else "Norway" }}</h2>
+        <p class="muted small">Sailings from Zeebrugge that your car could take once it is ready. Which ship it gets is not known.</p>
+        <ul class="nordic-sailings">
+          {% for s in nordic %}
+          <li><strong>{{ s.vessel }}</strong>{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}<br>
+            Leaves Zeebrugge {{ s.zeebrugge | nice_date }}, {% if s.live == "arrived" %}arrived in {{ s.port }} {{ s.arrives | nice_date }} <small class="muted">(seen in ship tracking data)</small>{% elif s.live == "eta" %}due in {{ s.port }} {{ s.arrives | nice_date }} <small class="muted">(the ship's own ETA)</small>{% else %}due in {{ s.port }} {{ s.arrives | nice_date }}{% if s.tentative %} <small class="muted">(to be confirmed)</small>{% endif %}{% endif %}</li>
+          {% endfor %}
+        </ul>
+        <p class="muted small">From UECC's tentative sailing schedule{% if nordic[0].issued %} of {{ nordic[0].issued | nice_date }}{% endif %}.</p>
+      </div>
+      {% endif %}
+
       <div class="card timeline-card">
         <h2>Timeline</h2>
         {% if t.steps %}
@@ -176,6 +190,7 @@
           <p>The estimate starts from {{ t.based_on }}, the latest date you entered, and adds a typical time for each step:</p>
           <ul>
             {% for line in t.assumptions %}<li>{{ line }}</li>{% endfor %}
+            {% if "short_sea_from_schedule" in t.notes %}<li>The ship to {{ "Sweden" if form.country == "SE" else "Norway" }} is the first sailing in UECC's schedule that leaves Zeebrugge after your car is ready, instead of the typical waiting and crossing time.</li>{% endif %}
             {% if "sea_arrival_seen_in_ais" in t.notes %}<li>The sea leg ends on the day the likely ship was seen arriving in Zeebrugge in ship tracking data (AIS).</li>{% endif %}
             {% if "sea_arrival_from_live_ship" in t.notes %}{% if ship_view and ship_view.ship and ship_view.ship.arrives %}<li>The sea leg ends on the likely ship's arrival in Zeebrugge from the {{ ship_view.ship.carrier }} sailing schedule, instead of the typical sailing time.</li>{% else %}<li>The sea leg uses the likely ship's live position and speed instead of the typical sailing time.</li>{% endif %}{% endif %}
           </ul>
