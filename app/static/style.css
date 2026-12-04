@@ -13,7 +13,7 @@
   --accent-text: #7a5f26;   /* accent used as text */
   --ok: #2e6b31;
   --danger: #b03a2e;
-  --control: #8a8a88;       /* borders of inputs and selects */
+  --control: #828280;       /* borders of inputs and selects */
   --surface: color-mix(in srgb, var(--fg) 4%, var(--bg));
   --line: color-mix(in srgb, var(--fg) 14%, transparent);
   --line-soft: color-mix(in srgb, var(--fg) 20%, transparent);

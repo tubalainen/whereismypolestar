@@ -60,5 +60,6 @@ def test_page_metadata_says_unofficial():
     # #9: the disclaimer is in the page metadata as well as in the footer.
     for path in ("/", "/how-it-works"):
         html = client.get(path).text
-        description = html.split('<meta name="description" content="')[1].split('"')[0]
-        assert "Unofficial" in description and "Not affiliated with Polestar" in description, path
+        description = html.split('<meta name="description" content="')[1].split('"')[0].lower()
+        assert "unofficial" in description, path
+        assert "not affiliated with polestar" in description, path
