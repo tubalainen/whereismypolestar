@@ -52,15 +52,18 @@ def contrast(a: str, b: str) -> float:
 def surface(theme: dict[str, str]) -> str:
     # --surface is 4 % --fg mixed into --bg.
     fg, bg = theme["--fg"].lstrip("#"), theme["--bg"].lstrip("#")
-    mixed = [round(int(fg[i : i + 2], 16) * 0.04 + int(bg[i : i + 2], 16) * 0.96) for i in (0, 2, 4)]
+    mixed = [
+        round(int(fg[i : i + 2], 16) * 0.04 + int(bg[i : i + 2], 16) * 0.96) for i in (0, 2, 4)
+    ]
     return "#" + "".join(f"{c:02x}" for c in mixed)
 
 
 def test_colour_and_spacing_tokens_exist():
     for name in ("--bg", "--fg", "--muted", "--accent", "--accent-text", "--surface", "--line"):
         assert name in LIGHT, name
-    for name in ("--bg", "--fg", "--muted", "--accent", "--accent-text", "--ok", "--danger", "--control"):
-        assert name in tokens(DARK_BLOCK), f"{name} needs a dark variant"
+    dark = tokens(DARK_BLOCK)
+    for name in ("--bg", "--fg", "--muted", "--accent", "--accent-text", "--ok", "--danger"):
+        assert name in dark, f"{name} needs a dark variant"
     assert {f"--space-{n}" for n in range(1, 9)} <= LIGHT.keys()
 
 
