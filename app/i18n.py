@@ -72,6 +72,11 @@ class Msg(str):
         return text
 
 
+def place(name: str) -> Msg:
+    """A port or city by its English name, e.g. "Gothenburg" (Göteborg in sv and nb)."""
+    return Msg(f"place.{name}")
+
+
 @dataclass(frozen=True)
 class Translator:
     lang: str
@@ -95,6 +100,7 @@ class Translator:
         return pattern.format(**args)
 
     def param(self, value: object) -> str:
+        """A value in this language; text that is not a Msg (a ship's name) stays as it is."""
         if isinstance(value, Msg):
             return self(value)
         if isinstance(value, datetime):

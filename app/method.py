@@ -7,7 +7,7 @@ from dataclasses import dataclass
 
 from app.ais.matching import CHECKPOINTS, checkpoint_name
 from app.estimate.engine import Config, Days, Leg, load_config
-from app.i18n import Either, Msg
+from app.i18n import Either, Msg, place
 from app.timeline import COUNTRY_NAMES
 
 
@@ -91,7 +91,7 @@ def country_routes(config: Config) -> list[CountryRoute]:
         routes.append(
             CountryRoute(
                 name,
-                Either(p.name for p in config.ports_for(country)),
+                Either(place(p.name) for p in config.ports_for(country)),
                 [
                     MethodStep(
                         Msg("timeline.short_sea.title", country=name),

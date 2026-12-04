@@ -5,7 +5,7 @@ from datetime import date
 from enum import StrEnum
 
 from app.estimate.engine import Config, Estimate, Leg, load_config
-from app.i18n import Either, Msg
+from app.i18n import Either, Msg, place
 
 COUNTRY_NAMES = {"SE": Msg("country.SE"), "NO": Msg("country.NO")}
 
@@ -88,7 +88,7 @@ def build_progress(steps: list[Step], pickup: date, today: date) -> Progress | N
 
 def _texts(leg: Leg, country: str, config: Config, china: bool = False) -> tuple[Msg, Msg]:
     country_name = COUNTRY_NAMES[country]
-    ports = Either(port.name for port in config.ports_for(country))
+    ports = Either(place(port.name) for port in config.ports_for(country))
     where = Msg("country.CN") if china else Msg("country.KR")
     if leg is Leg.BEFORE_SHIP:
         return (
@@ -154,11 +154,11 @@ def _assumptions(
         ports = Msg(
             "assumptions.ports_or",
             country=country_name,
-            first=first.name,
-            others=Either(p.name for p in others),
+            first=place(first.name),
+            others=Either(place(p.name) for p in others),
         )
     else:
-        ports = Msg("assumptions.ports", country=country_name, first=first.name)
+        ports = Msg("assumptions.ports", country=country_name, first=place(first.name))
     spans = {
         "ports": ports,
         "short_sea": span(Leg.SHORT_SEA),

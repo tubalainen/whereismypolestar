@@ -13,7 +13,7 @@ from app.ais.matching import CHECKPOINTS, Confidence, ShipMatch, checkpoint_name
 from app.ais.store import AisStore
 from app.estimate.engine import Config, Estimate, Leg, load_config
 from app.estimate.route import Route, load_route
-from app.i18n import Msg
+from app.i18n import Msg, place
 from app.schedule import (
     CARRIER_NAMES,
     CHINA_ORIGINS,
@@ -205,7 +205,7 @@ def _scheduled_ship(match: ScheduledShip, store: AisStore | None, others: int) -
         lon=pos.lon if pos else None,
         seen=pos.time if pos else None,
         speed_kn=pos.sog if pos else None,
-        destination="Zeebrugge",
+        destination=place("Zeebrugge"),
         vesselfinder_url=vesselfinder_url(mmsi or 0, sailing.imo),
         others=others,
         departed=sailing.departed.date(),

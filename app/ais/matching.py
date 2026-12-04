@@ -14,7 +14,7 @@ from app.ais.collector import candidates
 from app.ais.messages import PositionUpdate
 from app.ais.store import AisStore, ShipState
 from app.estimate.route import load_route
-from app.i18n import Msg
+from app.i18n import Msg, place
 
 
 @dataclass(frozen=True)
@@ -126,13 +126,13 @@ def port_calls(history: list[PositionUpdate]) -> list[PortCall]:
     return calls
 
 
-def europe_destination(raw: str | None) -> str | None:
+def europe_destination(raw: str | None) -> Msg | None:
     if not raw:
         return None
     text = raw.upper()
     for key, name in EUROPE_DESTINATIONS.items():
         if key in text:
-            return name
+            return place(name)
     return None
 
 

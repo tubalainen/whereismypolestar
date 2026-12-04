@@ -41,6 +41,13 @@ CN = "Kina"
 
 [place]
 korea = "Korea"
+"Antwerp" = "Antwerpen"
+"Bremerhaven" = "Bremerhaven"
+"Drammen" = "Drammen"
+"Gothenburg" = "Göteborg"
+"Southampton" = "Southampton"
+"Wallhamn (Tjörn)" = "Wallhamn (Tjörn)"
+"Zeebrugge" = "Zeebrugge"
 
 [checkpoint]
 "Singapore Strait" = "Singaporestredet"

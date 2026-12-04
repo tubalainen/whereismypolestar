@@ -109,7 +109,7 @@
             {% if s.via %}<div><dt>{{ _("ship.changes_ship") }}</dt><dd>{{ _("ship.changes_to", via=s.via) }}</dd></div>{% endif %}
             {% if s.seen %}<div><dt>{{ _("ship.last_seen") }}</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} <small class="muted">· {{ _("ship.at_position", position=_.position(s.lat, s.lon)) }}</small>{% endif %}</dd></div>{% endif %}
             {% if s.speed_kn %}<div><dt>{{ _("ship.speed") }}</dt><dd>{{ _("ship.knots", speed=s.speed_kn) }}</dd></div>{% endif %}
-            {% if s.destination and not s.arrives %}<div><dt>{{ _("ship.destination") }}</dt><dd>{{ s.destination }}</dd></div>{% endif %}
+            {% if s.destination and not s.arrives %}<div><dt>{{ _("ship.destination") }}</dt><dd>{{ _.param(s.destination) }}</dd></div>{% endif %}
             {% if v.sea_arrival %}<div><dt>{{ _("ship.arrives_in_zeebrugge") }}</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">{% if s.arrives %}{{ _("ship.from_schedule", carrier=s.carrier) }}{% else %}{{ _("ship.from_live_position") }}{% endif %}</small></dd></div>{% endif %}
           </dl>
           <p><a class="ext" href="{{ s.vesselfinder_url }}" target="_blank" rel="noopener">{{ _("ship.follow_on_vesselfinder", name=s.name) }}</a></p>

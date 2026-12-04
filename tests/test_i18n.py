@@ -11,11 +11,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app import main as main_module
-from app.ais.matching import CHECKPOINTS
+from app.ais.matching import CHECKPOINTS, EUROPE_DESTINATIONS
 from app.ais.messages import PositionUpdate, VoyageUpdate
 from app.ais.store import AisStore
+from app.estimate.engine import load_config
 from app.i18n import LANGUAGES, Msg, catalog, from_accept_language, pick_language, translator
 from app.main import app, today
+from app.schedule import ScheduleStore, parse_search
 from app.uecc import NordicCall, ShortSeaSailing, UeccStore
 
 APP = Path(__file__).parent.parent / "app"
@@ -71,11 +73,23 @@ def test_keys_used_in_templates_and_code_exist():
     used |= {f"route.{name}" for name in ("cape", "suez")}
     used |= {f"country.{code}" for code in ("SE", "NO", "KR", "CN")}
     used |= {f"language.{lang}" for lang in LANGUAGES}
+    used |= {f"place.{name}" for name in places()}
     for level in ("high", "medium", "low"):
         used |= {f"confidence.{level}", f"confidence_lower.{level}"}
         used.add(f"ship.confidence_badge.{level}")
     assert len(used) > 100
     assert sorted(used - set(catalog("en"))) == []
+
+
+def places() -> set[str]:
+    """Port and destination names the pages show, by their English name."""
+    return {p.name for p in load_config().ports.values()} | set(EUROPE_DESTINATIONS.values())
+
+
+def test_port_and_destination_names_are_translated_and_english_keeps_the_data_name():
+    for name in places():
+        assert catalog("en")[f"place.{name}"] == name
+    assert translator("sv")(Msg("place.Gothenburg")) == "Göteborg"
 
 
 # Text that is the same in every language: the app's name, codes and units.
@@ -248,6 +262,16 @@ def visible_text(html: str) -> str:
     return unescape(re.sub(r"<[^>]*>", " ", html) + " " + attributes)
 
 
+def assert_no_english(pages: dict, lang: str) -> None:
+    fragments = english_fragments(lang)
+    for name, response in pages.items():
+        text = visible_text(response.text)
+        leaks = sorted(f for f in fragments if f in text)
+        assert leaks == [], f"{name} in {lang}"
+        assert "Gothenburg" not in text, f"{name} in {lang}"
+        assert ".." not in text.replace("...", ""), f"{name} in {lang}"
+
+
 MMSI = 257916000
 SINGAPORE = (1.2, 103.9)
 BERTH = (51.335, 3.205)
@@ -353,11 +377,7 @@ def test_translated_pages_show_no_english(stores, lang):
     assert {
         name: r.status_code for name, r in pages.items() if r.status_code not in (200, 422)
     } == {}
-    fragments = english_fragments(lang)
-    for name, response in pages.items():
-        text = visible_text(response.text)
-        leaks = sorted(f for f in fragments if f in text)
-        assert leaks == [], f"{name} in {lang}"
+    assert_no_english(pages, lang)
     # The scenarios reach the parts of the page they are there for.
     ships = visible_text(pages["ships"].text)
     assert "HOEGH AUSTRALIS" in ships and "MORNING LINDA" in ships
@@ -391,3 +411,47 @@ def test_sentences_ending_in_a_norwegian_date_get_one_full_stop():
     reason = Msg("reason.was_in", name="TRAVIATA", port="Masan", when=date(2026, 12, 18))
     assert nb.sentence(nb(reason)) == "TRAVIATA lå i Masan 18. des."
     assert en.sentence(en(reason)) == "TRAVIATA was in Masan 18 Dec."
+
+
+def schedule_fixture(name: str) -> dict:
+    path = Path(__file__).parent / "fixtures" / f"schedule_{name}.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def schedule(monkeypatch):
+    store = ScheduleStore(":memory:")
+    store.save(
+        parse_search("eukor", schedule_fixture("eukor"))
+        + parse_search("walwil", schedule_fixture("walwil"))
+        + parse_search("walwil", schedule_fixture("walwil_shanghai"), "CNSHG"),
+        datetime(2026, 12, 2, 8, tzinfo=UTC),
+    )
+    app.dependency_overrides[today] = lambda: date(2026, 11, 30)
+    monkeypatch.setattr(main_module, "open_store", lambda: None)
+    monkeypatch.setattr(main_module, "open_schedule", lambda: store)
+    monkeypatch.setattr(main_module, "open_uecc", lambda: None)
+    yield store
+    app.dependency_overrides.clear()
+
+
+SCHEDULE_FORMS = {
+    "korea_oct": {"model": SUV, "city": "Malmö", "loaded_on_ship": "2026-10-16"},
+    "korea_nov": {"model": SUV, "city": "Oslo", "loaded_on_ship": "2026-11-02"},
+    "hangzhou": {
+        "model": "polestar-4",
+        "city": "Oslo",
+        "loaded_on_ship": "2026-11-13",
+        "vin": "YSRYKEAE1SF000123",
+    },
+}
+
+
+@pytest.mark.parametrize("lang", OTHERS)
+def test_ships_from_the_carrier_schedules_in_every_language(schedule, lang):
+    client = TestClient(app, cookies={"lang": lang})
+    pages = {name: client.post("/estimate", data=form) for name, form in SCHEDULE_FORMS.items()}
+    assert all(r.status_code == 200 for r in pages.values())
+    assert "THERMOPYLAE" in pages["hangzhou"].text
+    assert "MORNING PRIDE" in pages["korea_oct"].text
+    assert_no_english(pages, lang)
