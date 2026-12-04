@@ -99,13 +99,13 @@
           <p class="arrived-note">{{ _("ship.arrived_note_html", name=s.name, date=v.sea_arrival | nice_date) }}</p>
           <p class="muted small">{{ _(s.reason) }}. {{ _("ship.arrival_seen_in_ais") }}</p>
           <dl class="ship-facts">
-            {% if s.departed %}<div><dt>Left {{ s.port or "Masan" }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}</dd></div>{% endif %}
+            {% if s.departed %}<div><dt>{{ _("ship.left", port=s.port or "Masan") }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· {{ _("ship.voyage", voyage=s.voyage) }}</small>{% endif %}</dd></div>{% endif %}
             <div><dt>{{ _("ship.arrived_in_zeebrugge") }}</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">{{ _("common.seen_in_ais") }}</small></dd></div>
           </dl>
           {% else %}
           <p class="ship-reason">{{ _(s.reason) }}.</p>
           <dl class="ship-facts">
-            {% if s.departed %}<div><dt>Left {{ s.port or "Masan" }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}</dd></div>{% endif %}
+            {% if s.departed %}<div><dt>{{ _("ship.left", port=s.port or "Masan") }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· {{ _("ship.voyage", voyage=s.voyage) }}</small>{% endif %}</dd></div>{% endif %}
             {% if s.via %}<div><dt>{{ _("ship.changes_ship") }}</dt><dd>{{ _("ship.changes_to", via=s.via) }}</dd></div>{% endif %}
             {% if s.seen %}<div><dt>{{ _("ship.last_seen") }}</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} <small class="muted">· {{ _("ship.at_position", position=_.position(s.lat, s.lon)) }}</small>{% endif %}</dd></div>{% endif %}
             {% if s.speed_kn %}<div><dt>{{ _("ship.speed") }}</dt><dd>{{ _("ship.knots", speed=s.speed_kn) }}</dd></div>{% endif %}

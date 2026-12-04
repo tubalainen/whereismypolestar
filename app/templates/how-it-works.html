@@ -40,7 +40,7 @@
       <h2>{{ _("method.factory.title") }}</h2>
       <p>{{ _("method.factory.intro") }}</p>
       <table class="method-table">
-        <thead><tr><th>Step</th><th>Typical</th><th>Range</th></tr></thead>
+        <thead><tr><th>{{ _("method.table.step") }}</th><th>{{ _("method.table.typical") }}</th><th>{{ _("method.table.range") }}</th></tr></thead>
         <tbody>
           {% for s in steps %}
           <tr><td><strong>{{ _(s.title) }}</strong><br><small class="muted">{{ _(s.text) }}</small></td><td>{{ _("unit.days", count=s.days[1]) }}</td><td>{{ _("unit.days_range", low=s.days[0], high=s.days[2]) }}</td></tr>
@@ -55,7 +55,7 @@
       {% for c in countries %}
       <h3>{{ _(c.name) }} <small class="muted">· {{ _("method.nordic.via", ports=c.ports) }}</small></h3>
       <table class="method-table">
-        <thead><tr><th>Step</th><th>Typical</th><th>Range</th></tr></thead>
+        <thead><tr><th>{{ _("method.table.step") }}</th><th>{{ _("method.table.typical") }}</th><th>{{ _("method.table.range") }}</th></tr></thead>
         <tbody>
           {% for s in c.steps %}
           <tr><td><strong>{{ _(s.title) }}</strong><br><small class="muted">{{ _(s.text) }}</small></td><td>{{ _("unit.days", count=s.days[1]) }}</td><td>{{ _("unit.days_range", low=s.days[0], high=s.days[2]) }}</td></tr>

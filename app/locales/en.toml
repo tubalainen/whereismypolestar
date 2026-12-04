@@ -349,6 +349,11 @@ intro = "A smaller ship takes the car to a Nordic port, then a truck takes it to
 via = "via {ports}"
 registration = "When you have entered the date the car got its registration number, we skip the steps above and add {typical} days ({low}–{high}) for the last stretch to the handover point."
 
+[method.table]
+step = "Step"
+typical = "Typical"
+range = "Range"
+
 [method.dealer]
 title = "At the dealer"
 text_html = "The car is cleaned and checked, and your pickup is booked. We add <strong>{days} work days</strong>, skipping weekends and public holidays in Sweden or Norway."
