@@ -259,3 +259,10 @@ main.info h3 { font-weight: 400; font-size: 1rem; margin: var(--space-5) 0 var(-
   .method-table th, .method-table td { padding-right: var(--space-2); }
   .method-table td:not(:first-child) { white-space: normal; }
 }
+
+/* Language switcher (#8) */
+.site-header { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.lang-switch { font-size: 0.85rem; letter-spacing: 0.04em; color: var(--muted); }
+.lang-switch a { color: var(--muted); text-decoration: none; }
+.lang-switch a:hover, .lang-switch a[aria-current] { color: var(--fg); }
+.lang-switch a[aria-current] { border-bottom: 1px solid var(--accent); }
