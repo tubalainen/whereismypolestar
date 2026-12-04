@@ -1,0 +1,398 @@
+# English: the default language. Every key here must exist in sv.toml and nb.toml too
+# (tests/test_i18n.py checks it). How values work: see app/i18n.py.
+
+[site]
+name = "Where is My Polestar?"
+
+[language]
+switch = "Language"
+en = "English"
+sv = "Svenska"
+nb = "Norsk"
+
+[date]
+long = "{weekday} {day} {month} {year}"
+short = "{day} {month}"
+weekdays = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+[number]
+decimal = "."
+
+[compass]
+north = "N"
+south = "S"
+east = "E"
+west = "W"
+
+[common]
+or = " or "
+seen_in_ais = "(seen in ship tracking data)"
+polestar_dates_win = "Your real delivery may differ: Polestar's own dates always win."
+
+[unit]
+days = { one = "{count} day", other = "{count} days" }
+days_range = "{low}–{high} days"
+
+[country]
+SE = "Sweden"
+NO = "Norway"
+KR = "South Korea"
+CN = "China"
+
+[place]
+korea = "Korea"
+
+[checkpoint]
+"Singapore Strait" = "Singapore Strait"
+"Cape Town" = "Cape Town"
+"Gibraltar" = "Gibraltar"
+
+[route]
+cape = "around the Cape of Good Hope"
+suez = "through Suez"
+
+[plant]
+label = "{city}, {country}"
+
+[confidence]
+high = "High"
+medium = "Medium"
+low = "Low"
+
+[confidence_lower]
+high = "high"
+medium = "medium"
+low = "low"
+
+[footer]
+disclaimer_html = 'Unofficial fan project. Not affiliated with or endorsed by Polestar. Map © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a> contributors.'
+version = "Version {version}"
+
+[index]
+meta_description = "Unofficial: estimate when your Polestar from South Korea reaches the dealer in Sweden or Norway. Not affiliated with Polestar."
+lead = "Follow your car from the ship in South Korea to the dealer in Sweden or Norway."
+
+[result]
+estimated_pickup = "Estimated pickup"
+range_html = "Most likely between <strong>{earliest}</strong> and <strong>{latest}</strong>"
+progress_label = "Journey to pickup"
+progress_now_html = "<strong>{percent}%</strong> · day {day} of {total}"
+pickup = "Pickup"
+right_now = "Right now"
+days_to_pickup = "Days to pickup"
+confidence = "Confidence"
+built_in = "Built in"
+unknown_factory = "Unknown factory"
+from_vin = "(from your VIN)"
+
+[note]
+china_port_unknown = "Your car was built in China. Which Chinese port it leaves from is not confirmed by any public source."
+china_ships_below = "The ships below are sailings from Shanghai and Taicang to Zeebrugge around your loading date: possible, never certain, so they don't change the dates."
+china_not_followed = "Your car was built in China. It sails from a Chinese port, and we can't follow those ships yet, so this estimate uses typical sailing times only."
+model_may_be_built_in_china = "Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea. Add your VIN to check."
+
+[where]
+title = "Where is it now?"
+
+[map]
+aria_label = "Map of the sea route from {origin} to Zeebrugge with the estimated position of the car"
+
+[map.legend]
+before = "Waiting to sail from {origin}"
+at_sea = "Estimated position at sea, from the dates"
+after = "Past Zeebrugge, on the way to you"
+ship = "Last known position of the likely ship"
+ship_arrived = "The likely ship has arrived in Zeebrugge"
+others = "Other possible ships"
+others_at_sea = "Other possible ships, still at sea"
+sailed = "Sailed"
+ahead = "Still ahead"
+
+[map.js]
+end = "Zeebrugge, Belgium"
+before = "Your car: waiting to sail"
+after = "Your car: past Zeebrugge"
+at_sea = "Your car: estimated position"
+open_vesselfinder = "Open in VesselFinder"
+on_vesselfinder = "{name} on VesselFinder"
+
+[ship]
+possible = "Possible ship"
+likely = "Likely ship"
+arrived_note_html = "<strong>{name} arrived in Zeebrugge on {date}.</strong> If your car was on it, it has most likely been unloaded and is at the processing centre in Belgium. There is no need to follow this ship any further."
+arrival_seen_in_ais = "Arrival seen in ship tracking data (AIS)."
+left = "Left {port}"
+voyage = "voyage {voyage}"
+arrived_in_zeebrugge = "Arrived in Zeebrugge"
+changes_ship = "Changes ship"
+changes_to = "to {via} on the way"
+last_seen = "Last seen"
+at_position = "at {position}"
+speed = "Speed"
+knots = "{speed} knots"
+destination = "Destination"
+arrives_in_zeebrugge = "Arrives in Zeebrugge"
+from_schedule = "({carrier} schedule)"
+from_live_position = "(from its live position)"
+follow_on_vesselfinder = "Follow {name} on VesselFinder ↗"
+see_in_schedule = "See the sailing in the {carrier} schedule ↗"
+others_still_at_sea = "Other possible ships still at sea, in case your car is on one of them:"
+others_left = "Other ships that left {place} at about the same time:"
+others_arrived_too = "The other possible ships have arrived in Zeebrugge too."
+already_in_zeebrugge = "Other possible ships already in Zeebrugge:"
+arrived_on = "{name} (arrived {date})"
+not_found = "Not found yet"
+none_from_china = "No sailing from Shanghai or Taicang to Zeebrugge in the carrier schedules fits your loading date. Your car may leave from another Chinese port that we don't follow."
+none_from_korea = "No car carrier in our data left Korea around your loading date yet. The free AIS data we use has no coverage in Korea, so we find the ship when it passes a point we can see on the way: the Singapore Strait, Cape Town or Gibraltar."
+next_check_html = "We'll look for it when it passes <strong>{place}</strong>, around <strong>{date}</strong>."
+checkpoints_passed = "Its ship should already have passed the points we can see. If that was before we were watching, we may not find it."
+map_from_typical_time = "The map shows where your car should be, based on the typical sailing time."
+tracking_unavailable = "Ship tracking not available yet"
+china_plant_not_followed = "Your car was built in {plant}. Cars from China leave from Chinese ports, and we don't follow those sailings yet. The timeline below uses typical sailing times."
+on_last_stretch = "Your car has left the ship and is on the last stretch to the handover point."
+
+[ship.confidence_badge]
+high = "high confidence"
+medium = "medium confidence"
+low = "low confidence"
+
+# Why a ship is the likely one. Dates are short dates ("1 Nov").
+[reason]
+day = "{day}"
+days = "{start}–{end}"
+was_in = "{name} was in {port} {when}"
+destination = "{text}, destination {destination}"
+sailed_west = "{text}, then sailed west towards Europe"
+sailed_east = "{text}, then sailed east, away from Europe"
+destination_unknown = "{text}, destination not known yet"
+destination_not_reported = "{text}, destination not reported"
+passed = { one = "{name} passed {checkpoint} {seen}, so it left Korea about {departed} (± {count} day)", other = "{name} passed {checkpoint} {seen}, so it left Korea about {departed} (± {count} days)" }
+on_loading_date = "on your loading date"
+after_loading_date = { one = "{count} day after your loading date", other = "{count} days after your loading date" }
+before_loading_date = { one = "{count} day before your loading date", other = "{count} days before your loading date" }
+schedule = "{carrier} schedule: {vessel} left {port} {departed}, {timing}, due in Zeebrugge {arrives}"
+changing_ship = "{text}, changing to {vessel} on the way"
+
+[nordic]
+title = "Possible ships to {country}"
+intro = "Sailings from Zeebrugge that your car could take once it is ready. Which ship it gets is not known."
+leaves = "Leaves Zeebrugge {date},"
+arrived = "arrived in {port} {date}"
+due = "due in {port} {date}"
+own_eta = "(the ship's own ETA)"
+to_be_confirmed = "(to be confirmed)"
+source = "From UECC's tentative sailing schedule."
+source_dated = "From UECC's tentative sailing schedule of {date}."
+
+[timeline]
+title = "Timeline"
+now = "Now"
+ends_between = "Ends between {earliest} and {latest}"
+appointment_note = "This is the date of your pickup appointment."
+
+[timeline.before_ship]
+title = "Production and waiting for a ship"
+korea = "Built at the Busan plant in South Korea, then waiting at the port."
+china = "Built in China, then waiting at the port."
+
+[timeline.loading]
+title = "Loading in {where}"
+text = "Loaded onto a car carrier, which then sets sail."
+
+[timeline.sea]
+title = "At sea to Zeebrugge"
+text = "The car carrier sails from {where} to Belgium."
+arrived = "{text} The ship has arrived in Zeebrugge (seen in ship tracking data), so your car has most likely been unloaded."
+
+[timeline.zeebrugge]
+title = "Preparation in Zeebrugge"
+text = "Unloaded and prepared at Polestar's processing centre in Belgium."
+
+[timeline.short_sea]
+title = "By ship to {country}"
+text = "Waits for a sailing in Zeebrugge, then a smaller ship to {ports}."
+
+[timeline.nordic_port]
+title = "In port in {country}"
+text = "Unloaded in {ports} and waiting for a truck."
+
+[timeline.truck]
+title = "By truck to the handover point"
+text = "Driven by truck from the port to the handover point in {country}."
+
+[timeline.inland]
+title = "On the way to the handover point in {country}"
+text = "Registered, and on the last stretch to the handover point."
+
+[timeline.dealer]
+title = "Detailing and pickup scheduling ({days} work days)"
+text = "The car is cleaned and checked, and your pickup is booked. Weekends and public holidays are not counted."
+
+[timeline.current]
+ready = "Ready for pickup, or very close"
+not_shipped = "Not shipped yet"
+booked = "Pickup booked"
+
+[based_on]
+order = "your order date"
+production = "the date your car went into production"
+loaded_on_ship = "the date your car was loaded on the ship"
+registration = "the date your car got its registration number"
+handover_appointment = "your pickup appointment"
+
+[assumptions]
+sea_china = "Cars built in China sail to Zeebrugge, Belgium. Which Chinese port they leave from is not confirmed; the time comes from the carrier schedules for direct sailings from Shanghai: typically {typical} days ({low} to {high})."
+sea_korea = "Cars are loaded in South Korea and sail {route} to Zeebrugge, Belgium: typically {typical} days ({low} to {high})."
+span = { one = "typically {count} day ({low} to {high})", other = "typically {count} days ({low} to {high})" }
+ports = "Cars for {country} are assumed to arrive in {first}"
+ports_or = "Cars for {country} are assumed to arrive in {first}, or in {others}"
+after = "{ports}. Waiting for a sailing and the crossing: {short_sea}. In port: {port}. Truck to the handover point: {truck}."
+after_region = "{ports}. Waiting for a sailing and the crossing: {short_sea}. In port: {port}. Truck to the handover point in {region}: {truck}."
+zeebrugge = "Preparation in Zeebrugge takes typically {days} days."
+dealer = "At the dealer, {days} work days for detailing and pickup scheduling, skipping weekends and public holidays."
+range = "The earliest and latest dates add up the shortest and longest time for every step."
+
+[how]
+summary = "How is this calculated?"
+starts_from = "The estimate starts from {based_on}, the latest date you entered, and adds a typical time for each step:"
+short_sea_from_schedule = "The ship to {country} is the first sailing in UECC's schedule that leaves Zeebrugge after your car is ready, instead of the typical waiting and crossing time."
+sea_arrival_seen_in_ais = "The sea leg ends on the day the likely ship was seen arriving in Zeebrugge in ship tracking data (AIS)."
+sea_arrival_from_schedule = "The sea leg ends on the likely ship's arrival in Zeebrugge from the {carrier} sailing schedule, instead of the typical sailing time."
+sea_arrival_from_live_ship = "The sea leg uses the likely ship's live position and speed instead of the typical sailing time."
+sources = "These times come from public sources about how Polestars are shipped, and some are our own assumptions."
+read_research_html = 'Read the <a href="{url}" rel="noopener">shipping research and sources</a>.'
+
+[form]
+check = "Please check the form:"
+summary = "Your car and dates"
+summary_change = "Change your car or dates"
+model = "Car model"
+city = "Delivery city"
+choose = "Choose…"
+vin = "VIN"
+vin_hint = "(optional: tells us where your car was built)"
+vin_placeholder = "17 characters, e.g. YSR…"
+dates_legend = "Dates from the Polestar app (fill in the ones you know)"
+remember = "Remember my answers in this browser"
+remember_hint = "Saved in this browser's local storage until you untick this or press \"Clear my data\". Never stored on our server."
+submit = "Estimate"
+clear = "Clear my data"
+privacy = "Nothing you enter is stored on our server or in cookies. A cookie only remembers the language, if you choose one."
+
+[vin_help]
+summary = "Where do I find my VIN, and what does it tell?"
+where = "The VIN (vehicle identification number) is 17 letters and digits. You find it on the registration document, at the base of the windscreen on the driver's side, and on the door pillar. Owners say it can also show up in the Polestar app or on the order page once the car is built."
+count_html = "Count to the <strong>11th character</strong>: it tells which factory built the car."
+eleventh = "11th character"
+wmi = "The first letters (YSM or YSR) stand for Polestar in Sweden, not for the factory. Your VIN is never stored on our server."
+
+[milestones.order]
+label = "Order date"
+hint = "When you placed the order."
+
+[milestones.production]
+label = "In production"
+hint = "When the status changed to production."
+
+[milestones.loaded_on_ship]
+label = "Loaded on ship"
+hint = "When the status changed to shipped / in transit."
+
+[milestones.registration]
+label = "Registration number assigned"
+hint = "When the car got its plate number."
+
+[milestones.handover_appointment]
+label = "Pickup appointment"
+hint = "The date you were offered for pickup."
+
+[errors]
+invalid_date = "{label}: not a valid date."
+too_early = "{label}: must be in {year} or later."
+too_far_ahead = "{label}: is more than a year ahead."
+in_the_future = "{label}: cannot be in the future."
+choose_model = "Choose your car model."
+choose_city = "Choose your delivery city."
+no_dates = "Enter at least one date."
+out_of_order = "{later} cannot be before {earlier:lower}."
+cannot_estimate = "We could not make an estimate from these dates. Please check them."
+vin_length = "VIN: should be 17 characters, this has {length}."
+vin_characters = "VIN: only letters and digits, and never the letters I, O or Q."
+vin_not_polestar = "VIN: this does not look like a Polestar VIN (they start with YS)."
+
+[method]
+title = "How we calculate"
+meta_description = "How Where is My Polestar? estimates each step from the factory to your pickup. Unofficial, not affiliated with Polestar."
+lead = "The estimate adds up a typical time for each step, from the latest date you entered to your pickup."
+back = "← Back to the estimate"
+
+[method.start]
+title = "Where the estimate starts"
+intro = "We start from the latest step you have reached in the Polestar app. The later the step, the surer the estimate:"
+latest_date = "Latest date you entered"
+what_we_do = "What we do"
+appointment = "Shows that date. Nothing to estimate."
+registration = "Adds the last stretch to the handover point, then the dealer's work days."
+loaded = "Adds the sea voyage and every step after it."
+production_or_order = "In production, or order date"
+order = "Also adds a typical wait before the car is loaded on a ship."
+china_note = "Cars built in China, and Polestar 4 cars without a VIN (some are built in China), get low confidence unless the registration number is known."
+
+[method.factory]
+title = "From the factory to Zeebrugge"
+intro = "Every car to Sweden and Norway goes by ship to Zeebrugge in Belgium first. Times are calendar days:"
+
+[method.nordic]
+title = "From Zeebrugge to the handover point"
+intro = "A smaller ship takes the car to a Nordic port, then a truck takes it to the handover point. Which port Polestar uses is not public, so the typical time comes from the most likely port and the range covers all of them."
+via = "via {ports}"
+registration = "When you have entered the date the car got its registration number, we skip the steps above and add {typical} days ({low}–{high}) for the last stretch to the handover point."
+
+[method.dealer]
+title = "At the dealer"
+text_html = "The car is cleaned and checked, and your pickup is booked. We add <strong>{days} work days</strong>, skipping weekends and public holidays in Sweden or Norway."
+
+[method.range]
+title = "Earliest, likely and latest"
+text = "The likely date adds up the typical time for every step. The earliest date adds up the shortest times, and the latest date the longest. That is why the range is wide early on and narrows as you enter later dates."
+
+[method.live]
+title = "Live ship data"
+checkpoints = "We follow car carriers with free AIS ship tracking data. It does not cover Korea, so we find the likely ship when it passes a point we can see: {checkpoints}. From when it passed, we work out when it left Korea and match it to your loading date."
+replaces = "When we find a likely ship, its arrival in Zeebrugge (from its live position, its sailing schedule, or the day it was seen arriving) replaces the typical sea time. After Zeebrugge, the first sailing to Sweden or Norway in the short-sea schedule that your car can catch replaces the typical waiting and crossing time."
+never_certain = "Which ship carries your car is never certain: it is a guess from the dates."
+
+[method.sources]
+title = "Where the times come from"
+text = "The times come from public sources about how Polestars are shipped, the car carriers' published schedules, and some of our own assumptions. We adjust them when people report real delivery dates."
+
+[method.steps]
+order_to_loaded = "Only used when you have not entered a loading date. Counted from your order date, or from the production date when you have one (shorter, see below)."
+zeebrugge = "The car is unloaded and prepared at Polestar's processing centre in Belgium."
+truck = "From the port to where you pick up the car."
+short_sea = "Waiting in Zeebrugge for a sailing, then the crossing. When the short-sea schedule has a sailing the car can catch, its arrival date is used instead."
+
+[method.steps.production_to_loaded]
+title = "From production to the ship"
+text = "Used instead of the step above when you have entered the production date."
+
+[method.steps.loading]
+title = "Loading and departure"
+text = "From the day the car is loaded until the car carrier leaves the port."
+
+[method.steps.sea_korea]
+title = "At sea from South Korea to Zeebrugge"
+text = "Car carriers sail {route} to Zeebrugge in Belgium. When we find the likely ship in live ship tracking data, its own arrival replaces this time."
+
+[method.steps.sea_china]
+title = "At sea from China to Zeebrugge"
+text = "For cars built in China. Taken from the carriers' schedules for direct sailings from Shanghai."
+
+[method.steps.truck_region]
+title = "By truck to the handover point: {region}"
+text = "From the port to where you pick up the car, by the city you chose. Assumed: no public source gives these times."
+
+[method.steps.in_port]
+title = "In port"
+text = "Unloading, storage and waiting for a truck."

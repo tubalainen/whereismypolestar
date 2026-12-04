@@ -8,14 +8,23 @@ from datetime import date
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import Depends, FastAPI, Request
-from fastapi.responses import FileResponse, HTMLResponse
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from jinja2 import pass_context
 
 from app.ais.collector import start_collector
 from app.estimate.engine import Leg
 from app.estimate.engine import estimate as run_estimate
+from app.i18n import (
+    COOKIE_NAME,
+    DEFAULT_LANGUAGE,
+    LANGUAGES,
+    Translator,
+    pick_language,
+    translator,
+)
 from app.method import method_context
 from app.nordic import SHOWN, NordicSailing, nordic_sailings
 from app.order_form import MILESTONE_FIELDS, FormResult, cities, handle_form, models
@@ -24,6 +33,7 @@ from app.ship_view import ShipView, build_ship_view, open_store
 from app.timeline import RESEARCH_URL, Timeline, build_timeline
 from app.uecc import open_uecc, start_uecc_refresh
 from app.version import app_version
+from app.vin import PLANTS
 
 BASE_DIR = Path(__file__).resolve().parent
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -44,24 +54,53 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 
 app = FastAPI(title="Where is My Polestar?", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE_DIR / "static"), name="static")
-templates = Jinja2Templates(directory=BASE_DIR / "templates")
+# Pages the language switcher may send the visitor back to.
+SWITCH_TARGETS = ("/", "/how-it-works")
+LANGUAGE_COOKIE_MAX_AGE = 365 * 24 * 3600
 
 
-def nice_date(day: date) -> str:
-    """For example "Fri 15 Jan 2027"."""
-    return day.strftime("%a ") + str(day.day) + day.strftime(" %b %Y")
+def request_translator(request: Request) -> Translator:
+    """The language picked with the switcher (cookie), else the browser's (#8)."""
+    lang = pick_language(request.cookies.get(COOKIE_NAME), request.headers.get("accept-language"))
+    return translator(lang)
+
+
+def i18n_context(request: Request) -> dict:
+    tr = request_translator(request)
+    return {"_": tr, "lang": tr.lang, "languages": LANGUAGES}
+
+
+templates = Jinja2Templates(directory=BASE_DIR / "templates", context_processors=[i18n_context])
+
+
+def nice_date(day: date, lang: str = DEFAULT_LANGUAGE) -> str:
+    """For example "Fri 15 Jan 2027", in the language of the page."""
+    return translator(lang).long_date(day)
 
 
 def position(lat: float, lon: float) -> str:
     """For example "51.3° N, 3.2° E": a readable latitude and longitude (#59)."""
-    ns = "N" if lat >= 0 else "S"
-    ew = "E" if lon >= 0 else "W"
-    return f"{abs(lat):.1f}° {ns}, {abs(lon):.1f}° {ew}"
+    return translator(DEFAULT_LANGUAGE).position(lat, lon)
 
 
-templates.env.filters["nice_date"] = nice_date
-templates.env.globals["position"] = position
+@pass_context
+def _nice_date_filter(context, day: date) -> str:
+    return context["_"].long_date(day)
+
+
+templates.env.filters["nice_date"] = _nice_date_filter
 templates.env.globals["app_version"] = app_version()
+
+
+def _map_data(view: ShipView, tr: Translator) -> dict:
+    """The map's data with its texts in the page's language (map.js has none of its own)."""
+    data = view.map_data()
+    data["startLabel"] = tr(data["startLabel"])
+    data["labels"] = {
+        key: tr(f"map.js.{key}", name="{name}")  # map.js fills in {name}
+        for key in ("end", "before", "after", "at_sea", "open_vesselfinder", "on_vesselfinder")
+    }
+    return data
 
 
 def today() -> date:
@@ -85,9 +124,10 @@ def _render(
             "models": models(),
             "cities": cities(),
             "milestones": MILESTONE_FIELDS,
+            "plants": PLANTS,
             "timeline": timeline,
             "ship_view": ship_view,
-            "map_data": ship_view.map_data() if ship_view else None,
+            "map_data": _map_data(ship_view, request_translator(request)) if ship_view else None,
             "research_url": RESEARCH_URL,
             "nordic": (nordic or [])[:SHOWN],
         },
@@ -104,6 +144,18 @@ def favicon() -> FileResponse:
 @app.get("/healthz")
 def healthz() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/lang/{code}", include_in_schema=False)
+def set_language(code: str, next: str = "/") -> RedirectResponse:
+    """The language switcher: remember the choice in a cookie and go back to the page."""
+    if code not in LANGUAGES:
+        raise HTTPException(status_code=404)
+    response = RedirectResponse(next if next in SWITCH_TARGETS else "/", status_code=303)
+    response.set_cookie(
+        COOKIE_NAME, code, max_age=LANGUAGE_COOKIE_MAX_AGE, samesite="lax", httponly=True
+    )
+    return response
 
 
 @app.get("/", response_class=HTMLResponse)

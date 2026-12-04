@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>How we calculate · Where is My Polestar?</title>
-  <meta name="description" content="How Where is My Polestar? estimates each step from the factory to your pickup. Unofficial, not affiliated with Polestar.">
+  <title>{{ _("method.title") }} · {{ _("site.name") }}</title>
+  <meta name="description" content="{{ _("method.meta_description") }}">
   <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
@@ -18,75 +18,75 @@
 {% include "_header.html" %}
 
   <main class="info">
-    <h1>How we calculate</h1>
-    <p class="lead">The estimate adds up a typical time for each step, from the latest date you entered to your pickup.</p>
+    <h1>{{ _("method.title") }}</h1>
+    <p class="lead">{{ _("method.lead") }}</p>
 
     <section class="card">
-      <h2>Where the estimate starts</h2>
-      <p>We start from the latest step you have reached in the Polestar app. The later the step, the surer the estimate:</p>
+      <h2>{{ _("method.start.title") }}</h2>
+      <p>{{ _("method.start.intro") }}</p>
       <table class="method-table">
-        <thead><tr><th>Latest date you entered</th><th>What we do</th><th>Confidence</th></tr></thead>
+        <thead><tr><th>{{ _("method.start.latest_date") }}</th><th>{{ _("method.start.what_we_do") }}</th><th>{{ _("result.confidence") }}</th></tr></thead>
         <tbody>
-          <tr><td>Pickup appointment</td><td>Shows that date. Nothing to estimate.</td><td>High</td></tr>
-          <tr><td>Registration number assigned</td><td>Adds the last stretch to the handover point, then the dealer's work days.</td><td>High</td></tr>
-          <tr><td>Loaded on ship</td><td>Adds the sea voyage and every step after it.</td><td>Medium</td></tr>
-          <tr><td>In production, or order date</td><td>Also adds a typical wait before the car is loaded on a ship.</td><td>Low</td></tr>
+          <tr><td>{{ _("milestones.handover_appointment.label") }}</td><td>{{ _("method.start.appointment") }}</td><td>{{ _("confidence.high") }}</td></tr>
+          <tr><td>{{ _("milestones.registration.label") }}</td><td>{{ _("method.start.registration") }}</td><td>{{ _("confidence.high") }}</td></tr>
+          <tr><td>{{ _("milestones.loaded_on_ship.label") }}</td><td>{{ _("method.start.loaded") }}</td><td>{{ _("confidence.medium") }}</td></tr>
+          <tr><td>{{ _("method.start.production_or_order") }}</td><td>{{ _("method.start.order") }}</td><td>{{ _("confidence.low") }}</td></tr>
         </tbody>
       </table>
-      <p class="muted small">Cars built in China, and Polestar 4 cars without a VIN (some are built in China), get low confidence unless the registration number is known.</p>
+      <p class="muted small">{{ _("method.start.china_note") }}</p>
     </section>
 
     <section class="card">
-      <h2>From the factory to Zeebrugge</h2>
-      <p>Every car to Sweden and Norway goes by ship to Zeebrugge in Belgium first. Times are calendar days:</p>
+      <h2>{{ _("method.factory.title") }}</h2>
+      <p>{{ _("method.factory.intro") }}</p>
       <table class="method-table">
         <thead><tr><th>Step</th><th>Typical</th><th>Range</th></tr></thead>
         <tbody>
           {% for s in steps %}
-          <tr><td><strong>{{ s.title }}</strong><br><small class="muted">{{ s.text }}</small></td><td>{{ s.days[1] }} days</td><td>{{ s.days[0] }}–{{ s.days[2] }} days</td></tr>
+          <tr><td><strong>{{ _(s.title) }}</strong><br><small class="muted">{{ _(s.text) }}</small></td><td>{{ _("unit.days", count=s.days[1]) }}</td><td>{{ _("unit.days_range", low=s.days[0], high=s.days[2]) }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
     </section>
 
     <section class="card">
-      <h2>From Zeebrugge to the handover point</h2>
-      <p>A smaller ship takes the car to a Nordic port, then a truck takes it to the handover point. Which port Polestar uses is not public, so the typical time comes from the most likely port and the range covers all of them.</p>
+      <h2>{{ _("method.nordic.title") }}</h2>
+      <p>{{ _("method.nordic.intro") }}</p>
       {% for c in countries %}
-      <h3>{{ c.name }} <small class="muted">· via {{ c.ports }}</small></h3>
+      <h3>{{ _(c.name) }} <small class="muted">· {{ _("method.nordic.via", ports=c.ports) }}</small></h3>
       <table class="method-table">
         <thead><tr><th>Step</th><th>Typical</th><th>Range</th></tr></thead>
         <tbody>
           {% for s in c.steps %}
-          <tr><td><strong>{{ s.title }}</strong><br><small class="muted">{{ s.text }}</small></td><td>{{ s.days[1] }} {{ "day" if s.days[1] == 1 else "days" }}</td><td>{{ s.days[0] }}–{{ s.days[2] }} days</td></tr>
+          <tr><td><strong>{{ _(s.title) }}</strong><br><small class="muted">{{ _(s.text) }}</small></td><td>{{ _("unit.days", count=s.days[1]) }}</td><td>{{ _("unit.days_range", low=s.days[0], high=s.days[2]) }}</td></tr>
           {% endfor %}
         </tbody>
       </table>
       {% endfor %}
-      <p>When you have entered the date the car got its registration number, we skip the steps above and add {{ registration[1] }} days ({{ registration[0] }}–{{ registration[2] }}) for the last stretch to the handover point.</p>
+      <p>{{ _("method.nordic.registration", typical=registration[1], low=registration[0], high=registration[2]) }}</p>
     </section>
 
     <section class="card">
-      <h2>At the dealer</h2>
-      <p>The car is cleaned and checked, and your pickup is booked. We add <strong>{{ dealer_work_days }} work days</strong>, skipping weekends and public holidays in Sweden or Norway.</p>
+      <h2>{{ _("method.dealer.title") }}</h2>
+      <p>{{ _("method.dealer.text_html", days=dealer_work_days) }}</p>
     </section>
 
     <section class="card">
-      <h2>Earliest, likely and latest</h2>
-      <p>The likely date adds up the typical time for every step. The earliest date adds up the shortest times, and the latest date the longest. That is why the range is wide early on and narrows as you enter later dates.</p>
+      <h2>{{ _("method.range.title") }}</h2>
+      <p>{{ _("method.range.text") }}</p>
     </section>
 
     <section class="card">
-      <h2>Live ship data</h2>
-      <p>We follow car carriers with free AIS ship tracking data. It does not cover Korea, so we find the likely ship when it passes a point we can see: {{ checkpoints | join(", ") }}. From when it passed, we work out when it left Korea and match it to your loading date.</p>
-      <p>When we find a likely ship, its arrival in Zeebrugge (from its live position, its sailing schedule, or the day it was seen arriving) replaces the typical sea time. After Zeebrugge, the first sailing to Sweden or Norway in the short-sea schedule that your car can catch replaces the typical waiting and crossing time.</p>
-      <p class="muted small">Which ship carries your car is never certain: it is a guess from the dates.</p>
+      <h2>{{ _("method.live.title") }}</h2>
+      <p>{{ _("method.live.checkpoints", checkpoints=checkpoints) }}</p>
+      <p>{{ _("method.live.replaces") }}</p>
+      <p class="muted small">{{ _("method.live.never_certain") }}</p>
     </section>
 
     <section class="card">
-      <h2>Where the times come from</h2>
-      <p>The times come from public sources about how Polestars are shipped, the car carriers' published schedules, and some of our own assumptions. We adjust them when people report real delivery dates. Your real delivery may differ: Polestar's own dates always win.</p>
-      <p><a href="/">← Back to the estimate</a></p>
+      <h2>{{ _("method.sources.title") }}</h2>
+      <p>{{ _("method.sources.text") }} {{ _("common.polestar_dates_win") }}</p>
+      <p><a href="/">{{ _("method.back") }}</a></p>
     </section>
   </main>
 {% include "_footer.html" %}

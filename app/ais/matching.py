@@ -14,6 +14,7 @@ from app.ais.collector import candidates
 from app.ais.messages import PositionUpdate
 from app.ais.store import AisStore, ShipState
 from app.estimate.route import load_route
+from app.i18n import Msg
 
 
 @dataclass(frozen=True)
@@ -87,7 +88,7 @@ class ShipMatch:
     eta: datetime | None
     heading_to_europe: bool | None  # None = not known yet
     confidence: Confidence
-    reason: str
+    reason: Msg
     # How far the evidence is from what the dates predict; ranks equal confidences.
     gap: timedelta = timedelta(0)
 
@@ -150,25 +151,24 @@ def _heading_to_europe(
     return None
 
 
-def _fmt_day(d: datetime) -> str:
-    return str(d.day) + d.strftime(" %b")
+def checkpoint_name(name: str) -> Msg:
+    """A watched route point's name in the visitor's language, e.g. "Cape Town"."""
+    return Msg(f"checkpoint.{name}")
 
 
-def _reason(name: str, call: PortCall, destination: str | None, heading: bool | None) -> str:
+def _reason(name: str, call: PortCall, destination: str | None, heading: bool | None) -> Msg:
     if call.arrived.date() == call.departed.date():
-        when = _fmt_day(call.departed)
+        when = Msg("reason.day", day=call.departed)
     else:
-        when = f"{_fmt_day(call.arrived)}–{_fmt_day(call.departed)}"
-    parts = [f"{name} was in {call.port} {when}"]
+        when = Msg("reason.days", start=call.arrived, end=call.departed)
+    was_in = Msg("reason.was_in", name=name, port=call.port, when=when)
     if destination:
-        parts.append(f"destination {destination}")
-    elif heading:
-        parts.append("then sailed west towards Europe")
-    elif heading is False:
-        parts.append("then sailed east, away from Europe")
-    else:
-        parts.append("destination not known yet")
-    return ", ".join(parts)
+        return Msg("reason.destination", text=was_in, destination=destination)
+    if heading:
+        return Msg("reason.sailed_west", text=was_in)
+    if heading is False:
+        return Msg("reason.sailed_east", text=was_in)
+    return Msg("reason.destination_unknown", text=was_in)
 
 
 @dataclass(frozen=True)
@@ -233,15 +233,19 @@ def departures(history: list[PositionUpdate]) -> list[Departure]:
     return found
 
 
-def _departure_reason(name: str, dep: Departure, destination: str | None, raw: str | None) -> str:
+def _departure_reason(name: str, dep: Departure, destination: str | None, raw: str | None) -> Msg:
     days = max(1, round(dep.uncertainty.total_seconds() / 86400))
-    text = (
-        f"{name} passed {dep.checkpoint} {_fmt_day(dep.seen)}, so it left Korea about "
-        f"{_fmt_day(dep.departed)} (± {days} {'day' if days == 1 else 'days'})"
+    text = Msg(
+        "reason.passed",
+        name=name,
+        checkpoint=checkpoint_name(dep.checkpoint),
+        seen=dep.seen,
+        departed=dep.departed,
+        count=days,
     )
-    if destination:
-        return f"{text}, destination {destination}"
-    return f"{text}, destination {raw}" if raw else f"{text}, destination not reported"
+    if destination or raw:
+        return Msg("reason.destination", text=text, destination=destination or raw)
+    return Msg("reason.destination_not_reported", text=text)
 
 
 def match_by_departure(

@@ -1,3 +1,6 @@
   <header class="site-header">
-    <a class="brand" href="/"><img src="/static/icons/icon.svg" alt="" width="28" height="28"><span>Where is My Polestar?</span></a>
+    <a class="brand" href="/"><img src="/static/icons/icon.svg" alt="" width="28" height="28"><span>{{ _("site.name") }}</span></a>
+    <nav class="lang-switch" aria-label="{{ _("language.switch") }}">
+      {% for code in languages %}<a href="/lang/{{ code }}?next={{ request.url.path | urlencode }}" hreflang="{{ code }}" lang="{{ code }}"{% if code == lang %} aria-current="true"{% endif %}>{{ _("language." ~ code) }}</a>{% if not loop.last %} <span aria-hidden="true">·</span> {% endif %}{% endfor %}
+    </nav>
   </header>

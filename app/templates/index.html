@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Where is My Polestar?</title>
-  <meta name="description" content="Unofficial: estimate when your Polestar from South Korea reaches the dealer in Sweden or Norway. Not affiliated with Polestar.">
+  <title>{{ _("site.name") }}</title>
+  <meta name="description" content="{{ _("index.meta_description") }}">
   <meta name="theme-color" content="#f4f4f2" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0d0d0d" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/static/icons/icon.svg" type="image/svg+xml">
@@ -25,51 +25,50 @@
 
   <main class="{{ 'has-result' if timeline else 'intro' }}">
     {% if not timeline %}
-    <h1>Where is My Polestar?</h1>
-    <p class="lead">Follow your car from the ship in South Korea to the dealer in Sweden or Norway.</p>
+    <h1>{{ _("site.name") }}</h1>
+    <p class="lead">{{ _("index.lead") }}</p>
     {% endif %}
 
     {% if timeline %}
     {% set t = timeline %}
     <section class="result" id="result" aria-live="polite">
       <div class="hero card">
-        <p class="eyebrow">Estimated pickup</p>
+        <p class="eyebrow">{{ _("result.estimated_pickup") }}</p>
         <p class="pickup">{{ t.pickup_likely | nice_date }}</p>
         <p class="range">
-          Most likely between <strong>{{ t.pickup_earliest | nice_date }}</strong>
-          and <strong>{{ t.pickup_latest | nice_date }}</strong>
+          {{ _("result.range_html", earliest=t.pickup_earliest | nice_date, latest=t.pickup_latest | nice_date) }}
         </p>
 
         {% if t.progress %}
         {% set p = t.progress %}
-        <div class="progress" role="progressbar" aria-label="Journey to pickup" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.percent }}">
+        <div class="progress" role="progressbar" aria-label="{{ _("result.progress_label") }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ p.percent }}">
           <div class="progress-track">
-            {% for seg in p.segments %}<span class="seg {{ seg.state.value }}" style="width: {{ seg.width }}%" title="{{ seg.title }}"></span>{% endfor %}
+            {% for seg in p.segments %}<span class="seg {{ seg.state.value }}" style="width: {{ seg.width }}%" title="{{ _(seg.title) }}"></span>{% endfor %}
             <span class="progress-fill" style="width: {{ p.percent }}%"></span>
             <span class="progress-marker" style="left: {{ p.percent }}%"></span>
           </div>
           <div class="progress-labels">
             <span>{{ p.start | nice_date }}</span>
-            <span class="progress-now"><strong>{{ p.percent }}%</strong> · day {{ p.day }} of {{ p.total_days }}</span>
-            <span>Pickup</span>
+            <span class="progress-now">{{ _("result.progress_now_html", percent=p.percent, day=p.day, total=p.total_days) }}</span>
+            <span>{{ _("result.pickup") }}</span>
           </div>
         </div>
         {% endif %}
 
         <dl class="facts">
-          <div><dt>Right now</dt><dd class="now">{{ t.current_title }}</dd></div>
-          <div><dt>Days to pickup</dt><dd>{{ t.days_to_pickup }}</dd></div>
-          <div><dt>Confidence</dt><dd class="confidence-{{ t.confidence }}">{{ t.confidence | capitalize }}</dd></div>
-          {% if form.vin_given %}<div><dt>Built in</dt><dd class="built-in">{% if form.plant %}{{ form.plant.label }}{% else %}Unknown factory{% endif %} <small class="muted">(from your VIN)</small></dd></div>{% endif %}
+          <div><dt>{{ _("result.right_now") }}</dt><dd class="now">{{ _(t.current_title) }}</dd></div>
+          <div><dt>{{ _("result.days_to_pickup") }}</dt><dd>{{ t.days_to_pickup }}</dd></div>
+          <div><dt>{{ _("result.confidence") }}</dt><dd class="confidence-{{ t.confidence }}">{{ _("confidence." ~ t.confidence) }}</dd></div>
+          {% if form.vin_given %}<div><dt>{{ _("result.built_in") }}</dt><dd class="built-in">{% if form.plant %}{{ _(form.plant.label) }}{% else %}{{ _("result.unknown_factory") }}{% endif %} <small class="muted">{{ _("result.from_vin") }}</small></dd></div>{% endif %}
         </dl>
         {% if "built_in_china" in t.notes %}
         {% if form.plant and form.plant.code == "F" %}
-        <p class="note">Your car was built in China. Which Chinese port it leaves from is not confirmed by any public source.{% if ship_view and ship_view.ship %} The ships below are sailings from Shanghai and Taicang to Zeebrugge around your loading date: possible, never certain, so they don't change the dates.{% endif %}</p>
+        <p class="note">{{ _("note.china_port_unknown") }}{% if ship_view and ship_view.ship %} {{ _("note.china_ships_below") }}{% endif %}</p>
         {% else %}
-        <p class="note">Your car was built in China. It sails from a Chinese port, and we can't follow those ships yet, so this estimate uses typical sailing times only.</p>
+        <p class="note">{{ _("note.china_not_followed") }}</p>
         {% endif %}
         {% elif "model_may_be_built_in_china" in t.notes %}
-        <p class="note">Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea. Add your VIN to check.</p>
+        <p class="note">{{ _("note.model_may_be_built_in_china") }}</p>
         {% endif %}
       </div>
 
@@ -77,80 +76,80 @@
         {% if ship_view %}
         {% set v = ship_view %}
         <div class="card map-card">
-          <h2>Where is it now?</h2>
-          <div id="route-map" class="route-map" role="img" aria-label="Map of the sea route from {{ v.origin_name }} to Zeebrugge with the estimated position of the car"></div>
+          <h2>{{ _("where.title") }}</h2>
+          <div id="route-map" class="route-map" role="img" aria-label="{{ _("map.aria_label", origin=v.origin_name) }}"></div>
           <script type="application/json" id="map-data">{{ map_data | tojson }}</script>
           <ul class="legend">
             <li><span class="dot est"></span>
-              {% if v.stage == "before" %}Waiting to sail from {{ v.origin_name }}
-              {% elif v.stage == "at_sea" %}Estimated position at sea, from the dates
-              {% else %}Past Zeebrugge, on the way to you{% endif %}</li>
-            {% if map_data.ship %}<li><span class="dot ship"></span>Last known position of the likely ship</li>{% elif v.arrival_seen %}<li><span class="dot ship"></span>The likely ship has arrived in Zeebrugge</li>{% endif %}
-            {% if map_data.others %}<li><span class="dot other"></span>Other possible ships{% if v.arrival_seen %}, still at sea{% endif %}</li>{% endif %}
-            <li><span class="line done"></span>Sailed <span class="line todo"></span>Still ahead</li>
+              {% if v.stage == "before" %}{{ _("map.legend.before", origin=v.origin_name) }}
+              {% elif v.stage == "at_sea" %}{{ _("map.legend.at_sea") }}
+              {% else %}{{ _("map.legend.after") }}{% endif %}</li>
+            {% if map_data.ship %}<li><span class="dot ship"></span>{{ _("map.legend.ship") }}</li>{% elif v.arrival_seen %}<li><span class="dot ship"></span>{{ _("map.legend.ship_arrived") }}</li>{% endif %}
+            {% if map_data.others %}<li><span class="dot other"></span>{% if v.arrival_seen %}{{ _("map.legend.others_at_sea") }}{% else %}{{ _("map.legend.others") }}{% endif %}</li>{% endif %}
+            <li><span class="line done"></span>{{ _("map.legend.sailed") }} <span class="line todo"></span>{{ _("map.legend.ahead") }}</li>
           </ul>
         </div>
 
         <div class="card ship-card">
-          <h2>{% if v.origin == "CN" %}Possible ship{% else %}Likely ship{% endif %}</h2>
+          <h2>{% if v.origin == "CN" %}{{ _("ship.possible") }}{% else %}{{ _("ship.likely") }}{% endif %}</h2>
           {% if v.ship %}
           {% set s = v.ship %}
-          <p class="ship-name">{{ s.name }} <span class="badge confidence-{{ s.confidence }}">{{ s.confidence }} confidence</span></p>
+          <p class="ship-name">{{ s.name }} <span class="badge confidence-{{ s.confidence }}">{{ _("ship.confidence_badge." ~ s.confidence) }}</span></p>
           {% if v.arrival_seen %}
-          <p class="arrived-note"><strong>{{ s.name }} arrived in Zeebrugge on {{ v.sea_arrival | nice_date }}.</strong> If your car was on it, it has most likely been unloaded and is at the processing centre in Belgium. There is no need to follow this ship any further.</p>
-          <p class="muted small">{{ s.reason }}. Arrival seen in ship tracking data (AIS).</p>
+          <p class="arrived-note">{{ _("ship.arrived_note_html", name=s.name, date=v.sea_arrival | nice_date) }}</p>
+          <p class="muted small">{{ _(s.reason) }}. {{ _("ship.arrival_seen_in_ais") }}</p>
           <dl class="ship-facts">
             {% if s.departed %}<div><dt>Left {{ s.port or "Masan" }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}</dd></div>{% endif %}
-            <div><dt>Arrived in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">(seen in ship tracking data)</small></dd></div>
+            <div><dt>{{ _("ship.arrived_in_zeebrugge") }}</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">{{ _("common.seen_in_ais") }}</small></dd></div>
           </dl>
           {% else %}
-          <p class="ship-reason">{{ s.reason }}.</p>
+          <p class="ship-reason">{{ _(s.reason) }}.</p>
           <dl class="ship-facts">
             {% if s.departed %}<div><dt>Left {{ s.port or "Masan" }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}</dd></div>{% endif %}
-            {% if s.via %}<div><dt>Changes ship</dt><dd>to {{ s.via }} on the way</dd></div>{% endif %}
-            {% if s.seen %}<div><dt>Last seen</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} <small class="muted">· at {{ position(s.lat, s.lon) }}</small>{% endif %}</dd></div>{% endif %}
-            {% if s.speed_kn %}<div><dt>Speed</dt><dd>{{ '%.1f' | format(s.speed_kn) }} knots</dd></div>{% endif %}
-            {% if s.destination and not s.arrives %}<div><dt>Destination</dt><dd>{{ s.destination }}</dd></div>{% endif %}
-            {% if v.sea_arrival %}<div><dt>Arrives in Zeebrugge</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">({% if s.arrives %}{{ s.carrier }} schedule{% else %}from its live position{% endif %})</small></dd></div>{% endif %}
+            {% if s.via %}<div><dt>{{ _("ship.changes_ship") }}</dt><dd>{{ _("ship.changes_to", via=s.via) }}</dd></div>{% endif %}
+            {% if s.seen %}<div><dt>{{ _("ship.last_seen") }}</dt><dd>{{ s.seen | nice_date }}{% if s.lat is not none %} <small class="muted">· {{ _("ship.at_position", position=_.position(s.lat, s.lon)) }}</small>{% endif %}</dd></div>{% endif %}
+            {% if s.speed_kn %}<div><dt>{{ _("ship.speed") }}</dt><dd>{{ _("ship.knots", speed=s.speed_kn) }}</dd></div>{% endif %}
+            {% if s.destination and not s.arrives %}<div><dt>{{ _("ship.destination") }}</dt><dd>{{ s.destination }}</dd></div>{% endif %}
+            {% if v.sea_arrival %}<div><dt>{{ _("ship.arrives_in_zeebrugge") }}</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">{% if s.arrives %}{{ _("ship.from_schedule", carrier=s.carrier) }}{% else %}{{ _("ship.from_live_position") }}{% endif %}</small></dd></div>{% endif %}
           </dl>
-          <p><a class="ext" href="{{ s.vesselfinder_url }}" target="_blank" rel="noopener">Follow {{ s.name }} on VesselFinder ↗</a></p>
-          {% if s.schedule_url %}<p><a class="ext" href="{{ s.schedule_url }}" target="_blank" rel="noopener">See the sailing in the {{ s.carrier }} schedule ↗</a></p>{% endif %}
+          <p><a class="ext" href="{{ s.vesselfinder_url }}" target="_blank" rel="noopener">{{ _("ship.follow_on_vesselfinder", name=s.name) }}</a></p>
+          {% if s.schedule_url %}<p><a class="ext" href="{{ s.schedule_url }}" target="_blank" rel="noopener">{{ _("ship.see_in_schedule", carrier=s.carrier) }}</a></p>{% endif %}
           {% endif %}
           {% if v.still_at_sea %}
           <div class="alternatives">
-            <p class="muted small">{% if v.arrival_seen %}Other possible ships still at sea, in case your car is on one of them:{% else %}Other ships that left {% if s.departed %}{{ s.port or "Masan" }}{% else %}Korea{% endif %} at about the same time:{% endif %}</p>
+            <p class="muted small">{% if v.arrival_seen %}{{ _("ship.others_still_at_sea") }}{% elif s.departed %}{{ _("ship.others_left", place=s.port or "Masan") }}{% else %}{{ _("ship.others_left", place=_("place.korea")) }}{% endif %}</p>
             <ul>
               {% for o in v.still_at_sea %}
-              <li><a class="ext" href="{{ o.vesselfinder_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="badge confidence-{{ o.confidence }}">{{ o.confidence }}</span><br><small class="muted">{{ o.reason }}.</small></li>
+              <li><a class="ext" href="{{ o.vesselfinder_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="badge confidence-{{ o.confidence }}">{{ _("confidence_lower." ~ o.confidence) }}</span><br><small class="muted">{{ _(o.reason) }}.</small></li>
               {% endfor %}
             </ul>
           </div>
           {% elif v.arrival_seen and v.alternatives %}
-          <p class="muted small">The other possible ships have arrived in Zeebrugge too.</p>
+          <p class="muted small">{{ _("ship.others_arrived_too") }}</p>
           {% endif %}
           {% if v.arrived_too and (v.still_at_sea or not v.arrival_seen) %}
-          <p class="muted small">Other possible ships already in Zeebrugge: {% for o in v.arrived_too %}{{ o.name }} (arrived {{ o.arrived.date() | nice_date }}){% if not loop.last %}, {% endif %}{% endfor %}.</p>
+          <p class="muted small">{{ _("ship.already_in_zeebrugge") }} {% for o in v.arrived_too %}{{ _("ship.arrived_on", name=o.name, date=o.arrived.date() | nice_date) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
           {% endif %}
           {% else %}
-          <p class="ship-name">Not found yet</p>
+          <p class="ship-name">{{ _("ship.not_found") }}</p>
           {% if v.origin == "CN" %}
-          <p class="muted">No sailing from Shanghai or Taicang to Zeebrugge in the carrier schedules fits your loading date. Your car may leave from another Chinese port that we don't follow.</p>
+          <p class="muted">{{ _("ship.none_from_china") }}</p>
           {% else %}
-          <p class="muted">No car carrier in our data left Korea around your loading date yet. The free AIS data we use has no coverage in Korea, so we find the ship when it passes a point we can see on the way: the Singapore Strait, Cape Town or Gibraltar.</p>
-          {% if v.next_checkpoint %}<p class="next-check">We'll look for it when it passes <strong>{{ v.next_checkpoint[0] }}</strong>, around <strong>{{ v.next_checkpoint[1] | nice_date }}</strong>.</p>
-          {% else %}<p class="next-check">Its ship should already have passed the points we can see. If that was before we were watching, we may not find it.</p>{% endif %}
+          <p class="muted">{{ _("ship.none_from_korea") }}</p>
+          {% if v.next_checkpoint %}<p class="next-check">{{ _("ship.next_check_html", place=v.next_checkpoint[0], date=v.next_checkpoint[1] | nice_date) }}</p>
+          {% else %}<p class="next-check">{{ _("ship.checkpoints_passed") }}</p>{% endif %}
           {% endif %}
-          <p class="muted">The map shows where your car should be, based on the typical sailing time.</p>
+          <p class="muted">{{ _("ship.map_from_typical_time") }}</p>
           {% endif %}
         </div>
         {% else %}
         <div class="card ship-card">
-          <h2>Where is it now?</h2>
+          <h2>{{ _("where.title") }}</h2>
           {% if form.plant and form.plant.country_code == "CN" and form.plant.code != "F" %}
-          <p class="ship-name">Ship tracking not available yet</p>
-          <p class="muted">Your car was built in {{ form.plant.label }}. Cars from China leave from Chinese ports, and we don't follow those sailings yet. The timeline below uses typical sailing times.</p>
+          <p class="ship-name">{{ _("ship.tracking_unavailable") }}</p>
+          <p class="muted">{{ _("ship.china_plant_not_followed", plant=form.plant.label) }}</p>
           {% else %}
-          <p class="muted">Your car has left the ship and is on the last stretch to the handover point.</p>
+          <p class="muted">{{ _("ship.on_last_stretch") }}</p>
           {% endif %}
         </div>
         {% endif %}
@@ -158,56 +157,56 @@
 
       {% if nordic %}
       <div class="card nordic-card">
-        <h2>Possible ships to {{ "Sweden" if form.country == "SE" else "Norway" }}</h2>
-        <p class="muted small">Sailings from Zeebrugge that your car could take once it is ready. Which ship it gets is not known.</p>
+        <h2>{{ _("nordic.title", country=_("country." ~ form.country)) }}</h2>
+        <p class="muted small">{{ _("nordic.intro") }}</p>
         <ul class="nordic-sailings">
           {% for s in nordic %}
-          <li><strong>{{ s.vessel }}</strong>{% if s.voyage %} <small class="muted">· voyage {{ s.voyage }}</small>{% endif %}<br>
-            Leaves Zeebrugge {{ s.zeebrugge | nice_date }}, {% if s.live == "arrived" %}arrived in {{ s.port }} {{ s.arrives | nice_date }} <small class="muted">(seen in ship tracking data)</small>{% elif s.live == "eta" %}due in {{ s.port }} {{ s.arrives | nice_date }} <small class="muted">(the ship's own ETA)</small>{% else %}due in {{ s.port }} {{ s.arrives | nice_date }}{% if s.tentative %} <small class="muted">(to be confirmed)</small>{% endif %}{% endif %}</li>
+          <li><strong>{{ s.vessel }}</strong>{% if s.voyage %} <small class="muted">· {{ _("ship.voyage", voyage=s.voyage) }}</small>{% endif %}<br>
+            {{ _("nordic.leaves", date=s.zeebrugge | nice_date) }} {% if s.live == "arrived" %}{{ _("nordic.arrived", port=s.port, date=s.arrives | nice_date) }} <small class="muted">{{ _("common.seen_in_ais") }}</small>{% elif s.live == "eta" %}{{ _("nordic.due", port=s.port, date=s.arrives | nice_date) }} <small class="muted">{{ _("nordic.own_eta") }}</small>{% else %}{{ _("nordic.due", port=s.port, date=s.arrives | nice_date) }}{% if s.tentative %} <small class="muted">{{ _("nordic.to_be_confirmed") }}</small>{% endif %}{% endif %}</li>
           {% endfor %}
         </ul>
-        <p class="muted small">From UECC's tentative sailing schedule{% if nordic[0].issued %} of {{ nordic[0].issued | nice_date }}{% endif %}.</p>
+        <p class="muted small">{% if nordic[0].issued %}{{ _("nordic.source_dated", date=nordic[0].issued | nice_date) }}{% else %}{{ _("nordic.source") }}{% endif %}</p>
       </div>
       {% endif %}
 
       <div class="card timeline-card">
-        <h2>Timeline</h2>
+        <h2>{{ _("timeline.title") }}</h2>
         {% if t.steps %}
         <ol class="timeline">
           {% for step in t.steps %}
           <li class="step {{ step.state.value }}" data-leg="{{ step.key }}"{% if step.state.value == "current" %} aria-current="step"{% endif %}>
             <div class="step-head">
-              <span class="step-title">{{ step.title }}</span>
-              {% if step.state.value == "current" %}<span class="badge">Now</span>{% endif %}
+              <span class="step-title">{{ _(step.title) }}</span>
+              {% if step.state.value == "current" %}<span class="badge">{{ _("timeline.now") }}</span>{% endif %}
             </div>
             <p class="step-dates">{{ step.start | nice_date }} → {{ step.end | nice_date }}</p>
             {% if step.end_earliest != step.end_latest %}
-            <p class="step-range">Ends between {{ step.end_earliest | nice_date }} and {{ step.end_latest | nice_date }}</p>
+            <p class="step-range">{{ _("timeline.ends_between", earliest=step.end_earliest | nice_date, latest=step.end_latest | nice_date) }}</p>
             {% endif %}
-            <p class="step-text">{{ step.description }}</p>
+            <p class="step-text">{{ _(step.description) }}</p>
           </li>
           {% endfor %}
           <li class="step pickup-step{% if t.days_to_pickup == 0 %} current{% else %} upcoming{% endif %}" data-leg="pickup">
-            <div class="step-head"><span class="step-title">Pickup</span></div>
+            <div class="step-head"><span class="step-title">{{ _("result.pickup") }}</span></div>
             <p class="step-dates">{{ t.pickup_likely | nice_date }}</p>
           </li>
         </ol>
         {% else %}
-        <p class="note">This is the date of your pickup appointment.</p>
+        <p class="note">{{ _("timeline.appointment_note") }}</p>
         {% endif %}
 
         <details class="how">
-          <summary>How is this calculated?</summary>
-          <p>The estimate starts from {{ t.based_on }}, the latest date you entered, and adds a typical time for each step:</p>
+          <summary>{{ _("how.summary") }}</summary>
+          <p>{{ _("how.starts_from", based_on=t.based_on) }}</p>
           <ul>
-            {% for line in t.assumptions %}<li>{{ line }}</li>{% endfor %}
-            {% if "short_sea_from_schedule" in t.notes %}<li>The ship to {{ "Sweden" if form.country == "SE" else "Norway" }} is the first sailing in UECC's schedule that leaves Zeebrugge after your car is ready, instead of the typical waiting and crossing time.</li>{% endif %}
-            {% if "sea_arrival_seen_in_ais" in t.notes %}<li>The sea leg ends on the day the likely ship was seen arriving in Zeebrugge in ship tracking data (AIS).</li>{% endif %}
-            {% if "sea_arrival_from_live_ship" in t.notes %}{% if ship_view and ship_view.ship and ship_view.ship.arrives %}<li>The sea leg ends on the likely ship's arrival in Zeebrugge from the {{ ship_view.ship.carrier }} sailing schedule, instead of the typical sailing time.</li>{% else %}<li>The sea leg uses the likely ship's live position and speed instead of the typical sailing time.</li>{% endif %}{% endif %}
+            {% for line in t.assumptions %}<li>{{ _(line) }}</li>{% endfor %}
+            {% if "short_sea_from_schedule" in t.notes %}<li>{{ _("how.short_sea_from_schedule", country=_("country." ~ form.country)) }}</li>{% endif %}
+            {% if "sea_arrival_seen_in_ais" in t.notes %}<li>{{ _("how.sea_arrival_seen_in_ais") }}</li>{% endif %}
+            {% if "sea_arrival_from_live_ship" in t.notes %}{% if ship_view and ship_view.ship and ship_view.ship.arrives %}<li>{{ _("how.sea_arrival_from_schedule", carrier=ship_view.ship.carrier) }}</li>{% else %}<li>{{ _("how.sea_arrival_from_live_ship") }}</li>{% endif %}{% endif %}
           </ul>
-          <p>These times come from public sources about how Polestars are shipped, and some are our own assumptions.
-            Read the <a href="{{ research_url }}" rel="noopener">shipping research and sources</a>.
-            Your real delivery may differ: Polestar's own dates always win.</p>
+          <p>{{ _("how.sources") }}
+            {{ _("how.read_research_html", url=research_url) }}
+            {{ _("common.polestar_dates_win") }}</p>
         </details>
       </div>
     </section>
@@ -215,31 +214,31 @@
 
     {% if form.errors %}
     <div class="errors" role="alert">
-      <p>Please check the form:</p>
+      <p>{{ _("form.check") }}</p>
       <ul>
-        {% for error in form.errors %}<li>{{ error }}</li>{% endfor %}
+        {% for error in form.errors %}<li>{{ _(error) }}</li>{% endfor %}
       </ul>
     </div>
     {% endif %}
 
     <details class="card form-card"{% if not timeline %} open{% endif %}>
-      <summary>{% if timeline %}Change your car or dates{% else %}Your car and dates{% endif %}</summary>
+      <summary>{% if timeline %}{{ _("form.summary_change") }}{% else %}{{ _("form.summary") }}{% endif %}</summary>
       <form id="order-form" method="post" action="/estimate">
         <div class="form-row">
-          <label>Car model
+          <label>{{ _("form.model") }}
             <select name="model" required>
-              <option value="">Choose…</option>
+              <option value="">{{ _("form.choose") }}</option>
               {% for key, name in models.items() %}
               <option value="{{ key }}" {% if form.values.get("model") == key %}selected{% endif %}>{{ name }}</option>
               {% endfor %}
             </select>
           </label>
 
-          <label>Delivery city
+          <label>{{ _("form.city") }}
             <select name="city" required>
-              <option value="">Choose…</option>
+              <option value="">{{ _("form.choose") }}</option>
               {% for country, names in cities.items() %}
-              <optgroup label="{{ 'Sweden' if country == 'SE' else 'Norway' }}">
+              <optgroup label="{{ _("country." ~ country) }}">
                 {% for name in names %}
                 <option value="{{ name }}" {% if form.values.get("city") == name %}selected{% endif %}>{{ name }}</option>
                 {% endfor %}
@@ -249,32 +248,31 @@
           </label>
         </div>
 
-        <label>VIN <small class="muted">(optional: tells us where your car was built)</small>
-          <input type="text" name="vin" value="{{ form.values.get('vin', '') }}" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="17 characters, e.g. YSR…">
+        <label>{{ _("form.vin") }} <small class="muted">{{ _("form.vin_hint") }}</small>
+          <input type="text" name="vin" value="{{ form.values.get('vin', '') }}" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="{{ _("form.vin_placeholder") }}">
         </label>
         <details class="vin-help">
-          <summary>Where do I find my VIN, and what does it tell?</summary>
-          <p>The VIN (vehicle identification number) is 17 letters and digits. You find it on the registration document, at the base of the windscreen on the driver's side, and on the door pillar. Owners say it can also show up in the Polestar app or on the order page once the car is built.</p>
-          <p>Count to the <strong>11th character</strong>: it tells which factory built the car.</p>
+          <summary>{{ _("vin_help.summary") }}</summary>
+          <p>{{ _("vin_help.where") }}</p>
+          <p>{{ _("vin_help.count_html") }}</p>
           <table class="vin-table">
-            <thead><tr><th>11th character</th><th>Built in</th></tr></thead>
+            <thead><tr><th>{{ _("vin_help.eleventh") }}</th><th>{{ _("result.built_in") }}</th></tr></thead>
             <tbody>
-              <tr><td>K</td><td>Busan, South Korea</td></tr>
-              <tr><td>F</td><td>Hangzhou Bay, China</td></tr>
-              <tr><td>L</td><td>Luqiao (Taizhou), China</td></tr>
-              <tr><td>B</td><td>Chengdu, China</td></tr>
+              {% for code, plant in plants.items() %}
+              <tr><td>{{ code }}</td><td>{{ _(plant.label) }}</td></tr>
+              {% endfor %}
             </tbody>
           </table>
-          <p class="muted small">The first letters (YSM or YSR) stand for Polestar in Sweden, not for the factory. Your VIN is never stored on our server.</p>
+          <p class="muted small">{{ _("vin_help.wmi") }}</p>
         </details>
 
         <fieldset>
-          <legend>Dates from the Polestar app (fill in the ones you know)</legend>
+          <legend>{{ _("form.dates_legend") }}</legend>
           <div class="date-grid">
             {% for name, label, hint in milestones %}
-            <label>{{ label }}
+            <label>{{ _(label) }}
               <input type="date" name="{{ name }}" value="{{ form.values.get(name, '') }}">
-              <small class="muted">{{ hint }}</small>
+              <small class="muted">{{ _(hint) }}</small>
             </label>
             {% endfor %}
           </div>
@@ -282,16 +280,16 @@
 
         <label class="remember">
           <input type="checkbox" id="remember-me">
-          <span>Remember my answers in this browser
-            <small class="muted">Saved in this browser's local storage until you untick this or press "Clear my data". Never stored on our server.</small>
+          <span>{{ _("form.remember") }}
+            <small class="muted">{{ _("form.remember_hint") }}</small>
           </span>
         </label>
 
         <div class="actions">
-          <button type="submit">Estimate</button>
-          <button type="button" id="clear-data" class="secondary">Clear my data</button>
+          <button type="submit">{{ _("form.submit") }}</button>
+          <button type="button" id="clear-data" class="secondary">{{ _("form.clear") }}</button>
         </div>
-        <p class="muted small">Nothing you enter is stored on our server or in cookies.</p>
+        <p class="muted small">{{ _("form.privacy") }}</p>
       </form>
     </details>
   </main>

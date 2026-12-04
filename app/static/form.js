@@ -85,6 +85,23 @@
     window.history.replaceState(null, "", "/");
   }
 
+  // Switching language on a result page: remember the choice (the link sets the cookie), then
+  // post the form again so the estimate comes back in the new language instead of being lost.
+  Array.prototype.forEach.call(document.querySelectorAll(".lang-switch a"), function (link) {
+    link.addEventListener("click", function (event) {
+      if (!document.getElementById("result") || !window.fetch) return;
+      event.preventDefault();
+      fetch(link.href, { credentials: "same-origin" }).then(
+        function () {
+          form.submit();
+        },
+        function () {
+          window.location.href = link.href;
+        }
+      );
+    });
+  });
+
   form.addEventListener("submit", save);
   form.addEventListener("change", function (event) {
     if (event.target === remember && !remember.checked) {
