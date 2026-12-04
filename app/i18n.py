@@ -125,6 +125,10 @@ class Translator:
         """For example "15 Jan", "15. jan."."""
         return self._date("date.short", day)
 
+    def sentence(self, text: str) -> str:
+        """The text with a full stop, unless it already ends with one (e.g. "18. des.")."""
+        return text if text.endswith(".") else f"{text}."
+
     def number(self, value: float, decimals: int = 1) -> str:
         return f"{value:.{decimals}f}".replace(".", self.text("number.decimal"))
 

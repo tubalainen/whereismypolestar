@@ -383,3 +383,11 @@ def test_swedish_result_uses_swedish_dates_and_numbers(stores):
     assert "Beräknad hämtning" in html
     assert re.search(r"(mån|tis|ons|tors|fre|lör|sön) \d{1,2} [a-zåäö]{3} 20\d\d", html)
     assert re.search(r"\d+,\d knop", html)
+
+
+def test_sentences_ending_in_a_norwegian_date_get_one_full_stop():
+    # "18. des." already ends with a full stop: the page must not add a second one.
+    nb, en = translator("nb"), translator("en")
+    reason = Msg("reason.was_in", name="TRAVIATA", port="Masan", when=date(2026, 12, 18))
+    assert nb.sentence(nb(reason)) == "TRAVIATA lå i Masan 18. des."
+    assert en.sentence(en(reason)) == "TRAVIATA was in Masan 18 Dec."

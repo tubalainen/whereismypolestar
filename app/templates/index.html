@@ -97,13 +97,13 @@
           <p class="ship-name">{{ s.name }} <span class="badge confidence-{{ s.confidence }}">{{ _("ship.confidence_badge." ~ s.confidence) }}</span></p>
           {% if v.arrival_seen %}
           <p class="arrived-note">{{ _("ship.arrived_note_html", name=s.name, date=v.sea_arrival | nice_date) }}</p>
-          <p class="muted small">{{ _(s.reason) }}. {{ _("ship.arrival_seen_in_ais") }}</p>
+          <p class="muted small">{{ _.sentence(_(s.reason)) }} {{ _("ship.arrival_seen_in_ais") }}</p>
           <dl class="ship-facts">
             {% if s.departed %}<div><dt>{{ _("ship.left", port=s.port or "Masan") }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· {{ _("ship.voyage", voyage=s.voyage) }}</small>{% endif %}</dd></div>{% endif %}
             <div><dt>{{ _("ship.arrived_in_zeebrugge") }}</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">{{ _("common.seen_in_ais") }}</small></dd></div>
           </dl>
           {% else %}
-          <p class="ship-reason">{{ _(s.reason) }}.</p>
+          <p class="ship-reason">{{ _.sentence(_(s.reason)) }}</p>
           <dl class="ship-facts">
             {% if s.departed %}<div><dt>{{ _("ship.left", port=s.port or "Masan") }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· {{ _("ship.voyage", voyage=s.voyage) }}</small>{% endif %}</dd></div>{% endif %}
             {% if s.via %}<div><dt>{{ _("ship.changes_ship") }}</dt><dd>{{ _("ship.changes_to", via=s.via) }}</dd></div>{% endif %}
@@ -120,7 +120,7 @@
             <p class="muted small">{% if v.arrival_seen %}{{ _("ship.others_still_at_sea") }}{% elif s.departed %}{{ _("ship.others_left", place=s.port or "Masan") }}{% else %}{{ _("ship.others_left", place=_("place.korea")) }}{% endif %}</p>
             <ul>
               {% for o in v.still_at_sea %}
-              <li><a class="ext" href="{{ o.vesselfinder_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="badge confidence-{{ o.confidence }}">{{ _("confidence_lower." ~ o.confidence) }}</span><br><small class="muted">{{ _(o.reason) }}.</small></li>
+              <li><a class="ext" href="{{ o.vesselfinder_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="badge confidence-{{ o.confidence }}">{{ _("confidence_lower." ~ o.confidence) }}</span><br><small class="muted">{{ _.sentence(_(o.reason)) }}</small></li>
               {% endfor %}
             </ul>
           </div>
