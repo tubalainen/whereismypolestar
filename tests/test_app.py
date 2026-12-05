@@ -54,3 +54,12 @@ def test_how_it_works_page_shows_truck_times_per_norwegian_region():
     html = client.get("/how-it-works").text
     for region in ("Østlandet", "Sør- og Vestlandet", "Trøndelag", "Nord-Norge"):
         assert f"By truck to the handover point: {region}" in html
+
+
+def test_page_metadata_says_unofficial():
+    # #9: the disclaimer is in the page metadata as well as in the footer.
+    for path in ("/", "/how-it-works"):
+        html = client.get(path).text
+        description = html.split('<meta name="description" content="')[1].split('"')[0].lower()
+        assert "unofficial" in description, path
+        assert "not affiliated with polestar" in description, path
