@@ -16,7 +16,8 @@ cp .env.example .env
 docker compose up -d --wait
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. To run it behind nginx and Cloudflare, see
+[docs/reverse-proxy.md](docs/reverse-proxy.md).
 
 ## Development
 
