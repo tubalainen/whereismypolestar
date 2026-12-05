@@ -8,6 +8,15 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-05
+
+### Added
+- Swedish and Norwegian translations with a language switcher in the header. Port names are translated too, and values you have typed stay when you switch language (#63)
+- Refined light and dark themes with AA text contrast, and a layout that works down to 360 px wide screens (#62)
+
+### Other
+- How to run the app behind nginx and Cloudflare (docs/reverse-proxy.md). The trusted proxy addresses can now be set with `FORWARDED_ALLOW_IPS` in `.env` (#64)
+
 ## [0.5.1] - 2026-12-03
 
 ### Fixed
