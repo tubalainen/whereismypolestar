@@ -1,0 +1,409 @@
+# Norsk bokmål. Samme nøkler som en.toml (tests/test_i18n.py sjekker det).
+
+[site]
+name = "Where is My Polestar?"
+
+[language]
+switch = "Språk"
+en = "English"
+sv = "Svenska"
+nb = "Norsk"
+
+[date]
+long = "{weekday} {day}. {month} {year}"
+short = "{day}. {month}"
+weekdays = ["man.", "tir.", "ons.", "tor.", "fre.", "lør.", "søn."]
+months = ["jan.", "feb.", "mars", "apr.", "mai", "juni", "juli", "aug.", "sep.", "okt.", "nov.", "des."]
+
+[number]
+decimal = ","
+
+[compass]
+north = "N"
+south = "S"
+east = "Ø"
+west = "V"
+
+[common]
+or = " eller "
+seen_in_ais = "(sett i skipsdata)"
+polestar_dates_win = "Den faktiske leveringen din kan bli en annen: Polestars egne datoer gjelder alltid."
+
+[unit]
+days = { one = "{count} dag", other = "{count} dager" }
+days_range = "{low}–{high} dager"
+
+[country]
+SE = "Sverige"
+NO = "Norge"
+KR = "Sør-Korea"
+CN = "Kina"
+
+[place]
+korea = "Korea"
+"Antwerp" = "Antwerpen"
+"Bremerhaven" = "Bremerhaven"
+"Drammen" = "Drammen"
+"Gothenburg" = "Göteborg"
+"Southampton" = "Southampton"
+"Wallhamn (Tjörn)" = "Wallhamn (Tjörn)"
+"Zeebrugge" = "Zeebrugge"
+
+[checkpoint]
+"Singapore Strait" = "Singaporestredet"
+"Cape Town" = "Cape Town"
+"Gibraltar" = "Gibraltar"
+
+[route]
+cape = "rundt Kapp det gode håp"
+suez = "gjennom Suezkanalen"
+
+[plant]
+label = "{city}, {country}"
+
+[confidence]
+high = "Høy"
+medium = "Middels"
+low = "Lav"
+
+[confidence_lower]
+high = "høy"
+medium = "middels"
+low = "lav"
+
+[footer]
+disclaimer_html = 'Uoffisielt fanprosjekt. Ikke tilknyttet eller godkjent av Polestar. Kart © <a href="https://www.openstreetmap.org/copyright" rel="noopener">OpenStreetMap</a>-bidragsytere.'
+version = "Versjon {version}"
+
+[index]
+meta_description = "Uoffisielt: beregn når din Polestar fra Sør-Korea kommer til forhandleren i Sverige eller Norge. Ikke tilknyttet Polestar."
+lead = "Følg bilen din fra skipet i Sør-Korea til forhandleren i Sverige eller Norge."
+
+[result]
+estimated_pickup = "Beregnet henting"
+range_html = "Mest sannsynlig mellom <strong>{earliest}</strong> og <strong>{latest}</strong>"
+progress_label = "Reisen fram til henting"
+progress_now_html = "<strong>{percent} %</strong> · dag {day} av {total}"
+pickup = "Henting"
+right_now = "Akkurat nå"
+days_to_pickup = "Dager til henting"
+confidence = "Sikkerhet"
+built_in = "Bygget i"
+unknown_factory = "Ukjent fabrikk"
+from_vin = "(ut fra VIN-nummeret ditt)"
+
+[note]
+china_port_unknown = "Bilen din er bygget i Kina. Hvilken kinesisk havn den går fra, er ikke bekreftet av noen offentlig kilde."
+china_ships_below = "Skipene nedenfor er avganger fra Shanghai og Taicang til Zeebrugge rundt lastedatoen din: mulige, aldri sikre, så de endrer ikke datoene."
+china_not_followed = "Bilen din er bygget i Kina. Den skipes fra en kinesisk havn, og de skipene kan vi ikke følge ennå, så dette anslaget bruker bare typiske seilingstider."
+model_may_be_built_in_china = "Noen Polestar 4 bygges i Kina. Dette anslaget går ut fra at din kommer fra Sør-Korea. Fyll inn VIN-nummeret for å sjekke."
+
+[where]
+title = "Hvor er den nå?"
+
+[map]
+aria_label = "Kart over sjøruten fra {origin} til Zeebrugge med bilens beregnede posisjon"
+
+[map.legend]
+before = "Venter på å gå fra {origin}"
+at_sea = "Beregnet posisjon til sjøs, ut fra datoene"
+after = "Forbi Zeebrugge, på vei til deg"
+ship = "Siste kjente posisjon for det sannsynlige skipet"
+ship_arrived = "Det sannsynlige skipet har kommet til Zeebrugge"
+others = "Andre mulige skip"
+others_at_sea = "Andre mulige skip, fortsatt til sjøs"
+sailed = "Tilbakelagt"
+ahead = "Gjenstår"
+
+[map.js]
+end = "Zeebrugge, Belgia"
+before = "Bilen din: venter på avgang"
+after = "Bilen din: forbi Zeebrugge"
+at_sea = "Bilen din: beregnet posisjon"
+open_vesselfinder = "Åpne i VesselFinder"
+on_vesselfinder = "{name} på VesselFinder"
+
+[ship]
+possible = "Mulig skip"
+likely = "Sannsynlig skip"
+arrived_note_html = "<strong>{name} kom til Zeebrugge {date}.</strong> Hvis bilen din var om bord, er den mest sannsynlig losset og står ved behandlingssenteret i Belgia. Du trenger ikke følge dette skipet lenger."
+arrival_seen_in_ais = "Ankomsten er sett i skipsdata (AIS)."
+left = "Gikk fra {port}"
+voyage = "reise {voyage}"
+arrived_in_zeebrugge = "Kom til Zeebrugge"
+changes_ship = "Bytter skip"
+changes_to = "til {via} underveis"
+last_seen = "Sist sett"
+at_position = "ved {position}"
+speed = "Fart"
+knots = "{speed} knop"
+destination = "Destinasjon"
+arrives_in_zeebrugge = "Ankommer Zeebrugge"
+from_schedule = "(ifølge rutetabellen til {carrier})"
+from_live_position = "(ut fra den aktuelle posisjonen)"
+follow_on_vesselfinder = "Følg {name} på VesselFinder ↗"
+see_in_schedule = "Se avgangen i rutetabellen til {carrier} ↗"
+others_still_at_sea = "Andre mulige skip som fortsatt er til sjøs, i tilfelle bilen din er på et av dem:"
+others_left = "Andre skip som gikk fra {place} omtrent samtidig:"
+others_arrived_too = "De andre mulige skipene har også kommet til Zeebrugge."
+already_in_zeebrugge = "Andre mulige skip som allerede er i Zeebrugge:"
+arrived_on = "{name} (kom {date})"
+not_found = "Ikke funnet ennå"
+none_from_china = "Ingen avgang fra Shanghai eller Taicang til Zeebrugge i rederienes rutetabeller passer lastedatoen din. Bilen din kan gå fra en annen kinesisk havn som vi ikke følger."
+none_from_korea = "Ingen bilskip i dataene våre har gått fra Korea rundt lastedatoen din ennå. De gratis AIS-dataene vi bruker dekker ikke Korea, så vi finner skipet når det passerer et punkt vi kan se underveis: Singaporestredet, Cape Town eller Gibraltar."
+next_check_html = "Vi ser etter det når det passerer <strong>{place}</strong>, rundt <strong>{date}</strong>."
+checkpoints_passed = "Skipet burde allerede ha passert punktene vi kan se. Hvis det var før vi begynte å følge med, finner vi det kanskje ikke."
+map_from_typical_time = "Kartet viser hvor bilen din burde være, ut fra den typiske seilingstiden."
+tracking_unavailable = "Skipssporing er ikke tilgjengelig ennå"
+china_plant_not_followed = "Bilen din er bygget i {plant}. Biler fra Kina går fra kinesiske havner, og de avgangene følger vi ikke ennå. Tidslinjen nedenfor bruker typiske seilingstider."
+on_last_stretch = "Bilen din har forlatt skipet og er på siste etappe til utleveringsstedet."
+
+[ship.confidence_badge]
+high = "høy sikkerhet"
+medium = "middels sikkerhet"
+low = "lav sikkerhet"
+
+# Hvorfor et skip er det sannsynlige. Datoer er korte datoer ("1. nov.").
+[reason]
+day = "{day}"
+days = "{start}–{end}"
+was_in = "{name} lå i {port} {when}"
+destination = "{text}, destinasjon {destination}"
+sailed_west = "{text}, seilte så vestover mot Europa"
+sailed_east = "{text}, seilte så østover, bort fra Europa"
+destination_unknown = "{text}, destinasjon ikke kjent ennå"
+destination_not_reported = "{text}, ingen destinasjon oppgitt"
+passed = { one = "{name} passerte {checkpoint} {seen}, så det gikk fra Korea omkring {departed} (± {count} dag)", other = "{name} passerte {checkpoint} {seen}, så det gikk fra Korea omkring {departed} (± {count} dager)" }
+on_loading_date = "på lastedatoen din"
+after_loading_date = { one = "{count} dag etter lastedatoen din", other = "{count} dager etter lastedatoen din" }
+before_loading_date = { one = "{count} dag før lastedatoen din", other = "{count} dager før lastedatoen din" }
+schedule = "Rutetabellen til {carrier}: {vessel} gikk fra {port} {departed}, {timing}, ventes til Zeebrugge {arrives}"
+changing_ship = "{text}, bytter til {vessel} underveis"
+
+[nordic]
+title = "Mulige skip til {country}"
+intro = "Avganger fra Zeebrugge som bilen din kan bli med når den er klar. Hvilket skip den får, er ikke kjent."
+leaves = "Går fra Zeebrugge {date},"
+arrived = "kom til {port} {date}"
+due = "ventes til {port} {date}"
+own_eta = "(skipets egen ankomsttid)"
+to_be_confirmed = "(ikke bekreftet)"
+source = "Fra UECCs foreløpige rutetabell."
+source_dated = "Fra UECCs foreløpige rutetabell av {date}."
+
+[timeline]
+title = "Tidslinje"
+now = "Nå"
+ends_between = "Slutter mellom {earliest} og {latest}"
+appointment_note = "Dette er datoen for den avtalte hentingen din."
+
+[timeline.before_ship]
+title = "Produksjon og venting på skip"
+korea = "Bygges på fabrikken i Busan i Sør-Korea og venter så i havnen."
+china = "Bygges i Kina og venter så i havnen."
+
+[timeline.loading]
+title = "Lasting i {where}"
+text = "Lastes på et bilskip som så legger ut."
+
+[timeline.sea]
+title = "Til sjøs mot Zeebrugge"
+text = "Bilskipet seiler fra {where} til Belgia."
+arrived = "{text} Skipet har kommet til Zeebrugge (sett i skipsdata), så bilen din er mest sannsynlig losset."
+
+[timeline.zeebrugge]
+title = "Klargjøring i Zeebrugge"
+text = "Losses og klargjøres ved Polestars behandlingssenter i Belgia."
+
+[timeline.short_sea]
+title = "Med skip til {country}"
+text = "Venter på en avgang i Zeebrugge og tar så et mindre skip til {ports}."
+
+[timeline.nordic_port]
+title = "I havn i {country}"
+text = "Losses i {ports} og venter på lastebil."
+
+[timeline.truck]
+title = "Med lastebil til utleveringsstedet"
+text = "Kjøres med lastebil fra havnen til utleveringsstedet i {country}."
+
+[timeline.inland]
+title = "På vei til utleveringsstedet i {country}"
+text = "Registrert og på siste etappe til utleveringsstedet."
+
+[timeline.dealer]
+title = "Klargjøring og avtale om henting ({days} arbeidsdager)"
+text = "Bilen vaskes og sjekkes, og hentingen din avtales. Helger og helligdager telles ikke."
+
+[timeline.current]
+ready = "Klar til henting, eller nesten"
+not_shipped = "Ikke skipet ennå"
+booked = "Henting avtalt"
+
+[based_on]
+order = "bestillingsdatoen din"
+production = "datoen bilen din gikk i produksjon"
+loaded_on_ship = "datoen bilen din ble lastet på skipet"
+registration = "datoen bilen din fikk registreringsnummer"
+handover_appointment = "den avtalte hentingen din"
+
+[assumptions]
+sea_china = "Biler bygget i Kina skipes til Zeebrugge i Belgia. Hvilken kinesisk havn de går fra, er ikke bekreftet; tiden kommer fra rederienes rutetabeller for direkte avganger fra Shanghai: typisk {typical} dager ({low} til {high})."
+sea_korea = "Bilene lastes i Sør-Korea og seiler {route} til Zeebrugge i Belgia: typisk {typical} dager ({low} til {high})."
+span = { one = "typisk {count} dag ({low} til {high})", other = "typisk {count} dager ({low} til {high})" }
+ports = "Biler til {country} antas å komme til {first}"
+ports_or = "Biler til {country} antas å komme til {first}, eller til {others}"
+after = "{ports}. Venting på avgang og overfarten: {short_sea}. I havn: {port}. Lastebil til utleveringsstedet: {truck}."
+after_region = "{ports}. Venting på avgang og overfarten: {short_sea}. I havn: {port}. Lastebil til utleveringsstedet i {region}: {truck}."
+zeebrugge = "Klargjøringen i Zeebrugge tar typisk {days} dager."
+dealer = "Hos forhandleren {days} arbeidsdager for klargjøring og avtale om henting, uten helger og helligdager."
+range = "Den tidligste og seneste datoen legger sammen den korteste og lengste tiden for hvert steg."
+
+[how]
+summary = "Hvordan beregnes dette?"
+starts_from = "Anslaget starter fra {based_on}, den seneste datoen du har fylt inn, og legger til en typisk tid for hvert steg:"
+short_sea_from_schedule = "Skipet til {country} er den første avgangen i UECCs rutetabell som går fra Zeebrugge etter at bilen din er klar, i stedet for den typiske ventetiden og overfarten."
+sea_arrival_seen_in_ais = "Sjøreisen slutter den dagen det sannsynlige skipet ble sett ankomme Zeebrugge i skipsdata (AIS)."
+sea_arrival_from_schedule = "Sjøreisen slutter når det sannsynlige skipet ankommer Zeebrugge ifølge rutetabellen til {carrier}, i stedet for den typiske seilingstiden."
+sea_arrival_from_live_ship = "Sjøreisen bruker det sannsynlige skipets aktuelle posisjon og fart i stedet for den typiske seilingstiden."
+sources = "Disse tidene kommer fra offentlige kilder om hvordan Polestar skiper biler, og noen er våre egne antakelser."
+read_research_html = 'Les <a href="{url}" rel="noopener">bakgrunnen om skipingen og kildene</a> (på engelsk).'
+
+[form]
+check = "Sjekk skjemaet:"
+summary = "Bilen din og datoene"
+summary_change = "Endre bil eller datoer"
+model = "Bilmodell"
+city = "Leveringssted"
+choose = "Velg…"
+vin = "VIN"
+vin_hint = "(valgfritt: viser hvor bilen din er bygget)"
+vin_placeholder = "17 tegn, f.eks. YSR…"
+dates_legend = "Datoer fra Polestar-appen (fyll inn dem du vet)"
+remember = "Husk svarene mine i denne nettleseren"
+remember_hint = "Lagres i nettleserens lokale lagring til du fjerner haken eller trykker «Slett dataene mine». Lagres aldri på serveren vår."
+submit = "Beregn"
+clear = "Slett dataene mine"
+privacy = "Ingenting du fyller inn lagres på serveren vår eller i informasjonskapsler. En informasjonskapsel husker bare språket, hvis du velger ett."
+
+[vin_help]
+summary = "Hvor finner jeg VIN-nummeret, og hva forteller det?"
+where = "VIN (understellsnummer) er 17 bokstaver og sifre. Du finner det i vognkortet, nederst i frontruten på førersiden og på dørstolpen. Eiere forteller at det også kan vises i Polestar-appen eller på bestillingssiden når bilen er bygget."
+count_html = "Tell til <strong>det 11. tegnet</strong>: det viser hvilken fabrikk som har bygget bilen."
+eleventh = "11. tegn"
+wmi = "De første bokstavene (YSM eller YSR) står for Polestar i Sverige, ikke for fabrikken. VIN-nummeret ditt lagres aldri på serveren vår."
+
+[milestones.order]
+label = "Bestillingsdato"
+hint = "Da du la inn bestillingen."
+
+[milestones.production]
+label = "I produksjon"
+hint = "Da statusen endret seg til produksjon."
+
+[milestones.loaded_on_ship]
+label = "Lastet på skip"
+hint = "Da statusen endret seg til skipet / under transport."
+
+[milestones.registration]
+label = "Registreringsnummer tildelt"
+hint = "Da bilen fikk skiltnummer."
+
+[milestones.handover_appointment]
+label = "Avtalt henting"
+hint = "Datoen du fikk tilbud om å hente bilen."
+
+[errors]
+invalid_date = "{label}: ikke en gyldig dato."
+too_early = "{label}: må være i {year} eller senere."
+too_far_ahead = "{label}: er mer enn ett år fram i tid."
+in_the_future = "{label}: kan ikke være i framtiden."
+choose_model = "Velg bilmodell."
+choose_city = "Velg leveringssted."
+no_dates = "Fyll inn minst én dato."
+out_of_order = "{later} kan ikke være før {earlier:lower}."
+cannot_estimate = "Vi kunne ikke beregne noe ut fra disse datoene. Sjekk dem."
+vin_length = "VIN: skal være 17 tegn, dette har {length}."
+vin_characters = "VIN: bare bokstaver og sifre, og aldri bokstavene I, O eller Q."
+vin_not_polestar = "VIN: dette ser ikke ut som et VIN-nummer fra Polestar (de begynner med YS)."
+
+[method]
+title = "Slik beregner vi"
+meta_description = "Slik beregner Where is My Polestar? hvert steg fra fabrikken til hentingen din. Uoffisielt, ikke tilknyttet Polestar."
+lead = "Anslaget legger sammen en typisk tid for hvert steg, fra den seneste datoen du har fylt inn til hentingen din."
+back = "← Tilbake til anslaget"
+
+[method.start]
+title = "Hvor anslaget starter"
+intro = "Vi starter fra det seneste steget du har nådd i Polestar-appen. Jo senere steg, desto sikrere anslag:"
+latest_date = "Seneste dato du har fylt inn"
+what_we_do = "Hva vi gjør"
+appointment = "Viser den datoen. Ingenting å beregne."
+registration = "Legger til siste etappe til utleveringsstedet, og så forhandlerens arbeidsdager."
+loaded = "Legger til sjøreisen og alle stegene etter den."
+production_or_order = "I produksjon, eller bestillingsdato"
+order = "Legger også til en typisk ventetid før bilen lastes på et skip."
+china_note = "Biler bygget i Kina, og Polestar 4 uten VIN-nummer (noen bygges i Kina), får lav sikkerhet hvis ikke registreringsnummeret er kjent."
+
+[method.factory]
+title = "Fra fabrikken til Zeebrugge"
+intro = "Alle biler til Sverige og Norge går først med skip til Zeebrugge i Belgia. Tidene er kalenderdager:"
+
+[method.nordic]
+title = "Fra Zeebrugge til utleveringsstedet"
+intro = "Et mindre skip tar bilen til en nordisk havn, og så tar en lastebil den til utleveringsstedet. Hvilken havn Polestar bruker, er ikke offentlig, så den typiske tiden kommer fra den mest sannsynlige havnen og spennet dekker alle."
+via = "via {ports}"
+registration = "Når du har fylt inn datoen bilen fikk registreringsnummer, hopper vi over stegene ovenfor og legger til {typical} dager ({low}–{high}) for siste etappe til utleveringsstedet."
+
+[method.table]
+step = "Steg"
+typical = "Typisk"
+range = "Spenn"
+
+[method.dealer]
+title = "Hos forhandleren"
+text_html = "Bilen vaskes og sjekkes, og hentingen din avtales. Vi legger til <strong>{days} arbeidsdager</strong> og hopper over helger og helligdager i Sverige eller Norge."
+
+[method.range]
+title = "Tidligst, mest sannsynlig og senest"
+text = "Den sannsynlige datoen legger sammen den typiske tiden for hvert steg. Den tidligste datoen legger sammen de korteste tidene, og den seneste de lengste. Derfor er spennet bredt i starten og blir smalere når du fyller inn senere datoer."
+
+[method.live]
+title = "Skipsdata i sanntid"
+checkpoints = "Vi følger bilskip med gratis AIS-data. De dekker ikke Korea, så vi finner det sannsynlige skipet når det passerer et punkt vi kan se: {checkpoints}. Ut fra når det passerte, regner vi ut når det gikk fra Korea, og sammenligner med lastedatoen din."
+replaces = "Når vi finner et sannsynlig skip, erstatter ankomsten til Zeebrugge (fra den aktuelle posisjonen, rutetabellen eller dagen det ble sett ankomme) den typiske tiden til sjøs. Etter Zeebrugge erstatter den første avgangen til Sverige eller Norge i kortsjø-rutetabellen som bilen din rekker, den typiske ventetiden og overfarten."
+never_certain = "Hvilket skip som har bilen din, er aldri sikkert: det er en gjetning ut fra datoene."
+
+[method.sources]
+title = "Hvor tidene kommer fra"
+text = "Tidene kommer fra offentlige kilder om hvordan Polestar skiper biler, rederienes publiserte rutetabeller og noen egne antakelser. Vi justerer dem når folk melder inn faktiske leveringsdatoer."
+
+[method.steps]
+order_to_loaded = "Brukes bare når du ikke har fylt inn en lastedato. Regnes fra bestillingsdatoen, eller fra produksjonsdatoen når du har den (kortere, se nedenfor)."
+zeebrugge = "Bilen losses og klargjøres ved Polestars behandlingssenter i Belgia."
+truck = "Fra havnen til stedet der du henter bilen."
+short_sea = "Venting i Zeebrugge på en avgang, så overfarten. Når kortsjø-rutetabellen har en avgang bilen rekker, brukes ankomstdatoen derfra i stedet."
+
+[method.steps.production_to_loaded]
+title = "Fra produksjon til skipet"
+text = "Brukes i stedet for steget ovenfor når du har fylt inn produksjonsdatoen."
+
+[method.steps.loading]
+title = "Lasting og avgang"
+text = "Fra dagen bilen lastes til bilskipet går fra havnen."
+
+[method.steps.sea_korea]
+title = "Til sjøs fra Sør-Korea til Zeebrugge"
+text = "Bilskipene seiler {route} til Zeebrugge i Belgia. Når vi finner det sannsynlige skipet i skipsdata, erstatter den faktiske ankomsten denne tiden."
+
+[method.steps.sea_china]
+title = "Til sjøs fra Kina til Zeebrugge"
+text = "For biler bygget i Kina. Hentet fra rederienes rutetabeller for direkte avganger fra Shanghai."
+
+[method.steps.truck_region]
+title = "Med lastebil til utleveringsstedet: {region}"
+text = "Fra havnen til stedet der du henter bilen, etter byen du har valgt. Antatt: ingen offentlig kilde oppgir disse tidene."
+
+[method.steps.in_port]
+title = "I havn"
+text = "Lossing, lagring og venting på lastebil."

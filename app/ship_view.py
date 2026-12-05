@@ -9,10 +9,11 @@ from pathlib import Path
 
 from app.ais.arrival import zeebrugge_arrival
 from app.ais.collector import data_dir
-from app.ais.matching import CHECKPOINTS, Confidence, ShipMatch, match_ships
+from app.ais.matching import CHECKPOINTS, Confidence, ShipMatch, checkpoint_name, match_ships
 from app.ais.store import AisStore
 from app.estimate.engine import Config, Estimate, Leg, load_config
 from app.estimate.route import Route, load_route
+from app.i18n import Msg, place
 from app.schedule import (
     CARRIER_NAMES,
     CHINA_ORIGINS,
@@ -22,7 +23,7 @@ from app.schedule import (
     match_sailings,
 )
 
-COUNTRY_NAMES = {"KR": "South Korea", "CN": "China"}
+COUNTRY_NAMES = {"KR": Msg("country.KR"), "CN": Msg("country.CN")}
 LIVE_MAX_AGE = timedelta(days=3)  # older positions are shown but not used for the ETA
 DEFAULT_SPEED_KN = 16.0  # car carriers' typical service speed
 MIN_SPEED_KN = 8.0  # slower means waiting or manoeuvring: use the typical speed instead
@@ -34,7 +35,7 @@ class LiveShip:
     imo: int | None
     name: str
     confidence: str
-    reason: str
+    reason: Msg
     lat: float | None
     lon: float | None
     seen: datetime | None
@@ -64,12 +65,12 @@ class ShipView:
     sea_arrival: date | None  # from the ship's live position, when usable
     alternatives: tuple[LiveShip, ...] = ()  # other ships that left at about that time
     # When no ship is found yet: the next watched point the car's ship should pass, and when.
-    next_checkpoint: tuple[str, date] | None = None
+    next_checkpoint: tuple[Msg, date] | None = None
     origin: str = "KR"  # where the car was built: "KR" or "CN" (#37)
     arrival_seen: bool = False  # sea_arrival is the arrival seen in AIS (#39)
 
     @property
-    def origin_name(self) -> str:
+    def origin_name(self) -> Msg:
         return COUNTRY_NAMES[self.origin]
 
     @property
@@ -88,7 +89,7 @@ class ShipView:
             "routeDone": done,
             "routeTodo": todo,
             "start": self.route.points[0],
-            "startLabel": f"Loading in {self.origin_name}",
+            "startLabel": Msg("timeline.loading.title", where=self.origin_name),
             "end": self.route.points[-1],
             "estimated": self.estimated_position,
             "stage": self.stage,
@@ -177,20 +178,23 @@ def _scheduled_ship(match: ScheduledShip, store: AisStore | None, others: int) -
         days = (sailing.departed.date() - match.loaded_on).days
     else:
         days = round(match.gap_days)
-    unit = "day" if abs(days) == 1 else "days"
     if days == 0:
-        timing = "on your loading date"
+        timing = Msg("reason.on_loading_date")
     elif days > 0:
-        timing = f"{days} {unit} after your loading date"
+        timing = Msg("reason.after_loading_date", count=days)
     else:
-        timing = f"{-days} {unit} before your loading date"
-    reason = (
-        f"{CARRIER_NAMES[sailing.carrier]} schedule: {sailing.vessel} left {sailing.port} "
-        f"{sailing.departed.day} {sailing.departed.strftime('%b')}, {timing}, "
-        f"due in Zeebrugge {sailing.arrives.day} {sailing.arrives.strftime('%b')}"
+        timing = Msg("reason.before_loading_date", count=-days)
+    reason = Msg(
+        "reason.schedule",
+        carrier=CARRIER_NAMES[sailing.carrier],
+        vessel=sailing.vessel,
+        port=sailing.port,
+        departed=sailing.departed,
+        timing=timing,
+        arrives=sailing.arrives,
     )
     if not sailing.direct:
-        reason += f", changing to {sailing.final_vessel} on the way"
+        reason = Msg("reason.changing_ship", text=reason, vessel=sailing.final_vessel)
     return LiveShip(
         mmsi=mmsi or 0,
         imo=sailing.imo,
@@ -201,7 +205,7 @@ def _scheduled_ship(match: ScheduledShip, store: AisStore | None, others: int) -
         lon=pos.lon if pos else None,
         seen=pos.time if pos else None,
         speed_kn=pos.sog if pos else None,
-        destination="Zeebrugge",
+        destination=place("Zeebrugge"),
         vesselfinder_url=vesselfinder_url(mmsi or 0, sailing.imo),
         others=others,
         departed=sailing.departed.date(),
@@ -232,13 +236,13 @@ def live_sea_arrival(ship: LiveShip, route: Route, now: datetime) -> date | None
     return (ship.seen + timedelta(hours=hours)).date()
 
 
-def next_checkpoint(loaded_on: date, today: date, route_name: str) -> tuple[str, date] | None:
+def next_checkpoint(loaded_on: date, today: date, route_name: str) -> tuple[Msg, date] | None:
     """The next watched route point a ship that left Korea on `loaded_on` should pass."""
     for cp in CHECKPOINTS:
         if route_name in cp.routes:
             when = loaded_on + cp.sailing_time(route_name)
             if when >= today:
-                return cp.name, when
+                return checkpoint_name(cp.name), when
     return None
 
 

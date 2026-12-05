@@ -18,17 +18,15 @@ from app.estimate.engine import (
     estimate,
     load_config,
 )
+from app.i18n import Msg
 from app.vin import Plant, VinError, parse_vin
 
 CITIES_PATH = Path(__file__).parent / "estimate" / "cities.toml"
 
-# Milestone fields in the order they happen, with their form labels.
-MILESTONE_FIELDS: list[tuple[str, str, str]] = [
-    ("order", "Order date", "When you placed the order."),
-    ("production", "In production", "When the status changed to production."),
-    ("loaded_on_ship", "Loaded on ship", "When the status changed to shipped / in transit."),
-    ("registration", "Registration number assigned", "When the car got its plate number."),
-    ("handover_appointment", "Pickup appointment", "The date you were offered for pickup."),
+# Milestone fields in the order they happen, with their form labels and hints.
+MILESTONE_FIELDS: list[tuple[str, Msg, Msg]] = [
+    (name, Msg(f"milestones.{name}.label"), Msg(f"milestones.{name}.hint"))
+    for name in ("order", "production", "loaded_on_ship", "registration", "handover_appointment")
 ]
 EARLIEST_DATE = date(2023, 1, 1)
 MAX_APPOINTMENT_DAYS_AHEAD = 365
@@ -86,7 +84,7 @@ def models() -> dict[str, str]:
 @dataclass
 class FormResult:
     values: dict[str, str]
-    errors: list[str] = field(default_factory=list)
+    errors: list[Msg] = field(default_factory=list)
     estimate: Estimate | None = None
     country: str | None = None
     plant: Plant | None = None  # where the car was built, from the VIN (#33)
@@ -94,21 +92,21 @@ class FormResult:
     input: EstimateInput | None = None
 
 
-def _parse_date(name: str, label: str, raw: str, today: date, errors: list[str]) -> date | None:
+def _parse_date(name: str, label: Msg, raw: str, today: date, errors: list[Msg]) -> date | None:
     if not raw:
         return None
     try:
         day = date.fromisoformat(raw)
     except ValueError:
-        errors.append(f"{label}: not a valid date.")
+        errors.append(Msg("errors.invalid_date", label=label))
         return None
     if day < EARLIEST_DATE:
-        errors.append(f"{label}: must be in {EARLIEST_DATE.year} or later.")
+        errors.append(Msg("errors.too_early", label=label, year=EARLIEST_DATE.year))
     elif name == "handover_appointment":
         if day > today + timedelta(days=MAX_APPOINTMENT_DAYS_AHEAD):
-            errors.append(f"{label}: is more than a year ahead.")
+            errors.append(Msg("errors.too_far_ahead", label=label))
     elif day > today:
-        errors.append(f"{label}: cannot be in the future.")
+        errors.append(Msg("errors.in_the_future", label=label))
     return day
 
 
@@ -119,10 +117,10 @@ def handle_form(form: dict[str, str], today: date) -> FormResult:
     errors = result.errors
 
     if values["model"] not in models():
-        errors.append("Choose your car model.")
+        errors.append(Msg("errors.choose_model"))
     country = country_of(values["city"])
     if country is None:
-        errors.append("Choose your delivery city.")
+        errors.append(Msg("errors.choose_city"))
 
     dates = {
         name: _parse_date(name, label, values[name], today, errors)
@@ -134,13 +132,13 @@ def handle_form(form: dict[str, str], today: date) -> FormResult:
             values["vin"], plant = parse_vin(values["vin"])
             result.plant, result.vin_given = plant, True
         except VinError as exc:
-            errors.append(str(exc))
+            errors.append(exc.message)
     if not any(dates.values()):
-        errors.append("Enter at least one date.")
+        errors.append(Msg("errors.no_dates"))
     known = [(label, dates[name]) for name, label, _ in MILESTONE_FIELDS if dates[name]]
     for (earlier_label, earlier), (later_label, later) in zip(known, known[1:], strict=False):
         if later < earlier:
-            errors.append(f"{later_label} cannot be before {earlier_label.lower()}.")
+            errors.append(Msg("errors.out_of_order", later=later_label, earlier=earlier_label))
     if errors:
         return result
 
@@ -155,7 +153,7 @@ def handle_form(form: dict[str, str], today: date) -> FormResult:
             plant_code=plant.code if plant else None,
         )
         result.estimate = estimate(result.input)
-    except EstimateError as exc:
-        errors.append(str(exc))
+    except EstimateError:
+        errors.append(Msg("errors.cannot_estimate"))
     result.country = country
     return result

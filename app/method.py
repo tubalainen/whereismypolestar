@@ -5,27 +5,24 @@ The numbers come from the same config the estimate uses, so the page never drift
 
 from dataclasses import dataclass
 
-from app.ais.matching import CHECKPOINTS
+from app.ais.matching import CHECKPOINTS, checkpoint_name
 from app.estimate.engine import Config, Days, Leg, load_config
+from app.i18n import Either, Msg, place
 from app.timeline import COUNTRY_NAMES
 
 
 @dataclass(frozen=True)
 class MethodStep:
-    title: str
-    text: str
+    title: Msg
+    text: Msg
     days: tuple[int, int, int] | None  # [shortest, typical, longest] calendar days
 
 
 @dataclass(frozen=True)
 class CountryRoute:
-    name: str
-    ports: str
+    name: Msg
+    ports: Either
     steps: list[MethodStep]
-
-
-def _route_name(config: Config) -> str:
-    return "around the Cape of Good Hope" if config.sea_route == "cape" else "through Suez"
 
 
 def method_steps(config: Config) -> list[MethodStep]:
@@ -33,36 +30,33 @@ def method_steps(config: Config) -> list[MethodStep]:
     legs = config.legs
     return [
         MethodStep(
-            "Production and waiting for a ship",
-            "Only used when you have not entered a loading date. Counted from your order "
-            "date, or from the production date when you have one (shorter, see below).",
+            Msg("timeline.before_ship.title"),
+            Msg("method.steps.order_to_loaded"),
             legs["order_to_loaded"],
         ),
         MethodStep(
-            "From production to the ship",
-            "Used instead of the step above when you have entered the production date.",
+            Msg("method.steps.production_to_loaded.title"),
+            Msg("method.steps.production_to_loaded.text"),
             legs["production_to_loaded"],
         ),
         MethodStep(
-            "Loading and departure",
-            "From the day the car is loaded until the car carrier leaves the port.",
+            Msg("method.steps.loading.title"),
+            Msg("method.steps.loading.text"),
             legs["loaded_to_departure"],
         ),
         MethodStep(
-            "At sea from South Korea to Zeebrugge",
-            f"Car carriers sail {_route_name(config)} to Zeebrugge in Belgium. When we find "
-            "the likely ship in live ship tracking data, its own arrival replaces this time.",
+            Msg("method.steps.sea_korea.title"),
+            Msg("method.steps.sea_korea.text", route=Msg(f"route.{config.sea_route}")),
             legs[f"sea_{config.sea_route}"],
         ),
         MethodStep(
-            "At sea from China to Zeebrugge",
-            "For cars built in China. Taken from the carriers' schedules for direct sailings "
-            "from Shanghai.",
+            Msg("method.steps.sea_china.title"),
+            Msg("method.steps.sea_china.text"),
             legs["sea_china"],
         ),
         MethodStep(
-            "Preparation in Zeebrugge",
-            "The car is unloaded and prepared at Polestar's processing centre in Belgium.",
+            Msg("timeline.zeebrugge.title"),
+            Msg("method.steps.zeebrugge"),
             legs["zeebrugge_processing"],
         ),
     ]
@@ -74,16 +68,15 @@ def _truck_steps(config: Config, country: str, whole_country: Days) -> list[Meth
     if not regions:
         return [
             MethodStep(
-                "By truck to the handover point",
-                "From the port to where you pick up the car.",
+                Msg("timeline.truck.title"),
+                Msg("method.steps.truck"),
                 whole_country,
             )
         ]
     return [
         MethodStep(
-            f"By truck to the handover point: {region}",
-            "From the port to where you pick up the car, by the city you chose. "
-            "Assumed: no public source gives these times.",
+            Msg("method.steps.truck_region.title", region=region),
+            Msg("method.steps.truck_region.text"),
             config.after_zeebrugge(country, region)[Leg.TRUCK],
         )
         for region in regions
@@ -95,22 +88,19 @@ def country_routes(config: Config) -> list[CountryRoute]:
     routes = []
     for country, name in COUNTRY_NAMES.items():
         after = config.after_zeebrugge(country)
-        ports = " or ".join(p.name for p in config.ports_for(country))
         routes.append(
             CountryRoute(
                 name,
-                ports,
+                Either(place(p.name) for p in config.ports_for(country)),
                 [
                     MethodStep(
-                        f"By ship to {name}",
-                        "Waiting in Zeebrugge for a sailing, then the crossing. When the "
-                        "short-sea schedule has a sailing the car can catch, its arrival "
-                        "date is used instead.",
+                        Msg("timeline.short_sea.title", country=name),
+                        Msg("method.steps.short_sea"),
                         after[Leg.SHORT_SEA],
                     ),
                     MethodStep(
-                        "In port",
-                        "Unloading, storage and waiting for a truck.",
+                        Msg("method.steps.in_port.title"),
+                        Msg("method.steps.in_port.text"),
                         after[Leg.NORDIC_PORT],
                     ),
                     *_truck_steps(config, country, after[Leg.TRUCK]),
@@ -127,5 +117,7 @@ def method_context(config: Config | None = None) -> dict:
         "countries": country_routes(config),
         "registration": config.legs["registration_to_handover_point"],
         "dealer_work_days": config.dealer_work_days,
-        "checkpoints": [cp.name for cp in CHECKPOINTS if config.sea_route in cp.routes],
+        "checkpoints": [
+            checkpoint_name(cp.name) for cp in CHECKPOINTS if config.sea_route in cp.routes
+        ],
     }

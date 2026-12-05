@@ -15,6 +15,7 @@ from app.ais.shortsea import legs as ais_legs
 from app.ais.shortsea import nordic_destination
 from app.ais.store import AisStore
 from app.estimate.engine import Config, load_config
+from app.i18n import place
 from app.uecc import ShortSeaSailing, UeccStore
 
 HORIZON = timedelta(days=60)  # how far ahead of the earliest departure to look
@@ -99,7 +100,7 @@ def nordic_sailings(
             vessel=sailing.vessel,
             voyage=sailing.voyage,
             zeebrugge=sailing.zeebrugge,
-            port=port.name,
+            port=place(port.name),
             arrives=call.arrives,
             tentative=call.tentative or sailing.zeebrugge_tentative,
             issued=sailing.issued,

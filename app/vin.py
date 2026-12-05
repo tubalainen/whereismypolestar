@@ -8,6 +8,8 @@ Performance AB, Sweden) do not show where the car was built.
 import re
 from dataclasses import dataclass
 
+from app.i18n import Msg
+
 
 @dataclass(frozen=True)
 class Plant:
@@ -17,8 +19,8 @@ class Plant:
     country_code: str  # ISO 3166-1 alpha-2
 
     @property
-    def label(self) -> str:
-        return f"{self.city}, {self.country}"
+    def label(self) -> Msg:
+        return Msg("plant.label", city=self.city, country=Msg(f"country.{self.country_code}"))
 
 
 PLANTS = {
@@ -36,6 +38,10 @@ VIN_PATTERN = re.compile(r"^[A-HJ-NPR-Z0-9]{17}$")  # 17 characters, never I, O 
 class VinError(ValueError):
     """The text is not a usable Polestar VIN; the message is shown to the user."""
 
+    def __init__(self, message: Msg) -> None:
+        super().__init__(message)
+        self.message = message
+
 
 def normalize(raw: str) -> str:
     return "".join(raw.split()).upper()
@@ -48,9 +54,9 @@ def parse_vin(raw: str) -> tuple[str, Plant | None]:
     """
     vin = normalize(raw)
     if len(vin) != 17:
-        raise VinError(f"VIN: should be 17 characters, this has {len(vin)}.")
+        raise VinError(Msg("errors.vin_length", length=len(vin)))
     if not VIN_PATTERN.match(vin):
-        raise VinError("VIN: only letters and digits, and never the letters I, O or Q.")
+        raise VinError(Msg("errors.vin_characters"))
     if not vin.startswith(POLESTAR_WMIS):
-        raise VinError("VIN: this does not look like a Polestar VIN (they start with YS).")
+        raise VinError(Msg("errors.vin_not_polestar"))
     return vin, PLANTS.get(vin[10])

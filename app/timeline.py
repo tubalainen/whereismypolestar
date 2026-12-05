@@ -5,17 +5,15 @@ from datetime import date
 from enum import StrEnum
 
 from app.estimate.engine import Config, Estimate, Leg, load_config
+from app.i18n import Either, Msg, place
 
-COUNTRY_NAMES = {"SE": "Sweden", "NO": "Norway"}
+COUNTRY_NAMES = {"SE": Msg("country.SE"), "NO": Msg("country.NO")}
 
 RESEARCH_URL = "https://github.com/tubalainen/whereismypolestar/blob/main/docs/shipping-research.md"
 
 BASED_ON_LABELS = {
-    "order": "your order date",
-    "production": "the date your car went into production",
-    "loaded_on_ship": "the date your car was loaded on the ship",
-    "registration": "the date your car got its registration number",
-    "handover_appointment": "your pickup appointment",
+    name: Msg(f"based_on.{name}")
+    for name in ("order", "production", "loaded_on_ship", "registration", "handover_appointment")
 }
 
 
@@ -88,102 +86,93 @@ def build_progress(steps: list[Step], pickup: date, today: date) -> Progress | N
     return Progress(round(100 * elapsed / total), elapsed, total, start, segments)
 
 
-def _port_names(config: Config, country: str) -> str:
-    return " or ".join(port.name for port in config.ports_for(country))
-
-
-def _texts(leg: Leg, country: str, config: Config, china: bool = False) -> tuple[str, str]:
+def _texts(leg: Leg, country: str, config: Config, china: bool = False) -> tuple[Msg, Msg]:
     country_name = COUNTRY_NAMES[country]
-    ports = _port_names(config, country)
-    work_days = config.dealer_work_days
+    ports = Either(place(port.name) for port in config.ports_for(country))
+    where = Msg("country.CN") if china else Msg("country.KR")
     if leg is Leg.BEFORE_SHIP:
-        if china:
-            return (
-                "Production and waiting for a ship",
-                "Built in China, then waiting at the port.",
-            )
         return (
-            "Production and waiting for a ship",
-            "Built at the Busan plant in South Korea, then waiting at the port.",
+            Msg("timeline.before_ship.title"),
+            Msg("timeline.before_ship.china" if china else "timeline.before_ship.korea"),
         )
     if leg is Leg.LOADING:
-        where = "China" if china else "South Korea"
-        return f"Loading in {where}", "Loaded onto a car carrier, which then sets sail."
+        return Msg("timeline.loading.title", where=where), Msg("timeline.loading.text")
     if leg is Leg.SEA:
-        where = "China" if china else "South Korea"
-        return "At sea to Zeebrugge", f"The car carrier sails from {where} to Belgium."
+        return Msg("timeline.sea.title"), Msg("timeline.sea.text", where=where)
     if leg is Leg.ZEEBRUGGE:
-        return (
-            "Preparation in Zeebrugge",
-            "Unloaded and prepared at Polestar's processing centre in Belgium.",
-        )
+        return Msg("timeline.zeebrugge.title"), Msg("timeline.zeebrugge.text")
     if leg is Leg.SHORT_SEA:
         return (
-            f"By ship to {country_name}",
-            f"Waits for a sailing in Zeebrugge, then a smaller ship to {ports}.",
+            Msg("timeline.short_sea.title", country=country_name),
+            Msg("timeline.short_sea.text", ports=ports),
         )
     if leg is Leg.NORDIC_PORT:
         return (
-            f"In port in {country_name}",
-            f"Unloaded in {ports} and waiting for a truck.",
+            Msg("timeline.nordic_port.title", country=country_name),
+            Msg("timeline.nordic_port.text", ports=ports),
         )
     if leg is Leg.TRUCK:
-        return (
-            "By truck to the handover point",
-            f"Driven by truck from the port to the handover point in {country_name}.",
-        )
+        return Msg("timeline.truck.title"), Msg("timeline.truck.text", country=country_name)
     if leg is Leg.INLAND:
         return (
-            f"On the way to the handover point in {country_name}",
-            "Registered, and on the last stretch to the handover point.",
+            Msg("timeline.inland.title", country=country_name),
+            Msg("timeline.inland.text"),
         )
     return (
-        f"Detailing and pickup scheduling ({work_days} work days)",
-        "The car is cleaned and checked, and your pickup is booked. "
-        "Weekends and public holidays are not counted.",
+        Msg("timeline.dealer.title", days=config.dealer_work_days),
+        Msg("timeline.dealer.text"),
     )
 
 
 def _assumptions(
     config: Config, country: str, china: bool = False, region: str | None = None
-) -> list[str]:
+) -> list[Msg]:
     def typical(name: str) -> int:
         return config.legs[name][1]
 
     if china:
         sea_min, sea_typ, sea_max = config.legs["sea_china"]
-        sea = (
-            "Cars built in China sail to Zeebrugge, Belgium. Which Chinese port they leave "
-            "from is not confirmed; the time comes from the carrier schedules for direct "
-            f"sailings from Shanghai: typically {sea_typ} days ({sea_min} to {sea_max})."
-        )
+        sea = Msg("assumptions.sea_china", typical=sea_typ, low=sea_min, high=sea_max)
     else:
-        route = "around the Cape of Good Hope" if config.sea_route == "cape" else "through Suez"
         sea_min, sea_typ, sea_max = config.legs[f"sea_{config.sea_route}"]
-        sea = (
-            f"Cars are loaded in South Korea and sail {route} to Zeebrugge, Belgium: "
-            f"typically {sea_typ} days ({sea_min} to {sea_max})."
+        sea = Msg(
+            "assumptions.sea_korea",
+            route=Msg(f"route.{config.sea_route}"),
+            typical=sea_typ,
+            low=sea_min,
+            high=sea_max,
         )
     after = config.after_zeebrugge(country, region)
 
-    def span(leg: Leg) -> str:
+    def span(leg: Leg) -> Msg:
         low, typ, high = after[leg]
-        return f"typically {typ} {'day' if typ == 1 else 'days'} ({low} to {high})"
+        return Msg("assumptions.span", count=typ, low=low, high=high)
 
     country_name = COUNTRY_NAMES[country]
     first, *others = config.ports_for(country)
-    port_line = f"Cars for {country_name} are assumed to arrive in {first.name}"
     if others:
-        port_line += f", or in {' or '.join(p.name for p in others)}"
+        ports = Msg(
+            "assumptions.ports_or",
+            country=country_name,
+            first=place(first.name),
+            others=Either(place(p.name) for p in others),
+        )
+    else:
+        ports = Msg("assumptions.ports", country=country_name, first=place(first.name))
+    spans = {
+        "ports": ports,
+        "short_sea": span(Leg.SHORT_SEA),
+        "port": span(Leg.NORDIC_PORT),
+        "truck": span(Leg.TRUCK),
+    }
     return [
         sea,
-        f"Preparation in Zeebrugge takes typically {typical('zeebrugge_processing')} days.",
-        f"{port_line}. Waiting for a sailing and the crossing: {span(Leg.SHORT_SEA)}. "
-        f"In port: {span(Leg.NORDIC_PORT)}. Truck to the handover point"
-        f"{f' in {region}' if region else ''}: {span(Leg.TRUCK)}.",
-        f"At the dealer, {config.dealer_work_days} work days for detailing and pickup "
-        "scheduling, skipping weekends and public holidays.",
-        "The earliest and latest dates add up the shortest and longest time for every step.",
+        Msg("assumptions.zeebrugge", days=typical("zeebrugge_processing")),
+        Msg("assumptions.after_region", region=region, **spans)
+        if region
+        else Msg("assumptions.after", **spans),
+        Msg("assumptions.dealer", days=config.dealer_work_days),
+        Msg("assumptions.range"),
     ]
 
 
@@ -201,10 +190,7 @@ def build_timeline(
     for leg in estimate.legs:
         title, description = _texts(leg.leg, country, config, china)
         if leg.leg is Leg.SEA and "sea_arrival_seen_in_ais" in estimate.notes:
-            description += (
-                " The ship has arrived in Zeebrugge (seen in ship tracking data),"
-                " so your car has most likely been unloaded."
-            )
+            description = Msg("timeline.sea.arrived", text=description)
         if today >= leg.end.likely:
             state = StepState.DONE
         elif today >= leg.start.likely:
@@ -228,11 +214,11 @@ def build_timeline(
     if current:
         current_title = current.title
     elif estimate.pickup.likely <= today:
-        current_title = "Ready for pickup, or very close"
+        current_title = Msg("timeline.current.ready")
     elif steps and today < steps[0].start:
-        current_title = "Not shipped yet"
+        current_title = Msg("timeline.current.not_shipped")
     else:
-        current_title = "Pickup booked"
+        current_title = Msg("timeline.current.booked")
 
     return Timeline(
         steps=steps,
