@@ -132,9 +132,16 @@ jobs:
             image: build
           # What actually runs; falls behind as its base image gets fixes.
           # The first scheduled run before any publish fails here: that is expected.
+          # Skipped on pull requests: a PR cannot change what is published.
           - name: published latest
             image: published
+    env:
+      SKIP: ${{ matrix.image == 'published' && github.event_name == 'pull_request' }}
     steps:
+      - name: Skip the published image on pull requests
+        if: env.SKIP == 'true'
+        run: echo "Pull request, so the published image is left to the daily run."
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: matrix.image == 'build'
         with:
@@ -145,7 +152,7 @@ jobs:
         run: docker build -t scan:local .
 
       - name: Pull the published image
-        if: matrix.image == 'published'
+        if: matrix.image == 'published' && env.SKIP != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           ACTOR: ${{ github.actor }}
@@ -156,11 +163,13 @@ jobs:
           docker tag "$image" scan:local
 
       - uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        if: env.SKIP != 'true'
         id: grype
         with:
           grype-version: ${{ env.GRYPE_VERSION }}
 
       - name: Scan
+        if: env.SKIP != 'true'
         env:
           GRYPE: ${{ steps.grype.outputs.cmd }}
           NAME: ${{ matrix.name }}
