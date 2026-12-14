@@ -68,20 +68,39 @@ class ShipView:
     next_checkpoint: tuple[Msg, date] | None = None
     origin: str = "KR"  # where the car was built: "KR" or "CN" (#37)
     arrival_seen: bool = False  # sea_arrival is the arrival seen in AIS (#39)
+    today: date | None = None
+
+    @property
+    def has_arrived(self) -> bool:
+        """The likely ship is in Zeebrugge: seen there in AIS, or its arrival date, from
+        the carrier schedule or its live position, has come (#78)."""
+        if self.arrival_seen:
+            return True
+        arrival, today = self.sea_arrival, self.today
+        return bool(self.ship and arrival and today and arrival <= today)
 
     @property
     def origin_name(self) -> Msg:
         return COUNTRY_NAMES[self.origin]
 
+    def arrival_of(self, ship: LiveShip) -> date | None:
+        """When another possible ship arrived in Zeebrugge: seen in AIS (#59), or its
+        scheduled date once that has come (#78)."""
+        if ship.arrived is not None:
+            return ship.arrived.date()
+        if ship.arrives and self.today and ship.arrives <= self.today:
+            return ship.arrives
+        return None
+
     @property
     def still_at_sea(self) -> tuple[LiveShip, ...]:
-        """The other possible ships not yet seen arriving in Zeebrugge (#59)."""
-        return tuple(s for s in self.alternatives if s.arrived is None)
+        """The other possible ships not yet arrived in Zeebrugge (#59)."""
+        return tuple(s for s in self.alternatives if self.arrival_of(s) is None)
 
     @property
     def arrived_too(self) -> tuple[LiveShip, ...]:
-        """The other possible ships already seen arriving in Zeebrugge (#59)."""
-        return tuple(s for s in self.alternatives if s.arrived is not None)
+        """The other possible ships already arrived in Zeebrugge (#59)."""
+        return tuple(s for s in self.alternatives if self.arrival_of(s) is not None)
 
     def map_data(self) -> dict:
         done, todo = self.route.split_at(self.fraction)
@@ -96,7 +115,7 @@ class ShipView:
             "ship": None,
         }
         # A ship that has arrived in Zeebrugge is no longer worth following (#59).
-        if self.ship and self.ship.lat is not None and not self.arrival_seen:
+        if self.ship and self.ship.lat is not None and not self.has_arrived:
             data["ship"] = _marker(self.ship)
         data["others"] = [_marker(s) for s in self.still_at_sea if s.lat is not None]
         return data
@@ -312,4 +331,5 @@ def build_ship_view(
         next_checkpoint=upcoming,
         origin=origin,
         arrival_seen=bool(sea_arrival and ship.arrived and sea_arrival == ship.arrived.date()),
+        today=today,
     )

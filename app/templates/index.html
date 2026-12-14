@@ -84,8 +84,8 @@
               {% if v.stage == "before" %}{{ _("map.legend.before", origin=v.origin_name) }}
               {% elif v.stage == "at_sea" %}{{ _("map.legend.at_sea") }}
               {% else %}{{ _("map.legend.after") }}{% endif %}</li>
-            {% if map_data.ship %}<li><span class="dot ship"></span>{{ _("map.legend.ship") }}</li>{% elif v.arrival_seen %}<li><span class="dot ship"></span>{{ _("map.legend.ship_arrived") }}</li>{% endif %}
-            {% if map_data.others %}<li><span class="dot other"></span>{% if v.arrival_seen %}{{ _("map.legend.others_at_sea") }}{% else %}{{ _("map.legend.others") }}{% endif %}</li>{% endif %}
+            {% if map_data.ship %}<li><span class="dot ship"></span>{{ _("map.legend.ship") }}</li>{% elif v.has_arrived %}<li><span class="dot ship"></span>{{ _("map.legend.ship_arrived") }}</li>{% endif %}
+            {% if map_data.others %}<li><span class="dot other"></span>{% if v.has_arrived %}{{ _("map.legend.others_at_sea") }}{% else %}{{ _("map.legend.others") }}{% endif %}</li>{% endif %}
             <li><span class="line done"></span>{{ _("map.legend.sailed") }} <span class="line todo"></span>{{ _("map.legend.ahead") }}</li>
           </ul>
         </div>
@@ -95,13 +95,34 @@
           {% if v.ship %}
           {% set s = v.ship %}
           <p class="ship-name">{{ s.name }} <span class="badge confidence-{{ s.confidence }}">{{ _("ship.confidence_badge." ~ s.confidence) }}</span></p>
-          {% if v.arrival_seen %}
+          {% if v.has_arrived %}
           <p class="arrived-note">{{ _("ship.arrived_note_html", name=s.name, date=v.sea_arrival | nice_date) }}</p>
-          <p class="muted small">{{ _.sentence(_(s.reason)) }} {{ _("ship.arrival_seen_in_ais") }}</p>
+          <p class="muted small">{{ _.sentence(_(s.reason)) }} {% if v.arrival_seen %}{{ _("ship.arrival_seen_in_ais") }}{% elif s.arrives %}{{ _("ship.arrival_from_schedule", carrier=s.carrier) }}{% else %}{{ _("ship.arrival_from_position") }}{% endif %}</p>
           <dl class="ship-facts">
             {% if s.departed %}<div><dt>{{ _("ship.left", port=s.port or "Masan") }}</dt><dd>{{ s.departed | nice_date }}{% if s.voyage %} <small class="muted">· {{ _("ship.voyage", voyage=s.voyage) }}</small>{% endif %}</dd></div>{% endif %}
-            <div><dt>{{ _("ship.arrived_in_zeebrugge") }}</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">{{ _("common.seen_in_ais") }}</small></dd></div>
+            <div><dt>{{ _("ship.arrived_in_zeebrugge") }}</dt><dd>{{ v.sea_arrival | nice_date }} <small class="muted">{% if v.arrival_seen %}{{ _("common.seen_in_ais") }}{% elif s.arrives %}{{ _("ship.from_schedule", carrier=s.carrier) }}{% else %}{{ _("ship.from_live_position") }}{% endif %}</small></dd></div>
           </dl>
+          {% if stay %}
+          <div class="stay">
+            <h3>{{ _("stay.title") }}</h3>
+            <dl class="ship-facts">
+              <div><dt>{{ _("stay.so_far") }}</dt><dd>{{ _("stay.so_far_days", count=stay.days_so_far) }}</dd></div>
+              <div><dt>{{ _("stay.likely") }}</dt><dd>{% if stay.shortest == stay.longest %}{{ _("stay.likely_days_exact", likely=stay.likely_days) }}{% else %}{{ _("stay.likely_days", likely=stay.likely_days, shortest=stay.shortest, longest=stay.longest) }}{% endif %}</dd></div>
+              <div><dt>{{ _("stay.still_there") }}</dt><dd class="stay-still">{{ _("stay.percent", percent=stay.still_there_percent) }}</dd></div>
+            </dl>
+            {% if stay.departures %}
+            <p class="muted small">{{ _("stay.sailings_intro") }}</p>
+            <ul class="stay-sailings">
+              {% for d in stay.departures %}
+              <li><span><strong>{{ d.vessel }}</strong> {% if d.leaves <= v.today %}{{ _("stay.left", date=d.leaves | nice_date) }}{% else %}{{ _("stay.leaves", date=d.leaves | nice_date) }}{% endif %}<br><small class="muted">{{ _("stay.days", count=d.days) }}</small></span> <span class="stay-chance">{{ _("stay.percent", percent=d.percent) }}</span></li>
+              {% endfor %}
+              {% if stay.later_percent %}<li><span>{{ _("stay.later") }}</span> <span class="stay-chance">{{ _("stay.percent", percent=stay.later_percent) }}</span></li>{% endif %}
+            </ul>
+            {% endif %}
+            <p class="muted small">{{ _("stay.how", low=stay_days[0], typical=stay_days[1], high=stay_days[2]) }}</p>
+          </div>
+          {% endif %}
+          {% if s.schedule_url %}<p><a class="ext" href="{{ s.schedule_url }}" target="_blank" rel="noopener">{{ _("ship.see_in_schedule", carrier=s.carrier) }}</a></p>{% endif %}
           {% else %}
           <p class="ship-reason">{{ _.sentence(_(s.reason)) }}</p>
           <dl class="ship-facts">
@@ -117,18 +138,18 @@
           {% endif %}
           {% if v.still_at_sea %}
           <div class="alternatives">
-            <p class="muted small">{% if v.arrival_seen %}{{ _("ship.others_still_at_sea") }}{% elif s.departed %}{{ _("ship.others_left", place=s.port or "Masan") }}{% else %}{{ _("ship.others_left", place=_("place.korea")) }}{% endif %}</p>
+            <p class="muted small">{% if v.has_arrived %}{{ _("ship.others_still_at_sea") }}{% elif s.departed %}{{ _("ship.others_left", place=s.port or "Masan") }}{% else %}{{ _("ship.others_left", place=_("place.korea")) }}{% endif %}</p>
             <ul>
               {% for o in v.still_at_sea %}
               <li><a class="ext" href="{{ o.vesselfinder_url }}" target="_blank" rel="noopener">{{ o.name }}</a> <span class="badge confidence-{{ o.confidence }}">{{ _("confidence_lower." ~ o.confidence) }}</span><br><small class="muted">{{ _.sentence(_(o.reason)) }}</small></li>
               {% endfor %}
             </ul>
           </div>
-          {% elif v.arrival_seen and v.alternatives %}
+          {% elif v.has_arrived and v.alternatives %}
           <p class="muted small">{{ _("ship.others_arrived_too") }}</p>
           {% endif %}
-          {% if v.arrived_too and (v.still_at_sea or not v.arrival_seen) %}
-          <p class="muted small">{{ _("ship.already_in_zeebrugge") }} {% for o in v.arrived_too %}{{ _("ship.arrived_on", name=o.name, date=o.arrived.date() | nice_date) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
+          {% if v.arrived_too and (v.still_at_sea or not v.has_arrived) %}
+          <p class="muted small">{{ _("ship.already_in_zeebrugge") }} {% for o in v.arrived_too %}{{ _("ship.arrived_on", name=o.name, date=v.arrival_of(o) | nice_date) }}{% if not loop.last %}, {% endif %}{% endfor %}.</p>
           {% endif %}
           {% else %}
           <p class="ship-name">{{ _("ship.not_found") }}</p>

@@ -235,6 +235,13 @@ footer a { color: inherit; }
 .alternatives ul { list-style: none; padding: 0; margin: var(--space-2) 0 0; display: grid; gap: 10px; }
 .next-check { border-left: 2px solid var(--accent); padding-left: var(--space-3); }
 
+/* Time in Zeebrugge after the ship arrived (#78) */
+.stay { margin: 0 0 var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.stay h3 { margin: 0 0 var(--space-2); font-size: 0.75rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+.stay-sailings { list-style: none; padding: 0; margin: var(--space-2) 0; display: grid; gap: 8px; }
+.stay-sailings li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); }
+.stay-chance { font-variant-numeric: tabular-nums; color: var(--accent-text); white-space: nowrap; }
+
 /* VIN field and guide (#33) */
 input[name="vin"] { text-transform: uppercase; letter-spacing: 0.08em; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; }
 .vin-help { font-size: 0.9rem; margin: -6px 0 var(--space-1); }

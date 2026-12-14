@@ -126,7 +126,9 @@ on_vesselfinder = "{name} på VesselFinder"
 [ship]
 possible = "Mulig skip"
 likely = "Sannsynlig skip"
-arrived_note_html = "<strong>{name} kom til Zeebrugge {date}.</strong> Hvis bilen din var om bord, er den mest sannsynlig losset og står ved behandlingssenteret i Belgia. Du trenger ikke følge dette skipet lenger."
+arrived_note_html = "<strong>Skipet er fremme: {name} kom til Zeebrugge {date}.</strong> Det er dette skipet bilen din mest sannsynlig kom med, så bilen er mest sannsynlig losset. Du trenger ikke følge skipet lenger."
+arrival_from_schedule = "Ankomstdato fra rutetabellen til {carrier}; selve ankomsten ble ikke sett i skipsdata."
+arrival_from_position = "Ankomstdato beregnet fra skipets sist kjente posisjon."
 arrival_seen_in_ais = "Ankomsten er sett i skipsdata (AIS)."
 left = "Gikk fra {port}"
 voyage = "reise {voyage}"
@@ -407,3 +409,19 @@ text = "Fra havnen til stedet der du henter bilen, etter byen du har valgt. Anta
 [method.steps.in_port]
 title = "I havn"
 text = "Lossing, lagring og venting på lastebil."
+
+[stay]
+percent = "{percent} %"
+title = "Tid i Zeebrugge"
+so_far = "Siden skipet kom"
+so_far_days = { one = "{count} dag", other = "{count} dager" }
+likely = "Sannsynlig opphold"
+likely_days = "omtrent {likely} dager, mest sannsynlig {shortest} til {longest} dager"
+likely_days_exact = "omtrent {likely} dager"
+later = "En senere avgang som ikke er i rutetabellen ennå"
+still_there = "Sjanse for at den fortsatt står i Zeebrugge i dag"
+sailings_intro = "Avgangene med nærskipsfart bilen din kan ha gått med, med dager i Zeebrugge og hvor sannsynlig hver er:"
+leaves = "går {date}"
+left = "gikk {date}"
+days = { one = "{count} dag i Zeebrugge", other = "{count} dager i Zeebrugge" }
+how = "Anslag: behandlingen i Zeebrugge tar vanligvis {low} til {high} dager ({typical} er typisk), og bilen går så med neste avgang til landet ditt. Tidene er antatt, ikke målt for din bil."
