@@ -83,7 +83,6 @@ def test_norwegian_city_uses_norway(client):
         ({"order": "not-a-date"}, "Order date: not a valid date."),
         ({"loaded_on_ship": "2026-12-15"}, "Loaded on ship: cannot be in the future."),
         ({"order": "2020-05-01"}, "Order date: must be in 2023 or later."),
-        ({"handover_appointment": "2028-01-10"}, "Pickup appointment: is more than a year ahead."),
         (
             {"order": "2026-10-01", "loaded_on_ship": "2026-09-01"},
             "Loaded on ship cannot be before order date.",
@@ -97,10 +96,19 @@ def test_invalid_input_shows_a_clear_message(client, fields, message):
     assert "Estimated pickup" not in page.text
 
 
-def test_future_pickup_appointment_is_allowed(client):
+def test_form_does_not_ask_for_a_pickup_appointment(client):
+    # With a confirmed pickup day there is nothing left to estimate (#83).
+    page = client.get("/")
+    assert 'name="handover_appointment"' not in page.text
+    assert "Pickup appointment" not in page.text
+
+
+def test_a_remembered_pickup_appointment_is_ignored(client):
+    # Browsers may still send the old field from data saved before #83.
     page = post(client, registration="2026-11-20", handover_appointment="2026-12-10")
     assert page.status_code == 200
-    assert "2026-12-10" in page.text
+    assert "Thu 10 Dec 2026" not in page.text
+    assert "2026-12-10" not in page.text
 
 
 def test_form_data_is_not_logged(client, caplog):

@@ -343,7 +343,6 @@ FORMS = {
         "model": SUV,
         "city": "Oslo",
         "production": "2027-05-01",
-        "handover_appointment": "2028-05-01",
     },
     "ships": {"model": SUV, "city": "Malmö", "loaded_on_ship": "2026-11-02"},
     "arrived_nordic_se": {"model": SUV, "city": "Göteborg", "loaded_on_ship": "2026-10-01"},
@@ -352,7 +351,6 @@ FORMS = {
     "passed_points": {"model": SUV, "city": "Bergen", "loaded_on_ship": "2026-09-01"},
     "order_only": {"model": SUV, "city": "Malmö", "order": "2026-11-01"},
     "registration": {"model": SUV, "city": "Oslo", "registration": "2026-11-28"},
-    "appointment": {"model": SUV, "city": "Malmö", "handover_appointment": "2026-12-10"},
     "hangzhou": {
         "model": SUV,
         "city": "Malmö",

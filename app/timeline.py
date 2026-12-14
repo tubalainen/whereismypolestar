@@ -13,7 +13,7 @@ RESEARCH_URL = "https://github.com/tubalainen/whereismypolestar/blob/main/docs/s
 
 BASED_ON_LABELS = {
     name: Msg(f"based_on.{name}")
-    for name in ("order", "production", "loaded_on_ship", "registration", "handover_appointment")
+    for name in ("order", "production", "loaded_on_ship", "registration")
 }
 
 
@@ -215,10 +215,8 @@ def build_timeline(
         current_title = current.title
     elif estimate.pickup.likely <= today:
         current_title = Msg("timeline.current.ready")
-    elif steps and today < steps[0].start:
-        current_title = Msg("timeline.current.not_shipped")
     else:
-        current_title = Msg("timeline.current.booked")
+        current_title = Msg("timeline.current.not_shipped")
 
     return Timeline(
         steps=steps,

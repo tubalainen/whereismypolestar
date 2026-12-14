@@ -6,7 +6,7 @@ browser and in the single request that computes the estimate.
 
 import tomllib
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date
 from functools import cache
 from pathlib import Path
 
@@ -26,10 +26,9 @@ CITIES_PATH = Path(__file__).parent / "estimate" / "cities.toml"
 # Milestone fields in the order they happen, with their form labels and hints.
 MILESTONE_FIELDS: list[tuple[str, Msg, Msg]] = [
     (name, Msg(f"milestones.{name}.label"), Msg(f"milestones.{name}.hint"))
-    for name in ("order", "production", "loaded_on_ship", "registration", "handover_appointment")
+    for name in ("order", "production", "loaded_on_ship", "registration")
 ]
 EARLIEST_DATE = date(2023, 1, 1)
-MAX_APPOINTMENT_DAYS_AHEAD = 365
 
 
 @cache
@@ -102,9 +101,6 @@ def _parse_date(name: str, label: Msg, raw: str, today: date, errors: list[Msg])
         return None
     if day < EARLIEST_DATE:
         errors.append(Msg("errors.too_early", label=label, year=EARLIEST_DATE.year))
-    elif name == "handover_appointment":
-        if day > today + timedelta(days=MAX_APPOINTMENT_DAYS_AHEAD):
-            errors.append(Msg("errors.too_far_ahead", label=label))
     elif day > today:
         errors.append(Msg("errors.in_the_future", label=label))
     return day

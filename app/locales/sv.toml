@@ -197,7 +197,6 @@ source_dated = "Från UECC:s preliminära tidtabell från {date}."
 title = "Tidslinje"
 now = "Nu"
 ends_between = "Slutar mellan {earliest} och {latest}"
-appointment_note = "Det här är datumet för din bokade hämtning."
 
 [timeline.before_ship]
 title = "Produktion och väntan på fartyg"
@@ -240,14 +239,12 @@ text = "Bilen tvättas och kontrolleras, och din hämtning bokas. Helger och hel
 [timeline.current]
 ready = "Klar att hämta, eller nästan"
 not_shipped = "Inte skeppad än"
-booked = "Hämtning bokad"
 
 [based_on]
 order = "ditt orderdatum"
 production = "datumet då din bil gick i produktion"
 loaded_on_ship = "datumet då din bil lastades på fartyget"
 registration = "datumet då din bil fick registreringsnummer"
-handover_appointment = "din bokade hämtning"
 
 [assumptions]
 sea_china = "Bilar byggda i Kina skeppas till Zeebrugge i Belgien. Vilken kinesisk hamn de lämnar från är inte bekräftat; tiden kommer från rederiernas tidtabeller för direktavgångar från Shanghai: typiskt {typical} dagar ({low} till {high})."
@@ -311,14 +308,9 @@ hint = "När statusen ändrades till skeppad / under transport."
 label = "Registreringsnummer tilldelat"
 hint = "När bilen fick sitt registreringsnummer."
 
-[milestones.handover_appointment]
-label = "Bokad hämtning"
-hint = "Datumet du fått erbjudande om för hämtning."
-
 [errors]
 invalid_date = "{label}: inte ett giltigt datum."
 too_early = "{label}: måste vara {year} eller senare."
-too_far_ahead = "{label}: ligger mer än ett år fram i tiden."
 in_the_future = "{label}: kan inte ligga i framtiden."
 choose_model = "Välj din bilmodell."
 choose_city = "Välj din leveransort."
@@ -340,7 +332,6 @@ title = "Var uppskattningen börjar"
 intro = "Vi börjar från det senaste steg du nått i Polestar-appen. Ju senare steg, desto säkrare uppskattning:"
 latest_date = "Senaste datum du fyllt i"
 what_we_do = "Vad vi gör"
-appointment = "Visar det datumet. Inget att uppskatta."
 registration = "Lägger till sista sträckan till leveransplatsen och sedan återförsäljarens arbetsdagar."
 loaded = "Lägger till sjöresan och alla steg efter den."
 production_or_order = "I produktion, eller orderdatum"

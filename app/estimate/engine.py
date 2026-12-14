@@ -72,7 +72,6 @@ class Milestones:
     production: date | None = None
     loaded_on_ship: date | None = None
     registration: date | None = None
-    handover_appointment: date | None = None
 
     def known(self) -> list[tuple[str, date]]:
         return [(name, day) for name, day in vars(self).items() if day is not None]
@@ -273,10 +272,6 @@ def estimate(
         end = start.plus_days(days)
         legs.append(LegEstimate(leg, start, end))
         return end
-
-    if m.handover_appointment:
-        pickup = DateRange.exact(m.handover_appointment)
-        return Estimate([], pickup, Confidence.HIGH, "handover_appointment", notes)
 
     if m.registration:
         at_handover_point = add(
