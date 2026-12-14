@@ -127,7 +127,9 @@ on_vesselfinder = "{name} on VesselFinder"
 [ship]
 possible = "Possible ship"
 likely = "Likely ship"
-arrived_note_html = "<strong>{name} arrived in Zeebrugge on {date}.</strong> If your car was on it, it has most likely been unloaded and is at the processing centre in Belgium. There is no need to follow this ship any further."
+arrived_note_html = "<strong>The ship has arrived: {name} reached Zeebrugge on {date}.</strong> This is the ship your car most likely came on, so the car has most likely been unloaded. There is no need to follow the ship any further."
+arrival_from_schedule = "Arrival date from the {carrier} schedule; the arrival itself was not seen in ship tracking data."
+arrival_from_position = "Arrival date worked out from the ship's last known position."
 arrival_seen_in_ais = "Arrival seen in ship tracking data (AIS)."
 left = "Left {port}"
 voyage = "voyage {voyage}"
@@ -408,3 +410,19 @@ text = "From the port to where you pick up the car, by the city you chose. Assum
 [method.steps.in_port]
 title = "In port"
 text = "Unloading, storage and waiting for a truck."
+
+[stay]
+percent = "{percent}%"
+title = "Time in Zeebrugge"
+so_far = "Since the ship arrived"
+so_far_days = { one = "{count} day", other = "{count} days" }
+likely = "Likely stay"
+likely_days = "about {likely} days, most likely {shortest} to {longest} days"
+likely_days_exact = "about {likely} days"
+later = "A later sailing, not in the schedule yet"
+still_there = "Chance it is still in Zeebrugge today"
+sailings_intro = "The short-sea sailings your car may have left on, with its days in Zeebrugge and how likely each one is:"
+leaves = "leaves {date}"
+left = "left {date}"
+days = { one = "{count} day in Zeebrugge", other = "{count} days in Zeebrugge" }
+how = "Estimates: processing in Zeebrugge usually takes {low} to {high} days ({typical} is typical), and the car then leaves on the next sailing to your country. These times are assumed, not measured for your car."

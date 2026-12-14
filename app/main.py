@@ -15,7 +15,7 @@ from fastapi.templating import Jinja2Templates
 from jinja2 import pass_context
 
 from app.ais.collector import start_collector
-from app.estimate.engine import Leg
+from app.estimate.engine import Leg, load_config
 from app.estimate.engine import estimate as run_estimate
 from app.i18n import (
     COOKIE_NAME,
@@ -34,6 +34,7 @@ from app.timeline import RESEARCH_URL, Timeline, build_timeline
 from app.uecc import open_uecc, start_uecc_refresh
 from app.version import app_version
 from app.vin import PLANTS
+from app.zeebrugge import ZeebruggeStay, zeebrugge_stay
 
 BASE_DIR = Path(__file__).resolve().parent
 mimetypes.add_type("application/manifest+json", ".webmanifest")
@@ -115,6 +116,7 @@ def _render(
     status_code: int = 200,
     ship_view: ShipView | None = None,
     nordic: list[NordicSailing] | None = None,
+    stay: ZeebruggeStay | None = None,
 ) -> HTMLResponse:
     return templates.TemplateResponse(
         request,
@@ -130,6 +132,8 @@ def _render(
             "map_data": _map_data(ship_view, request_translator(request)) if ship_view else None,
             "research_url": RESEARCH_URL,
             "nordic": (nordic or [])[:SHOWN],
+            "stay": stay,
+            "stay_days": load_config().legs["zeebrugge_processing"],
         },
         status_code=status_code,
     )
@@ -207,4 +211,13 @@ async def post_estimate(
     timeline = build_timeline(
         result.estimate, result.country, current_date, region=result.input.region
     )
-    return _render(request, result, timeline, ship_view=view, nordic=nordic)
+    # The ship is in: how long the car has likely stood in Zeebrugge (#78).
+    stay = None
+    if view and view.has_arrived:
+        stay = zeebrugge_stay(
+            view.sea_arrival,
+            current_date,
+            load_config().legs["zeebrugge_processing"],
+            [(s.zeebrugge, s.vessel) for s in nordic],
+        )
+    return _render(request, result, timeline, ship_view=view, nordic=nordic, stay=stay)
