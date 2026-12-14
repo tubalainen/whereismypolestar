@@ -13,7 +13,11 @@ This file is updated by the `/release` skill only.
 ### Added
 - The ship card says clearly when the likely ship has reached Zeebrugge, also when only the carrier schedule's date is known, and the ship leaves the map. A new "Time in Zeebrugge" block shows days since arrival, the likely stay, the chance the car is still there and which UECC sailing it may have left on (#79)
 
+### Fixed
+- The models are named "Polestar 4 Cupé" and "Polestar 4 SUV" (#82)
+
 ### Changed
+- The "Pickup appointment" field is removed from the order form: with a confirmed pickup day there is nothing left to estimate (#84)
 - **`docker compose up` now downloads the published image from ghcr.io instead of building it.** Set `APP_VERSION` in `.env` to run a given release; development and test copies build from source with `compose.dev.yaml` (#77)
 - **The app's data now lives in `./data` next to `compose.yaml`** instead of a named Docker volume. Existing installs must move their data once: see "Moving data from the old `data` volume" in the README (#68)
 
