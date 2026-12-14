@@ -81,6 +81,6 @@ name = "Polestar 4 SUV"
 korea_only = true
 
 [models.polestar-4]
-name = "Polestar 4"
+name = "Polestar 4 Cupé"
 # Also built in Hangzhou Bay, China: without a VIN the estimate assumes Korea and says so.
 korea_only = false

@@ -34,6 +34,14 @@ def test_start_page_shows_the_form(client):
     assert "Oslo" in page.text and "Stockholm" in page.text
 
 
+def test_model_names_are_cupe_and_suv(client):
+    # The two models are called exactly "Polestar 4 Cupé" and "Polestar 4 SUV".
+    page = client.get("/").text
+    select = re.search(r'<select name="model".*?</select>', page, re.S).group(0)
+    names = re.findall(r'<option value="[^"]+"[^>]*>([^<]+)</option>', select)
+    assert names == ["Polestar 4 SUV", "Polestar 4 Cupé"]
+
+
 def test_remember_checkbox_is_opt_in_and_not_posted(client):
     # #51: saving the form in the browser needs consent, so the box starts unticked. It has
     # no name, so it is never sent to the server.

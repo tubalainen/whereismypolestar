@@ -129,4 +129,4 @@ def test_china_note_for_polestar_4(client):
     page = client.post(
         "/estimate", data={"model": "polestar-4", "city": "Oslo", "loaded_on_ship": "2026-11-02"}
     )
-    assert "Some Polestar 4 cars are built in China." in page.text
+    assert "Some Polestar 4 Cupé cars are built in China." in page.text

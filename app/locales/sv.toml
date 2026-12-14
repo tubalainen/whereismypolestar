@@ -96,7 +96,7 @@ from_vin = "(enligt ditt VIN)"
 china_port_unknown = "Din bil är byggd i Kina. Vilken kinesisk hamn den lämnar från bekräftas inte av någon offentlig källa."
 china_ships_below = "Fartygen nedan är avgångar från Shanghai och Taicang till Zeebrugge runt ditt lastningsdatum: möjliga, aldrig säkra, så de ändrar inte datumen."
 china_not_followed = "Din bil är byggd i Kina. Den skeppas från en kinesisk hamn, och de fartygen kan vi inte följa än, så den här uppskattningen använder bara typiska seglingstider."
-model_may_be_built_in_china = "En del Polestar 4 byggs i Kina. Den här uppskattningen utgår från att din kommer från Sydkorea. Fyll i ditt VIN för att kontrollera."
+model_may_be_built_in_china = "En del Polestar 4 Cupé byggs i Kina. Den här uppskattningen utgår från att din kommer från Sydkorea. Fyll i ditt VIN för att kontrollera."
 
 [where]
 title = "Var är den nu?"
@@ -345,7 +345,7 @@ registration = "Lägger till sista sträckan till leveransplatsen och sedan åte
 loaded = "Lägger till sjöresan och alla steg efter den."
 production_or_order = "I produktion, eller orderdatum"
 order = "Lägger också till en typisk väntan innan bilen lastas på ett fartyg."
-china_note = "Bilar byggda i Kina, och Polestar 4 utan VIN (en del byggs i Kina), får låg säkerhet om inte registreringsnumret är känt."
+china_note = "Bilar byggda i Kina, och Polestar 4 Cupé utan VIN (en del byggs i Kina), får låg säkerhet om inte registreringsnumret är känt."
 
 [method.factory]
 title = "Från fabriken till Zeebrugge"
