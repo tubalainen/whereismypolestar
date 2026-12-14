@@ -10,7 +10,7 @@ carrier's live AIS position, plus 5 work days for detailing and pickup schedulin
   math), which Python handles simply.
 - FastAPI + Jinja2 templates (+ HTMX for interactive parts): server-rendered pages, no
   separate frontend build.
-- SQLite in the `data` volume for ship positions and cached data.
+- SQLite in `./data` on the host (bind mount, see `compose.yaml`) for ship positions and cached data.
 - pytest (+ httpx) for tests, ruff for lint and format.
 - Docker base image `python:3.14-slim`: official, small, glibc for binary wheels.
   Multi-stage build with `uv`; the runtime image keeps the dev tools so lint and tests run
@@ -54,6 +54,7 @@ Optional parts of the kit `tubalainen/claude-baseline`, in use in this project:
 
 - `docker-lab`
 - `release`
+- `production` (rules: `.claude/rules/ci-cd.md`)
 
 Available: `docker-lab` (Docker + lab server), `release` (versions and `/release`),
 `production` (image publishing, security scan, Dependabot), `parallel` (several sessions
