@@ -8,6 +8,14 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-14
+
+### Changed
+- The Docker image now runs on Python 3.15 (`python:3.15-slim`) (#69)
+
+### Other
+- Updated Python dependencies: fastapi 0.167.0, holidays 0.110, pypdf 7.3.1, ruff 0.17.7 (#70)
+
 ## [0.7.0] - 2026-12-14
 
 ### Added
