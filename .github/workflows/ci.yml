@@ -14,6 +14,10 @@ concurrency:
 permissions:
   contents: read
 
+# Build the image from this commit instead of pulling the published one.
+env:
+  COMPOSE_FILE: compose.yaml:compose.dev.yaml
+
 jobs:
   # Keep the job id "ci": the main-branch ruleset requires a check with this name.
   ci:

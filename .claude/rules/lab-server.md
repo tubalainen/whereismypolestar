@@ -42,7 +42,7 @@ Each branch gets its own folder and compose project, so parallel worktrees never
 
 ```
 git archive --format=tar HEAD | ssh lab "mkdir -p ~/projects/<repo>/<branch> && tar -xm -C ~/projects/<repo>/<branch>"
-ssh lab "cd ~/projects/<repo>/<branch> && { test -f ../.env || cp .env.example ../.env; } && APP_PORT=<free port> ENV_FILE=../.env docker compose -p <repo>-<branch> --env-file ../.env up -d --build"
+ssh lab "cd ~/projects/<repo>/<branch> && { test -f ../.env || cp .env.example ../.env; } && APP_PORT=<free port> ENV_FILE=../.env COMPOSE_FILE=compose.yaml:compose.dev.yaml docker compose -p <repo>-<branch> --env-file ../.env up -d --build"
 ```
 
 - `git archive` sends only committed files, so commit first. No GitHub credentials are needed

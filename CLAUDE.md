@@ -29,6 +29,10 @@ carrier's live AIS position, plus 5 work days for detailing and pickup schedulin
 | E2E | `docker compose up -d --wait && docker compose run --rm --no-deps -e BASE_URL=http://app:8000 app pytest tests/e2e -o addopts=""` |
 | Lint / format | `docker compose run --rm --no-deps app sh -c "ruff check . && ruff format --check ."` |
 
+`compose.yaml` pulls the published image from ghcr.io. Development, CI and lab-server
+branch copies build from source instead: run the commands above with
+`COMPOSE_FILE=compose.yaml:compose.dev.yaml` set (CI sets it in `ci.yml`).
+
 Run lint and tests before every push.
 
 Live ship data: the app holds 2 aisstream.io connections and the account allows 3. The

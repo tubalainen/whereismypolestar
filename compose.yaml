@@ -1,6 +1,9 @@
 services:
   app:
-    build: .
+    # The published image (docker-publish.yml). APP_VERSION picks a release, e.g. 0.7.0;
+    # update with "docker compose pull && docker compose up -d". To build from source
+    # instead (development, CI, branch test copies) add compose.dev.yaml, see CLAUDE.md.
+    image: ghcr.io/tubalainen/whereismypolestar:${APP_VERSION:-latest}
     ports:
       - "${APP_PORT:-8000}:8000"
     env_file:
