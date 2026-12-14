@@ -97,7 +97,7 @@ from_vin = "(from your VIN)"
 china_port_unknown = "Your car was built in China. Which Chinese port it leaves from is not confirmed by any public source."
 china_ships_below = "The ships below are sailings from Shanghai and Taicang to Zeebrugge around your loading date: possible, never certain, so they don't change the dates."
 china_not_followed = "Your car was built in China. It sails from a Chinese port, and we can't follow those ships yet, so this estimate uses typical sailing times only."
-model_may_be_built_in_china = "Some Polestar 4 cars are built in China. This estimate assumes yours comes from South Korea. Add your VIN to check."
+model_may_be_built_in_china = "Some Polestar 4 Cupé cars are built in China. This estimate assumes yours comes from South Korea. Add your VIN to check."
 
 [where]
 title = "Where is it now?"
@@ -337,7 +337,7 @@ registration = "Adds the last stretch to the handover point, then the dealer's w
 loaded = "Adds the sea voyage and every step after it."
 production_or_order = "In production, or order date"
 order = "Also adds a typical wait before the car is loaded on a ship."
-china_note = "Cars built in China, and Polestar 4 cars without a VIN (some are built in China), get low confidence unless the registration number is known."
+china_note = "Cars built in China, and Polestar 4 Cupé cars without a VIN (some are built in China), get low confidence unless the registration number is known."
 
 [method.factory]
 title = "From the factory to Zeebrugge"
