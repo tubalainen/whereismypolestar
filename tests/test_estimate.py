@@ -154,12 +154,6 @@ def test_holiday_in_the_dealer_week_pushes_pickup():
     assert result.pickup.likely == date(2026, 12, 30)
 
 
-def test_handover_appointment_is_the_pickup_date():
-    result = run(registration=date(2026, 12, 1), handover_appointment=date(2026, 12, 10))
-    assert result.pickup == DateRange.exact(date(2026, 12, 10))
-    assert result.confidence is Confidence.HIGH
-
-
 def test_model_that_may_come_from_china_is_flagged():
     result = run(model="polestar-4", loaded_on_ship=date(2026, 11, 2))
     assert "model_may_be_built_in_china" in result.notes

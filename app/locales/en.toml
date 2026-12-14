@@ -198,7 +198,6 @@ source_dated = "From UECC's tentative sailing schedule of {date}."
 title = "Timeline"
 now = "Now"
 ends_between = "Ends between {earliest} and {latest}"
-appointment_note = "This is the date of your pickup appointment."
 
 [timeline.before_ship]
 title = "Production and waiting for a ship"
@@ -241,14 +240,12 @@ text = "The car is cleaned and checked, and your pickup is booked. Weekends and 
 [timeline.current]
 ready = "Ready for pickup, or very close"
 not_shipped = "Not shipped yet"
-booked = "Pickup booked"
 
 [based_on]
 order = "your order date"
 production = "the date your car went into production"
 loaded_on_ship = "the date your car was loaded on the ship"
 registration = "the date your car got its registration number"
-handover_appointment = "your pickup appointment"
 
 [assumptions]
 sea_china = "Cars built in China sail to Zeebrugge, Belgium. Which Chinese port they leave from is not confirmed; the time comes from the carrier schedules for direct sailings from Shanghai: typically {typical} days ({low} to {high})."
@@ -312,14 +309,9 @@ hint = "When the status changed to shipped / in transit."
 label = "Registration number assigned"
 hint = "When the car got its plate number."
 
-[milestones.handover_appointment]
-label = "Pickup appointment"
-hint = "The date you were offered for pickup."
-
 [errors]
 invalid_date = "{label}: not a valid date."
 too_early = "{label}: must be in {year} or later."
-too_far_ahead = "{label}: is more than a year ahead."
 in_the_future = "{label}: cannot be in the future."
 choose_model = "Choose your car model."
 choose_city = "Choose your delivery city."
@@ -341,7 +333,6 @@ title = "Where the estimate starts"
 intro = "We start from the latest step you have reached in the Polestar app. The later the step, the surer the estimate:"
 latest_date = "Latest date you entered"
 what_we_do = "What we do"
-appointment = "Shows that date. Nothing to estimate."
 registration = "Adds the last stretch to the handover point, then the dealer's work days."
 loaded = "Adds the sea voyage and every step after it."
 production_or_order = "In production, or order date"

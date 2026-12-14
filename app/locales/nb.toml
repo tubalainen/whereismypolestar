@@ -197,7 +197,6 @@ source_dated = "Fra UECCs foreløpige rutetabell av {date}."
 title = "Tidslinje"
 now = "Nå"
 ends_between = "Slutter mellom {earliest} og {latest}"
-appointment_note = "Dette er datoen for den avtalte hentingen din."
 
 [timeline.before_ship]
 title = "Produksjon og venting på skip"
@@ -240,14 +239,12 @@ text = "Bilen vaskes og sjekkes, og hentingen din avtales. Helger og helligdager
 [timeline.current]
 ready = "Klar til henting, eller nesten"
 not_shipped = "Ikke skipet ennå"
-booked = "Henting avtalt"
 
 [based_on]
 order = "bestillingsdatoen din"
 production = "datoen bilen din gikk i produksjon"
 loaded_on_ship = "datoen bilen din ble lastet på skipet"
 registration = "datoen bilen din fikk registreringsnummer"
-handover_appointment = "den avtalte hentingen din"
 
 [assumptions]
 sea_china = "Biler bygget i Kina skipes til Zeebrugge i Belgia. Hvilken kinesisk havn de går fra, er ikke bekreftet; tiden kommer fra rederienes rutetabeller for direkte avganger fra Shanghai: typisk {typical} dager ({low} til {high})."
@@ -311,14 +308,9 @@ hint = "Da statusen endret seg til skipet / under transport."
 label = "Registreringsnummer tildelt"
 hint = "Da bilen fikk skiltnummer."
 
-[milestones.handover_appointment]
-label = "Avtalt henting"
-hint = "Datoen du fikk tilbud om å hente bilen."
-
 [errors]
 invalid_date = "{label}: ikke en gyldig dato."
 too_early = "{label}: må være i {year} eller senere."
-too_far_ahead = "{label}: er mer enn ett år fram i tid."
 in_the_future = "{label}: kan ikke være i framtiden."
 choose_model = "Velg bilmodell."
 choose_city = "Velg leveringssted."
@@ -340,7 +332,6 @@ title = "Hvor anslaget starter"
 intro = "Vi starter fra det seneste steget du har nådd i Polestar-appen. Jo senere steg, desto sikrere anslag:"
 latest_date = "Seneste dato du har fylt inn"
 what_we_do = "Hva vi gjør"
-appointment = "Viser den datoen. Ingenting å beregne."
 registration = "Legger til siste etappe til utleveringsstedet, og så forhandlerens arbeidsdager."
 loaded = "Legger til sjøreisen og alle stegene etter den."
 production_or_order = "I produksjon, eller bestillingsdato"

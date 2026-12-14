@@ -245,11 +245,9 @@ def test_progress_from_loading_to_pickup():
     assert [s.key for s in progress.segments][0] == "loading"
 
 
-def test_progress_is_capped_and_absent_without_steps():
+def test_progress_is_capped():
     done = build_timeline(make(loaded_on_ship=date(2026, 1, 5)), "SE", TODAY).progress
     assert done.percent == 100
-    appointment = make(handover_appointment=date(2026, 12, 10))
-    assert build_timeline(appointment, "SE", TODAY).progress is None
 
 
 # --- page --------------------------------------------------------------------------------

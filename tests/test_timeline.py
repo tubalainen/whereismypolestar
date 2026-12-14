@@ -80,14 +80,6 @@ def test_registration_based_timeline_has_the_last_stretch_only():
     assert timeline.based_on == "the date your car got its registration number"
 
 
-def test_appointment_only_has_no_steps():
-    est = make(handover_appointment=date(2026, 12, 10))
-    timeline = build_timeline(est, "SE", date(2026, 11, 30))
-    assert timeline.steps == []
-    assert timeline.days_to_pickup == 10
-    assert timeline.current_title == "Pickup booked"
-
-
 def test_nice_date():
     assert nice_date(date(2027, 1, 15)) == "Fri 15 Jan 2027"
 
@@ -114,15 +106,6 @@ def test_result_page_renders_timeline_current_stage_and_explanation(client):
     assert "How is this calculated?" in html
     assert "docs/shipping-research.md" in html
     assert "the date your car was loaded on the ship" in html
-
-
-def test_result_page_for_appointment_only(client):
-    page = client.post(
-        "/estimate", data={"model": SUV, "city": "Oslo", "handover_appointment": "2026-12-10"}
-    )
-    assert page.status_code == 200
-    assert "Thu 10 Dec 2026" in page.text
-    assert "This is the date of your pickup appointment." in page.text
 
 
 def test_china_note_for_polestar_4(client):
