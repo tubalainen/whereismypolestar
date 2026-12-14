@@ -1,0 +1,225 @@
+name: Security scan
+
+# Apps and APIs: known vulnerabilities (CVEs, GitHub advisories) in everything the
+# project ships or runs, and unsafe patterns in its own GitHub Actions workflows.
+#
+# New advisories appear without any change on our side, so this runs every day.
+# A scheduled run that finds something opens (or updates) one issue labelled
+# `security-scan` and closes it again on the first clean run. Pull requests that
+# touch dependencies or workflows get the same checks, without the issue.
+#
+# Every action is pinned to a commit (the comment names its version): a security
+# check is the last place to run whatever a moved tag points at.
+#
+# When adding the production add-on: keep `dependencies` and `workflows`; keep `container-image` only for
+# Docker projects; add the stack's own auditor where noted below.
+on:
+  schedule:
+    - cron: "17 5 * * *"  # daily, 05:17 UTC
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/**"
+      - "Dockerfile"
+      - "**/package-lock.json"
+      - "**/pnpm-lock.yaml"
+      - "**/requirements*.txt"
+      - "**/uv.lock"
+      - "**/poetry.lock"
+      - "**/*.csproj"
+      - "**/packages.lock.json"
+      - "**/go.sum"
+      - "**/Cargo.lock"
+
+permissions:
+  contents: read
+
+env:
+  GRYPE_VERSION: v0.122.1
+  ZIZMOR_VERSION: "1.33.1"
+  UV_VERSION: "0.13.15"
+  PIP_AUDIT_VERSION: "2.10.1"
+
+jobs:
+  dependencies:
+    name: Dependencies (grype, pip-audit)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        id: grype
+        with:
+          grype-version: ${{ env.GRYPE_VERSION }}
+
+      # Reads lockfiles and manifests of any ecosystem in the repo. Only what has a
+      # fix: an unfixable CVE is nothing anyone here can act on.
+      - name: Scan the repository's dependencies (fails on high or critical)
+        env:
+          GRYPE: ${{ steps.grype.outputs.cmd }}
+        run: |
+          set +e
+          "$GRYPE" dir:. --only-fixed --fail-on high -o table > grype.txt
+          rc=$?
+          set -e
+          { echo "### Dependencies"; echo '```'; cat grype.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat grype.txt
+          exit "$rc"
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: ${{ !cancelled() }}
+        with:
+          python-version: "3.12"
+
+      # Python's own auditor (PyPI advisories) on the exact versions in uv.lock.
+      - name: Audit the Python dependencies (pip-audit)
+        if: ${{ !cancelled() }}
+        run: |
+          pip install --quiet "uv==$UV_VERSION" "pip-audit==$PIP_AUDIT_VERSION"
+          uv export --frozen --format requirements-txt --no-emit-project -o requirements-audit.txt > /dev/null
+          set +e
+          pip-audit -r requirements-audit.txt --disable-pip --require-hashes > pip-audit.txt 2>&1
+          rc=$?
+          set -e
+          { echo "### Python dependencies (pip-audit)"; echo '```'; cat pip-audit.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat pip-audit.txt
+          exit "$rc"
+
+  workflows:
+    name: GitHub Actions workflows (zizmor)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      # With a token zizmor also checks actions with known advisories and pins whose
+      # version comment does not match the commit.
+      - name: Audit the workflows
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          pip install --quiet "zizmor==$ZIZMOR_VERSION"
+          set +e
+          zizmor --min-severity low --format plain --color never --no-progress \
+            .github/workflows > zizmor.txt 2>&1
+          rc=$?
+          set -e
+          { echo "### GitHub Actions workflows"; echo '```'; cat zizmor.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat zizmor.txt
+          exit "$rc"
+
+  # Docker projects only (delete this job otherwise).
+  container-image:
+    name: Image - ${{ matrix.name }} (grype)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # What a release cut today would ship.
+          - name: built from this commit
+            image: build
+          # What actually runs; falls behind as its base image gets fixes.
+          # The first scheduled run before any publish fails here: that is expected.
+          # Skipped on pull requests: a PR cannot change what is published.
+          - name: published latest
+            image: published
+    env:
+      SKIP: ${{ matrix.image == 'published' && github.event_name == 'pull_request' }}
+    steps:
+      - name: Skip the published image on pull requests
+        if: env.SKIP == 'true'
+        run: echo "Pull request, so the published image is left to the daily run."
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: matrix.image == 'build'
+        with:
+          persist-credentials: false
+
+      - name: Build the image
+        if: matrix.image == 'build'
+        run: docker build -t scan:local .
+
+      - name: Pull the published image
+        if: matrix.image == 'published' && env.SKIP != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}:latest"
+          docker pull "$image"
+          docker tag "$image" scan:local
+
+      - uses: anchore/scan-action/download-grype@11983a512817154c80a9db660c1a184be7513ed6 # v7.4.3
+        if: env.SKIP != 'true'
+        id: grype
+        with:
+          grype-version: ${{ env.GRYPE_VERSION }}
+
+      - name: Scan
+        if: env.SKIP != 'true'
+        env:
+          GRYPE: ${{ steps.grype.outputs.cmd }}
+          NAME: ${{ matrix.name }}
+        run: |
+          set +e
+          "$GRYPE" docker:scan:local --only-fixed --fail-on high -o table > grype.txt
+          rc=$?
+          set -e
+          { echo "### Image: $NAME"; echo '```'; cat grype.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cat grype.txt
+          exit "$rc"
+
+  report:
+    needs: [dependencies, workflows, container-image]
+    if: always() && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Open, update or close the security-scan issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULTS: ${{ toJSON(needs) }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          set -eu
+          repo="$GITHUB_REPOSITORY"
+          failed=$(echo "$RESULTS" | jq -r 'to_entries[] | select(.value.result != "success") | "- `\(.key)`: \(.value.result)"')
+          gh label create security-scan --repo "$repo" --color B60205 \
+            --description "Opened by the daily security scan" --force
+          issue=$(gh issue list --repo "$repo" --label security-scan --state open \
+            --json number --jq '.[0].number // empty')
+
+          if [ -z "$failed" ]; then
+            if [ -n "$issue" ]; then
+              gh issue close "$issue" --repo "$repo" --comment "The scan in $RUN_URL found nothing: closing."
+            fi
+            echo "Nothing found."
+            exit 0
+          fi
+
+          body=$(printf 'The daily security scan found problems in:\n\n%s\n\nDetails, per check, in the run summary: %s\n\nThis issue is updated by each scan and closed by the first clean one.\n' "$failed" "$RUN_URL")
+          if [ -z "$issue" ]; then
+            gh issue create --repo "$repo" --title "Security scan found problems" \
+              --label security-scan --body "$body"
+            exit 0
+          fi
+          # Same failures again only refresh the link; a change gets a comment (and a notification).
+          before=$(gh issue view "$issue" --repo "$repo" --json body --jq .body | grep '^- `' || true)
+          gh issue edit "$issue" --repo "$repo" --body "$body"
+          if [ "$before" != "$failed" ]; then
+            gh issue comment "$issue" --repo "$repo" --body "$(printf 'What fails has changed:\n\n%s\n\n%s\n' "$failed" "$RUN_URL")"
+          fi
