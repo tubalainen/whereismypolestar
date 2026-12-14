@@ -16,6 +16,10 @@ cp .env.example .env
 docker compose up -d --wait
 ```
 
+This downloads the published image from GitHub Container Registry; nothing is built
+locally. Set `APP_VERSION` in `.env` to run a given release (e.g. `0.7.0`); empty means
+`latest`. To update: `docker compose pull && docker compose up -d --wait`.
+
 Then open http://localhost:8000. To run it behind nginx and Cloudflare, see
 [docs/reverse-proxy.md](docs/reverse-proxy.md).
 
@@ -25,7 +29,8 @@ folder on first start, and the container hands it to its own non-root user.
 ### Published images
 
 Each release `vX.Y.Z` is published to GitHub Container Registry as
-`ghcr.io/tubalainen/whereismypolestar:X.Y.Z` (and `:X.Y`). `:latest` follows `main`.
+`ghcr.io/tubalainen/whereismypolestar:X.Y.Z` (and `:X.Y`). `:latest` follows `main`. To build from source instead, add `compose.dev.yaml`:
+`COMPOSE_FILE=compose.yaml:compose.dev.yaml docker compose up -d --wait --build`.
 
 ### Moving data from the old `data` volume
 

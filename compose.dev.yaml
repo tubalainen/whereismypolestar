@@ -1,0 +1,8 @@
+# Builds the image from this checkout instead of pulling it from ghcr.io.
+# Used by development, CI and lab-server branch copies:
+#   export COMPOSE_FILE=compose.yaml:compose.dev.yaml
+services:
+  app:
+    build: .
+    image: whereismypolestar-app:dev
+    pull_policy: build
