@@ -8,6 +8,19 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-14
+
+### Added
+- The ship card says clearly when the likely ship has reached Zeebrugge, also when only the carrier schedule's date is known, and the ship leaves the map. A new "Time in Zeebrugge" block shows days since arrival, the likely stay, the chance the car is still there and which UECC sailing it may have left on (#79)
+
+### Changed
+- **`docker compose up` now downloads the published image from ghcr.io instead of building it.** Set `APP_VERSION` in `.env` to run a given release; development and test copies build from source with `compose.dev.yaml` (#77)
+- **The app's data now lives in `./data` next to `compose.yaml`** instead of a named Docker volume. Existing installs must move their data once: see "Moving data from the old `data` volume" in the README (#68)
+
+### Other
+- Docker images are published to `ghcr.io/tubalainen/whereismypolestar`: `:X.Y.Z` and `:X.Y` for each release, `:latest` from `main` (#68)
+- Daily security scan of dependencies, workflows and the Docker image, plus Dependabot updates (#68)
+
 ## [0.6.0] - 2026-12-05
 
 ### Added
