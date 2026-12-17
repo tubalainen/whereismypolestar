@@ -11,6 +11,11 @@ COPY tests ./tests
 RUN mkdir data
 
 FROM python:3.15-slim
+# Install Debian security fixes released after the base image was built, so the image
+# does not wait for upstream to rebuild python:3.15-slim (the daily scan fails on them).
+RUN apt-get update \
+  && apt-get upgrade -y --no-install-recommends \
+  && rm -rf /var/lib/apt/lists/*
 RUN useradd --create-home --uid 10001 appuser && mkdir /app && chown appuser /app
 WORKDIR /app
 COPY --from=build --chown=appuser /app /app
