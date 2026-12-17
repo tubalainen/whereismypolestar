@@ -8,6 +8,11 @@ This file is updated by the `/release` skill only.
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-17
+
+### Fixed
+- The Docker image installs Debian security updates when it is built, which fixes CVE-2026-150246 (High) in `passwd` from the base image found by the daily security scan (#88)
+
 ## [0.8.0] - 2026-12-14
 
 ### Changed
