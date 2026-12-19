@@ -28,7 +28,9 @@ env:
 
 jobs:
   publish:
-    runs-on: ubuntu-latest
+    # The self-hosted lab runner when the repo variable CI_RUNNER is set (private repos only,
+    # see the docker-lab add-on), otherwise a GitHub-hosted runner.
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
       packages: write
@@ -37,7 +39,11 @@ jobs:
         with:
           persist-credentials: false
 
+      # Lab runner: the plain docker driver on the runner's own Docker daemon, whose layer cache
+      # stays between runs. GitHub-hosted: a buildx container with the GitHub Actions cache.
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver: ${{ vars.CI_RUNNER && 'docker' || 'docker-container' }}
 
       - name: Log in to GHCR
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
@@ -67,5 +73,5 @@ jobs:
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: ${{ !vars.CI_RUNNER && 'type=gha' || '' }}
+          cache-to: ${{ !vars.CI_RUNNER && 'type=gha,mode=max' || '' }}
