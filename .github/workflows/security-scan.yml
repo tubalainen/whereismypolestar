@@ -40,11 +40,16 @@ env:
   ZIZMOR_VERSION: "1.33.1"
   UV_VERSION: "0.13.15"
   PIP_AUDIT_VERSION: "2.10.1"
+  # gh for the report job: GitHub-hosted runners have it, the lab runner image does not.
+  GH_VERSION: "2.107.0"
+  GH_SHA256: 3ff57ee1d323cf8ccb836f8fa4e59b9490aec0ebf596478e90f2ddd796bbb270
 
+# Every job runs on the self-hosted lab runner when the repo variable CI_RUNNER is set
+# (private repos only, see the docker-lab add-on), otherwise on a GitHub-hosted runner.
 jobs:
   dependencies:
     name: Dependencies (grype, pip-audit)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,7 +95,7 @@ jobs:
 
   workflows:
     name: GitHub Actions workflows (zizmor)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -119,7 +124,7 @@ jobs:
   # Docker projects only (delete this job otherwise).
   container-image:
     name: Image - ${{ matrix.name }} (grype)
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       contents: read
       packages: read
@@ -185,10 +190,21 @@ jobs:
   report:
     needs: [dependencies, workflows, container-image]
     if: always() && github.event_name != 'pull_request'
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_RUNNER || 'ubuntu-latest' }}
     permissions:
       issues: write
     steps:
+      - name: Install gh if missing (lab runner)
+        run: |
+          set -eu
+          command -v gh >/dev/null && exit 0
+          curl -fsSL -o /tmp/gh.tar.gz \
+            "https://github.com/cli/cli/releases/download/v$GH_VERSION/gh_${GH_VERSION}_linux_amd64.tar.gz"
+          echo "$GH_SHA256  /tmp/gh.tar.gz" | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/gh"
+          tar -xzf /tmp/gh.tar.gz -C "$RUNNER_TEMP/gh" --strip-components=2 "gh_${GH_VERSION}_linux_amd64/bin/gh"
+          echo "$RUNNER_TEMP/gh" >> "$GITHUB_PATH"
+
       - name: Open, update or close the security-scan issue
         env:
           GH_TOKEN: ${{ github.token }}
